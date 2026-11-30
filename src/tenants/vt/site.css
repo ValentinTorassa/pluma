@@ -302,6 +302,10 @@
   .book-wait .nl > p { flex-basis: 100%; }
   .book-wait .nl form { max-width: 480px; }
   .book-more { margin: 48px 0 0; font-size: 15.5px; }
+  .book-buy-lead { margin: 12px 0 0; font-size: 17px; line-height: 1.55; color: var(--color-ink-2); text-wrap: pretty; }
+  .book-buy-price { margin: 16px 0 0; font-size: 20px; font-weight: 600; color: var(--color-ink); }
+  .book-buy-btn { display: inline-block; margin-top: 16px; text-decoration: none; }
+  .book-buy-note { margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--color-ink-3); max-width: 520px; }
 
   /* link al lab gemelo (labs.ts), después del cuerpo del artículo */
   .art-lab { margin: 40px 0 0; font-size: 16px; line-height: 1.6; color: var(--color-ink-2); }

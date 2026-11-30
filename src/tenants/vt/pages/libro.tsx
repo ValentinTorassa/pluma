@@ -6,17 +6,22 @@ import { BookCover } from "../components/BookCover";
 import { NewsletterForm } from "../components/NewsletterForm";
 import { config } from "../config";
 import { links } from "../links";
+import { ebookPurchase } from "../lib/ebook-purchase";
 import { alternates } from "../lib/seo";
 import { copy } from "../messages";
 
 const m = copy.book;
 
 /**
- * /libro: el libro en preparación y su lista de espera (feature `book`).
+ * /libro: el libro, la compra del e-book (si están las variables de
+ * `../lib/ebook-purchase.ts`) y la lista de espera (feature `book`).
  * La página completa, con el índice, vive en valentorassa.com/libro: esta es
  * la versión corta para quien llega desde el blog, con canonical hacia allá.
  */
 function BookPage() {
+  // Del entorno de Vercel, no del repo: sin las variables, la sección no sale
+  const ebook = ebookPurchase();
+  const price = new Intl.NumberFormat(config.locale, { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
   return (
     <div className="site">
       <div className="col page book">
@@ -45,6 +50,23 @@ function BookPage() {
             ))}
           </ul>
         </section>
+
+        {ebook && (
+          <section className="book-sec book-buy" aria-labelledby="book-buy-h">
+            <h2 className="t-h2" id="book-buy-h">
+              {m.buyTitle}
+            </h2>
+            <p className="book-buy-lead">{m.buyLead}</p>
+            <p className="book-buy-price">
+              {m.buyPriceLabel}
+              {price.format(ebook.price)}
+            </p>
+            <a className="btn book-buy-btn" href={ebook.url} rel="noopener noreferrer">
+              {m.buyButton}
+            </a>
+            <p className="book-buy-note">{m.buyNote}</p>
+          </section>
+        )}
 
         {config.features.newsletter && (
           <section className="book-sec book-wait" aria-labelledby="book-wait-h">

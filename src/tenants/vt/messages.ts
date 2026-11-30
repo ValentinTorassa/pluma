@@ -495,6 +495,12 @@ export const copy = {
       "Te aviso una sola vez cuando haya fecha, precio y dónde conseguirlo. Vas a recibir un mail para confirmar.",
     submit: "Anotarme",
     disabled: "La lista de espera abre pronto.",
+    buyTitle: "Comprá el e-book",
+    buyLead: "EPUB sin DRM, para leer en el celular, la compu o cualquier lector de libros electrónicos.",
+    buyPriceLabel: "Precio: ",
+    buyButton: "Comprar con Mercado Pago",
+    buyNote:
+      "Después del pago te mando el EPUB al mail de tu cuenta de Mercado Pago, en menos de 24 horas. Si no te llega, escribime.",
     more: "Índice y más detalles en valentorassa.com/libro",
     metaDescription:
       "Un libro de Valentín Torassa Colombero sobre Linux, las abstracciones que fallan y el camino a la ciberseguridad. Está en preparación: anotate en la lista de espera.",
