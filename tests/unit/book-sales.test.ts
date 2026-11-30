@@ -118,7 +118,7 @@ describe("summarize", () => {
         { kind: "desconocido", quantity: 99, cost: 0 },
       ],
       [
-        { amount: 271_645, status: "pagado" },
+        { amount: 100_000, status: "pagado" },
         { amount: 60_000, status: "previsto" },
       ],
     );
@@ -132,17 +132,17 @@ describe("summarize", () => {
     expect(s.soldDigital).toBe(1);
     expect(s.toShip).toBe(2);
     expect(s.toInvoice).toBe(4);
-    expect(s.expensesPaid).toBe(271_645);
+    expect(s.expensesPaid).toBe(100_000);
     expect(s.expensesPlanned).toBe(60_000);
     const net = 26_070 + 22_860 + 105_000 + 24_500 + 17_185;
     expect(s.net).toBe(net);
-    expect(s.result).toBe(net - 271_645);
+    expect(s.result).toBe(net - 100_000);
     expect(s.byChannel.map((c) => c.key)).toEqual(["directa", "meli", "mano", "libreria", "ebook"]);
   });
 
   it("el costo de las tiradas entra en el resultado", () => {
-    const s = summarize([], [{ kind: "tirada", quantity: 200, cost: 1_351_120 }], []);
-    expect(s.printCost).toBe(1_351_120);
-    expect(s.result).toBe(-1_351_120);
+    const s = summarize([], [{ kind: "tirada", quantity: 200, cost: 1_000_000 }], []);
+    expect(s.printCost).toBe(1_000_000);
+    expect(s.result).toBe(-1_000_000);
   });
 });
