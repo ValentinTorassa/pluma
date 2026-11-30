@@ -2,31 +2,41 @@ import type { Metadata } from "next";
 import { ogLocale } from "@/lib/open-graph";
 import type { TenantPage } from "../../types";
 import ogImage from "../assets/libro/og.png";
+import { BookBuy } from "../components/BookBuy";
 import { BookCover } from "../components/BookCover";
 import { NewsletterForm } from "../components/NewsletterForm";
 import { config } from "../config";
 import { links } from "../links";
+import { ebookPurchase } from "../lib/ebook-purchase";
 import { alternates } from "../lib/seo";
 import { copy } from "../messages";
 
 const m = copy.book;
 
 /**
- * /libro: el libro en preparación y su lista de espera (feature `book`).
+ * /libro: el libro, la compra del e-book (si están las variables de
+ * `../lib/ebook-purchase.ts`) y la lista de espera (feature `book`).
  * La página completa, con el índice, vive en valentorassa.com/libro: esta es
  * la versión corta para quien llega desde el blog, con canonical hacia allá.
  */
 function BookPage() {
+  // Del entorno de Vercel, no del repo: sin las variables, la sección no sale
+  const ebook = ebookPurchase();
   return (
     <div className="site">
       <div className="col page book">
         <div className="book-head">
           <div className="book-titles">
-            <p className="eyebrow">{m.eyebrow}</p>
+            <p className="eyebrow">{ebook ? m.eyebrowOnSale : m.eyebrow}</p>
             <h1 className="t-display">{m.title}</h1>
             <p className="book-sub">{m.subtitle}</p>
           </div>
           <BookCover className="book-cover" sizes="(max-width: 640px) 150px, 200px" alt={m.coverAlt} priority />
+          {ebook && (
+            <section className="book-buy" id="comprar" aria-label={m.buy.title}>
+              <BookBuy purchase={ebook} />
+            </section>
+          )}
         </div>
 
         <div className="book-pitch">
@@ -46,7 +56,8 @@ function BookPage() {
           </ul>
         </section>
 
-        {config.features.newsletter && (
+        {/* Con el e-book a la venta, la lista de espera («te aviso cuando haya precio») ya no va */}
+        {config.features.newsletter && !ebook && (
           <section className="book-sec book-wait" aria-labelledby="book-wait-h">
             <h2 className="t-h2" id="book-wait-h">
               {m.waitlistTitle}

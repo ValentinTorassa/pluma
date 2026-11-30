@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { config } from "../config";
+import { ebookPurchase, formatPrices } from "../lib/ebook-purchase";
 import { copy } from "../messages";
 import { BookCover } from "./BookCover";
 
@@ -6,20 +8,24 @@ const m = copy.book;
 
 /**
  * Aviso del libro al final de cada artículo: la tapa chica y una línea que
- * lleva a /libro. Sin formulario a propósito: el de Apuntes ya cierra la
+ * lleva a /libro. Con la compra del e-book activa, invita a comprarlo y
+ * muestra el precio. Sin formulario a propósito: el de Apuntes ya cierra la
  * página, y dos formularios seguidos compiten entre sí.
  */
 export function BookCard() {
+  const purchase = ebookPurchase();
+  const prices = purchase ? formatPrices(purchase, config.locale) : null;
+  const price = prices?.ars ?? prices?.usd ?? null;
   return (
-    <aside className="bookcard" aria-label={m.card.label}>
-      <Link href="/libro">
-        <BookCover className="bookcard-cover" sizes="44px" alt="" />
+    <aside className={price ? "bookcard bookcard-sale" : "bookcard"} aria-label={m.card.label}>
+      <Link href={price ? "/libro#comprar" : "/libro"}>
+        <BookCover className="bookcard-cover" sizes="56px" alt="" />
         <span>
-          {m.card.before}
+          {price ? m.card.onSaleBefore : m.card.before}
           <cite>{m.title}</cite>
           {m.card.after}
           <span className="bookcard-cta">
-            {m.card.cta}
+            {price ? `${m.card.onSaleCta} · ${price}` : m.card.cta}
             <span aria-hidden="true">{" →"}</span>
           </span>
         </span>

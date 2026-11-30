@@ -1,51 +1,16 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import type { HeaderProps } from "../../types";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { HeaderNav } from "../components/HeaderNav";
 import { config } from "../config";
-import { copy } from "../messages";
+import { ebookPurchase, formatPrices } from "../lib/ebook-purchase";
 
-const m = copy.nav;
-
-export function Header({ siteName, hasSeries = false }: HeaderProps) {
-  const pathname = usePathname() ?? "/";
-  const current = (active: boolean) => (active ? ("page" as const) : undefined);
-
-  return (
-    <div className="site">
-      <header className="hdr">
-        <Link className="brand" href="/">
-          {siteName} <span>{copy.brandSuffix}</span>
-        </Link>
-        <div className="hdr-end">
-          <nav aria-label={m.main}>
-            <Link href="/" aria-current={current(pathname.startsWith("/articulo/"))}>
-              {m.articles}
-            </Link>
-            {config.features.series && hasSeries && (
-              <Link href="/series" aria-current={current(pathname.startsWith("/serie"))}>
-                {m.series}
-              </Link>
-            )}
-            {config.features.apuntes && (
-              <Link href="/apuntes" aria-current={current(pathname.startsWith("/apuntes"))}>
-                {m.apuntes}
-              </Link>
-            )}
-            {config.features.book && (
-              <Link href="/libro" aria-current={current(pathname === "/libro")}>
-                {m.book}
-              </Link>
-            )}
-            <Link href="/acerca" aria-current={current(pathname === "/acerca")}>
-              {m.about}
-            </Link>
-          </nav>
-          <ThemeToggle />
-        </div>
-      </header>
-    </div>
-  );
+/**
+ * Slot del header: lee en el servidor si la compra del e-book está activa (las
+ * variables de entorno no llegan al cliente) y le pasa al nav solo el precio a
+ * mostrar en la franja: el más barato en la moneda local, o el de dólares.
+ */
+export function Header(props: HeaderProps) {
+  const purchase = config.features.book ? ebookPurchase() : null;
+  const prices = purchase ? formatPrices(purchase, config.locale) : null;
+  const price = prices?.ars ?? prices?.usd ?? null;
+  return <HeaderNav {...props} bookBar={price ? { price } : null} />;
 }
