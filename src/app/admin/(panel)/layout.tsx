@@ -6,6 +6,7 @@ import { messages } from "@tenant/messages";
 import { publishing } from "@tenant/publishing";
 import { isAuthenticated } from "@/lib/auth";
 import { getPendingCommentCount } from "@/lib/data";
+import type { Messages } from "@/tenants/types";
 import { logout } from "../actions";
 
 const a = messages.admin;
@@ -58,6 +59,14 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       {a.csp.nav}
     </Link>
   ) : null;
+  // Ventas del libro (feature `bookSales`, solo VT): misma <nav> larga que series y CSP.
+  const bookMessages = (a as Messages["admin"]).bookSales;
+  const bookLink =
+    config.features.bookSales && bookMessages ? (
+      <Link href="/admin/libro" className="text-muted transition-colors hover:text-ink">
+        {bookMessages.nav}
+      </Link>
+    ) : null;
 
   return (
     <div className="min-h-screen bg-paper">
@@ -70,13 +79,14 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
               </span>
               {`${a.brand} `}<span className="text-sm font-normal text-muted">{a.brandSuffix}</span>
             </Link>
-            {seriesLink || cspLink ? (
+            {seriesLink || cspLink || bookLink ? (
               <nav className="flex items-center gap-4 text-sm">
                 {articlesLink}
                 {seriesLink}
                 {commentsLink}
                 {settingsLink}
                 {cspLink}
+                {bookLink}
               </nav>
             ) : (
               <nav className="flex items-center gap-4 text-sm">

@@ -50,5 +50,6 @@ export const config = {
     comandleStats: false,
     cspReports: false,
     previewBotHome: false,
+    bookSales: false,
   },
 } as const satisfies TenantConfig;

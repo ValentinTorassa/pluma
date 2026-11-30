@@ -352,3 +352,78 @@ export const cspReports = sqliteTable(
     index("csp_reports_last_seen_idx").on(t.lastSeen),
   ],
 );
+
+/*
+ * Panel de ventas del libro (feature `bookSales`, solo VT; migración 0013).
+ * Datos privados del negocio: los lee y escribe solo el admin logueado
+ * (/admin/libro, `src/lib/book-sales.ts`). No van en `settings`, que alimenta
+ * las páginas públicas. Montos en pesos enteros; fechas YYYY-MM-DD en la zona
+ * del sitio. Canales, tipos de movimiento y estados son claves de
+ * `src/lib/book-sales-calc.ts`.
+ */
+
+/** Ajustes del panel: precio, link de pago, aviso de stock (clave → valor) */
+export const bookConfig = sqliteTable("book_config", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+});
+
+/** Una venta (papel o digital). La comisión, el envío y el embalaje son lo que se descuenta del precio */
+export const bookSales = sqliteTable(
+  "book_sales",
+  {
+    id: text("id").primaryKey(),
+    date: text("date").notNull(),
+    channel: text("channel").notNull(),
+    quantity: integer("quantity").notNull().default(1),
+    unitPrice: integer("unit_price").notNull().default(0),
+    commission: integer("commission").notNull().default(0),
+    shipping: integer("shipping").notNull().default(0),
+    packaging: integer("packaging").notNull().default(0),
+    /** pendiente | pagada | enviada | entregada | cancelada */
+    status: text("status").notNull().default("pagada"),
+    invoiced: integer("invoiced", { mode: "boolean" }).notNull().default(false),
+    /** ref del link por el que llegó (los de `BOOK_REFS`), libre */
+    ref: text("ref"),
+    customer: text("customer"),
+    contact: text("contact"),
+    notes: text("notes"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("book_sales_date_idx").on(t.date)],
+);
+
+/** Movimientos de stock que no son ventas: tiradas, consignación, devoluciones, regalos, donaciones, ajustes */
+export const bookStockMoves = sqliteTable(
+  "book_stock_moves",
+  {
+    id: text("id").primaryKey(),
+    date: text("date").notNull(),
+    kind: text("kind").notNull(),
+    /** Cantidad positiva; solo `ajuste` puede ser negativa */
+    quantity: integer("quantity").notNull(),
+    /** Costo total (solo tiradas; 0 si fue sin cargo) */
+    cost: integer("cost").notNull().default(0),
+    destination: text("destination"),
+    notes: text("notes"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("book_stock_moves_date_idx").on(t.date)],
+);
+
+/** Gastos previstos y pagados (stickers, envíos de regalos, sobres, publicidad) */
+export const bookExpenses = sqliteTable(
+  "book_expenses",
+  {
+    id: text("id").primaryKey(),
+    date: text("date").notNull(),
+    concept: text("concept").notNull(),
+    category: text("category"),
+    amount: integer("amount").notNull().default(0),
+    /** previsto | pagado */
+    status: text("status").notNull().default("previsto"),
+    notes: text("notes"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("book_expenses_date_idx").on(t.date)],
+);

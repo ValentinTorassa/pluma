@@ -50,5 +50,7 @@ export const config = {
     cspReports: true,
     // Meta pide la home cada ~3 minutos: le llega el <head>, sin render (src/lib/preview-head.ts)
     previewBotHome: true,
+    // Panel de ventas del libro en /admin/libro (ventas, stock, gastos y link de pago; solo con sesión)
+    bookSales: true,
   },
 } as const satisfies TenantConfig;

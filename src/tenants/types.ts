@@ -10,6 +10,7 @@ import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import type { Article } from "@/db/schema";
 import type { SiteSettings } from "@/lib/settings";
+import type { BookChannelKey, ExpenseStatus, MoveKind, SaleStatus } from "@/lib/book-sales-calc";
 
 export type TenantFeatures = {
   /** Resaltado de sintaxis en bloques de código (Shiki) */
@@ -46,6 +47,11 @@ export type TenantFeatures = {
    * <head> de la home, sin render (src/lib/preview-head.ts)
    */
   previewBotHome: boolean;
+  /**
+   * Panel de ventas del libro en /admin/libro (tablas book_*, migración 0013):
+   * ventas, stock, gastos y el link de pago, solo con sesión
+   */
+  bookSales: boolean;
 };
 
 export type TenantConfig = {
@@ -474,6 +480,8 @@ export type Messages = {
       clear: string;
       clearConfirm: string;
     };
+    /** /admin/libro (feature `bookSales`); opcional: un tenant sin la feature no lo define */
+    bookSales?: BookSalesMessages;
   };
   errors: {
     tooManyLogins: string;
@@ -507,4 +515,106 @@ export type Messages = {
     /** Alta a la lista de espera del libro (double opt-in: llega un mail para confirmar) */
     newsletterBookThanks: string;
   };
+};
+
+/** Textos de /admin/libro (feature `bookSales`) */
+export type BookSalesMessages = {
+  nav: string;
+  title: string;
+  intro: string;
+  missingTable: string;
+  /** Errores de los formularios, por código (`?error=` en la URL) */
+  errors: {
+    paymentLink: string;
+    price: string;
+    date: string;
+    quantity: string;
+    money: string;
+    channel: string;
+    kind: string;
+    concept: string;
+  };
+  saved: string;
+  summary: {
+    title: string;
+    stock: string;
+    consigned: string;
+    soldPaper: string;
+    soldDigital: string;
+    givenAway: string;
+    net: string;
+    expensesPaid: string;
+    expensesPlanned: string;
+    result: string;
+    resultHint: string;
+    lowStock: string;
+    toShip: string;
+    toInvoice: string;
+  };
+  byChannel: { title: string; channel: string; books: string; net: string; empty: string };
+  config: {
+    title: string;
+    intro: string;
+    price: string;
+    paymentLink: string;
+    paymentLinkHint: string;
+    paymentLinkEmpty: string;
+    open: string;
+    stockAlert: string;
+    save: string;
+  };
+  sale: {
+    title: string;
+    date: string;
+    channel: string;
+    quantity: string;
+    unitPrice: string;
+    commission: string;
+    shipping: string;
+    packaging: string;
+    defaultsHint: string;
+    status: string;
+    invoiced: string;
+    ref: string;
+    customer: string;
+    contact: string;
+    notes: string;
+    add: string;
+    listTitle: string;
+    empty: string;
+    net: string;
+    markInvoiced: string;
+    markNotInvoiced: string;
+  };
+  move: {
+    title: string;
+    date: string;
+    kind: string;
+    quantity: string;
+    cost: string;
+    destination: string;
+    notes: string;
+    add: string;
+    listTitle: string;
+    empty: string;
+  };
+  expense: {
+    title: string;
+    date: string;
+    concept: string;
+    category: string;
+    amount: string;
+    status: string;
+    notes: string;
+    add: string;
+    listTitle: string;
+    empty: string;
+    markPaid: string;
+  };
+  remove: string;
+  removeConfirm: string;
+  channels: Record<BookChannelKey, string>;
+  moveKinds: Record<MoveKind, string>;
+  saleStatuses: Record<SaleStatus, string>;
+  expenseStatuses: Record<ExpenseStatus, string>;
 };

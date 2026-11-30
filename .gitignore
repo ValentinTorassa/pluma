@@ -75,6 +75,7 @@ next-env.d.ts
 /src/app/api/preview-head/
 /src/app/admin/(panel)/csp/
 /src/app/admin/(panel)/series/
+/src/app/admin/(panel)/libro/
 /src/app/(public)/articulo/*/md/
 /src/app/llms.txt/
 /src/app/llms-full.txt/

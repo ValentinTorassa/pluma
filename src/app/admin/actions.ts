@@ -12,6 +12,32 @@ import {
   destroySession,
   isAuthenticated,
 } from "@/lib/auth";
+import {
+  EXPENSE_STATUSES,
+  MOVE_KINDS,
+  SALE_STATUSES,
+  channelByKey,
+  defaultCommission,
+  parseDate,
+  parseMoney,
+  parsePaymentLink,
+  parseQuantity,
+  parseText,
+  type ExpenseStatus,
+  type MoveKind,
+  type SaleStatus,
+} from "@/lib/book-sales-calc";
+import {
+  deleteBookExpense,
+  deleteBookMove,
+  deleteBookSale,
+  insertBookExpense,
+  insertBookMove,
+  insertBookSale,
+  saveBookConfig as storeBookConfig,
+  updateBookExpense,
+  updateBookSale,
+} from "@/lib/book-sales";
 import { deleteCspReports } from "@/lib/csp-reports";
 import { notifyIndexNow } from "@/lib/indexnow";
 import { articlePath } from "@/lib/paths";
@@ -354,6 +380,169 @@ export async function clearCspReports() {
   if (!config.features.cspReports) return;
   await deleteCspReports();
   revalidatePath("/admin/csp");
+}
+
+/* ---------- Ventas del libro (feature `bookSales`) ---------- */
+
+const BOOK_PATH = "/admin/libro";
+
+/**
+ * Sesión y feature primero, como todas las actions. Un error de formulario
+ * vuelve a /admin/libro con `?error=<código>` (los textos están en
+ * `messages.admin.bookSales.errors`); lo que se guardó, con `?ok=1`.
+ */
+async function requireBookSales() {
+  await requireAuth();
+  if (!config.features.bookSales) redirect("/admin");
+}
+
+function bookError(code: string): never {
+  redirect(`${BOOK_PATH}?error=${code}`);
+}
+
+function bookDone(): never {
+  revalidatePath(BOOK_PATH);
+  redirect(`${BOOK_PATH}?ok=1`);
+}
+
+export async function saveBookConfig(formData: FormData) {
+  await requireBookSales();
+  const link = parsePaymentLink(String(formData.get("paymentLink") ?? ""));
+  if (!link.ok) bookError("paymentLink");
+  const price = parseMoney(formData.get("price"));
+  const stockAlert = parseMoney(formData.get("stockAlert"), { allowEmpty: true });
+  if (price === null || price === 0 || stockAlert === null) bookError("price");
+  await storeBookConfig({ price, paymentLink: link.value, stockAlert });
+  bookDone();
+}
+
+export async function addBookSale(formData: FormData) {
+  await requireBookSales();
+  const channel = channelByKey(String(formData.get("channel") ?? ""));
+  if (!channel) bookError("channel");
+  const date = parseDate(formData.get("date"));
+  if (!date) bookError("date");
+  const quantity = parseQuantity(formData.get("quantity"));
+  if (quantity === null) bookError("quantity");
+  const unitPrice = parseMoney(formData.get("unitPrice"));
+  if (unitPrice === null) bookError("money");
+  // Vacío = el valor por defecto del canal; un 0 escrito queda en 0.
+  const optionalMoney = (name: string, fallback: number) => {
+    const raw = String(formData.get(name) ?? "").trim();
+    return raw === "" ? fallback : parseMoney(raw);
+  };
+  const commission = optionalMoney("commission", defaultCommission(channel, quantity, unitPrice));
+  const shipping = optionalMoney("shipping", channel.shipping);
+  const packaging = optionalMoney("packaging", channel.packaging);
+  if (commission === null || shipping === null || packaging === null) bookError("money");
+  const statusRaw = String(formData.get("status") ?? "pagada");
+  const status: SaleStatus = (SALE_STATUSES as readonly string[]).includes(statusRaw)
+    ? (statusRaw as SaleStatus)
+    : "pagada";
+  await insertBookSale({
+    id: newId(),
+    date,
+    channel: channel.key,
+    quantity,
+    unitPrice,
+    commission,
+    shipping,
+    packaging,
+    status,
+    invoiced: formData.get("invoiced") === "on",
+    ref: parseText(formData.get("ref")),
+    customer: parseText(formData.get("customer")),
+    contact: parseText(formData.get("contact")),
+    notes: parseText(formData.get("notes")),
+    createdAt: new Date(),
+  });
+  bookDone();
+}
+
+export async function setBookSaleInvoiced(formData: FormData) {
+  await requireBookSales();
+  await updateBookSale(String(formData.get("id") ?? ""), { invoiced: formData.get("invoiced") === "1" });
+  bookDone();
+}
+
+export async function setBookSaleStatus(formData: FormData) {
+  await requireBookSales();
+  const status = String(formData.get("status") ?? "");
+  if (!(SALE_STATUSES as readonly string[]).includes(status)) bookError("money");
+  await updateBookSale(String(formData.get("id") ?? ""), { status: status as SaleStatus });
+  bookDone();
+}
+
+export async function removeBookSale(formData: FormData) {
+  await requireBookSales();
+  await deleteBookSale(String(formData.get("id") ?? ""));
+  bookDone();
+}
+
+export async function addBookMove(formData: FormData) {
+  await requireBookSales();
+  const kind = String(formData.get("kind") ?? "");
+  if (!(kind in MOVE_KINDS)) bookError("kind");
+  const date = parseDate(formData.get("date"));
+  if (!date) bookError("date");
+  const quantity = parseQuantity(formData.get("quantity"), { allowNegative: kind === "ajuste" });
+  if (quantity === null) bookError("quantity");
+  const cost = kind === "tirada" ? parseMoney(formData.get("cost"), { allowEmpty: true }) : 0;
+  if (cost === null) bookError("money");
+  await insertBookMove({
+    id: newId(),
+    date,
+    kind: kind as MoveKind,
+    quantity,
+    cost,
+    destination: parseText(formData.get("destination")),
+    notes: parseText(formData.get("notes")),
+    createdAt: new Date(),
+  });
+  bookDone();
+}
+
+export async function removeBookMove(formData: FormData) {
+  await requireBookSales();
+  await deleteBookMove(String(formData.get("id") ?? ""));
+  bookDone();
+}
+
+export async function addBookExpense(formData: FormData) {
+  await requireBookSales();
+  const date = parseDate(formData.get("date"));
+  if (!date) bookError("date");
+  const concept = parseText(formData.get("concept"));
+  if (!concept) bookError("concept");
+  const amount = parseMoney(formData.get("amount"));
+  if (amount === null) bookError("money");
+  const statusRaw = String(formData.get("status") ?? "previsto");
+  const status: ExpenseStatus = (EXPENSE_STATUSES as readonly string[]).includes(statusRaw)
+    ? (statusRaw as ExpenseStatus)
+    : "previsto";
+  await insertBookExpense({
+    id: newId(),
+    date,
+    concept,
+    category: parseText(formData.get("category")),
+    amount,
+    status,
+    notes: parseText(formData.get("notes")),
+    createdAt: new Date(),
+  });
+  bookDone();
+}
+
+export async function markBookExpensePaid(formData: FormData) {
+  await requireBookSales();
+  await updateBookExpense(String(formData.get("id") ?? ""), { status: "pagado" });
+  bookDone();
+}
+
+export async function removeBookExpense(formData: FormData) {
+  await requireBookSales();
+  await deleteBookExpense(String(formData.get("id") ?? ""));
+  bookDone();
 }
 
 /* ---------- Configuración del sitio ---------- */
