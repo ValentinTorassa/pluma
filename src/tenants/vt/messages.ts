@@ -369,6 +369,8 @@ export const copy = {
     talksDescription: "Las presentaciones, el material público y las próximas fechas.",
     bookLink: "No podés defender lo que no entendés",
     bookDescription: "El libro, en preparación: índice y lista de espera.",
+    /** Con la compra del e-book activa (ver ./lib/ebook-purchase.ts) */
+    bookDescriptionOnSale: "El libro ya salió: qué tiene y cómo comprar el e-book.",
     newsletterLink: "Apuntes",
     newsletterDescription: "Un mail cada dos semanas sobre sistemas, código y seguridad.",
     profilesTitle: "Dónde encontrarme",
@@ -521,6 +523,9 @@ export const copy = {
     more: "Índice y más detalles en valentorassa.com/libro",
     metaDescription:
       "Un libro de Valentín Torassa Colombero sobre Linux, las abstracciones que fallan y el camino a la ciberseguridad. Está en preparación: anotate en la lista de espera.",
+    /** Con la compra activa: la que leen los buscadores y las tarjetas de redes */
+    metaDescriptionOnSale:
+      "Un libro de Valentín Torassa Colombero sobre Linux, las abstracciones que fallan y el camino a la ciberseguridad. Ya salió: comprá el e-book.",
     card: {
       label: "Libro",
       before: "Estoy escribiendo un libro: ",

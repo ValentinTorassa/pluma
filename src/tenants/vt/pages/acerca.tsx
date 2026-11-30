@@ -4,6 +4,7 @@ import { getSiteSettings } from "@/lib/settings";
 import type { TenantPage } from "../../types";
 import yuta from "../assets/yuta.webp";
 import { links } from "../links";
+import { ebookPurchase } from "../lib/ebook-purchase";
 import { alternates } from "../lib/seo";
 import { copy } from "../messages";
 
@@ -58,7 +59,7 @@ async function AcercaPage() {
             </li>
             <li>
               <a href="/libro">{m.bookLink}</a>
-              <span>{m.bookDescription}</span>
+              <span>{ebookPurchase() ? m.bookDescriptionOnSale : m.bookDescription}</span>
             </li>
             <li>
               <Link href="/apuntes">{m.newsletterLink}</Link>
