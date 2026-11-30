@@ -507,6 +507,20 @@ export const copy = {
       usdLabel: "Resto de Latinoamérica",
       usdProvider: "PayPal",
       note: "Después del pago te mando el EPUB al mail de tu cuenta de Mercado Pago o PayPal, en menos de 24 horas. Si no te llega, escribime.",
+      /** Con el envío automático (`lib/ebook/`): el comprador deja su mail antes de pagar */
+      emailLabel: "Tu mail, para mandarte el EPUB",
+      emailPlaceholder: "nombre@ejemplo.com",
+      noteAuto: "Apenas se acredita el pago, el EPUB te llega solo a este mail, en minutos. Si no lo ves, revisá spam o escribime.",
+      busy: "Te llevo al pago…",
+      invalidEmail: "Revisá el mail: no parece válido.",
+      failed: "No pude abrir el pago. Probá de nuevo en un rato o escribime.",
+      /** Vuelta del pago: `?compra=` en /libro */
+      status: {
+        ok: "¡Listo, gracias! El EPUB va camino a tu mail. Si en 15 minutos no lo ves, revisá spam o escribime.",
+        pendiente: "El pago quedó pendiente. Apenas se acredite, el EPUB te llega solo al mail.",
+        cancelada: "El pago no se completó. Si querés, probá de nuevo.",
+        error: "No pude confirmar el pago con PayPal. Si te lo cobraron, escribime y te mando el EPUB.",
+      },
     },
     /** Franja de arriba en todas las páginas menos /libro */
     bar: {

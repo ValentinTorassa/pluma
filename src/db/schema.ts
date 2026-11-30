@@ -352,3 +352,42 @@ export const cspReports = sqliteTable(
     index("csp_reports_last_seen_idx").on(t.lastSeen),
   ],
 );
+
+/**
+ * Pedidos del e-book con envío automático (feature `book`, solo VT,
+ * `src/tenants/vt/lib/ebook/`). Un pedido nace al tocar «pagar» con el mail del
+ * comprador; el pago lo confirma el proveedor (webhook de Mercado Pago o captura
+ * de PayPal al volver) y recién ahí se manda el EPUB. `sent_at` evita mandarlo
+ * dos veces; `sending_since` reserva el envío mientras sale el mail. El mail se
+ * guarda para poder reenviar; no se muestra en ningún lado del sitio.
+ */
+export const ebookOrders = sqliteTable(
+  "ebook_orders",
+  {
+    /** Al azar (no secuencial): va en la referencia externa y en la vuelta de PayPal */
+    id: text("id").primaryKey(),
+    /** mercadopago | paypal */
+    provider: text("provider").notNull(),
+    email: text("email").notNull(),
+    /** ARS o USD */
+    currency: text("currency").notNull(),
+    amount: text("amount").notNull(),
+    ref: text("ref").notNull().default("directo"),
+    /** pending | paid */
+    status: text("status").notNull().default("pending"),
+    /** Preferencia de Mercado Pago u orden de PayPal */
+    providerOrderId: text("provider_order_id"),
+    /** Pago aprobado de Mercado Pago o captura de PayPal */
+    providerPaymentId: text("provider_payment_id"),
+    createdAt: integer("created_at").notNull(),
+    paidAt: integer("paid_at"),
+    sendingSince: integer("sending_since"),
+    sentAt: integer("sent_at"),
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+  },
+  (t) => [
+    uniqueIndex("ebook_orders_provider_payment").on(t.provider, t.providerPaymentId),
+    index("ebook_orders_provider_order").on(t.provider, t.providerOrderId),
+  ],
+);

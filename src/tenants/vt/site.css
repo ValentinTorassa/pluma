@@ -321,6 +321,14 @@
   .bookbuy-opt-main .bookbuy-label { color: color-mix(in srgb, var(--color-bg) 70%, transparent); }
   .bookbuy-opt-main .bookbuy-provider { color: var(--color-bg); }
   .bookbuy-note { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--color-ink-3); text-wrap: pretty; }
+  button.bookbuy-opt { font: inherit; text-align: left; cursor: pointer; width: 100%; }
+  button.bookbuy-opt:disabled { cursor: progress; opacity: 0.8; transform: none; }
+  .bookbuy-email { margin-top: 16px; display: grid; gap: 6px; font-size: 14px; color: var(--color-ink-2); }
+  .bookbuy-email input { font: inherit; font-size: 16px; padding: 11px 14px; border: 1px solid var(--color-rule-2); border-radius: 10px; background: var(--color-bg); color: var(--color-ink); }
+  .bookbuy-email input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; border-color: var(--color-accent); }
+  .bookbuy-status { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; font-size: 14.5px; line-height: 1.5; background: color-mix(in srgb, var(--color-accent) 12%, var(--color-bg)); color: var(--color-ink); }
+  .bookbuy-status-warn { background: color-mix(in srgb, var(--color-ink) 8%, var(--color-bg)); }
+  .bookbuy-error { margin: 12px 0 0; font-size: 14px; color: var(--color-accent); }
   .bookbuy-compact { padding: 0; border: 0; background: none; box-shadow: none; }
   .bookbuy-compact .bookbuy-opts { margin-top: 18px; }
 

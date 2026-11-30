@@ -106,7 +106,13 @@ const FEATURE_ROUTES: Record<string, string[]> = {
     "admin/(panel)/series/[id]/page.tsx",
   ],
   apuntes: ["(public)/apuntes/page.tsx", "(public)/apuntes/[numero]/page.tsx"],
-  book: ["(public)/libro/page.tsx", "api/book-click/route.ts"],
+  book: [
+    "(public)/libro/page.tsx",
+    "api/book-click/route.ts",
+    "api/ebook/checkout/route.ts",
+    "api/ebook/mercadopago/route.ts",
+    "api/ebook/paypal/route.ts",
+  ],
   agentAccess: [
     "(public)/articulo/[slug]/md/route.ts",
     "llms.txt/route.ts",

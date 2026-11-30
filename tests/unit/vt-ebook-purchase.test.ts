@@ -79,13 +79,13 @@ describe("ebookPurchase", () => {
         BOOK_EBOOK_PAYPAL_URL: PP,
         BOOK_EBOOK_PRICE_USD: "5.61",
       }),
-    ).toEqual({ ars: { url: MP, price: 8_000 }, usd: { url: PP, price: 5.61 } });
+    ).toEqual({ ars: { url: MP, price: 8_000, auto: false }, usd: { url: PP, price: 5.61, auto: false } });
   });
 
   it("cada opción es independiente", () => {
     expect(ebookPurchase({ BOOK_EBOOK_PAYPAL_URL: PP, BOOK_EBOOK_PRICE_USD: "5.61" })).toEqual({
       ars: null,
-      usd: { url: PP, price: 5.61 },
+      usd: { url: PP, price: 5.61, auto: false },
     });
   });
 
@@ -94,16 +94,62 @@ describe("ebookPurchase", () => {
     expect(ebookPurchase({ BOOK_EBOOK_PAYMENT_URL: "https://evil.example/x", BOOK_EBOOK_PRICE: "8000" })).toBeNull();
     expect(
       ebookPurchase({ BOOK_EBOOK_PAYMENT_URL: MP, BOOK_EBOOK_PRICE: "8000", BOOK_EBOOK_PAYPAL_URL: PP }),
-    ).toEqual({ ars: { url: MP, price: 8_000 }, usd: null });
+    ).toEqual({ ars: { url: MP, price: 8_000, auto: false }, usd: null });
     expect(log).toHaveBeenCalledTimes(2);
   });
 });
 
 describe("formatPrices", () => {
   it("pesos sin decimales y dólares con código", () => {
-    const prices = formatPrices({ ars: { url: MP, price: 8_500 }, usd: { url: PP, price: 5.61 } }, "es-AR");
+    const prices = formatPrices({ ars: { url: MP, price: 8_500, auto: false }, usd: { url: PP, price: 5.61, auto: false } }, "es-AR");
     expect(prices.ars?.replace(/\s/g, " ")).toBe("$ 8.500");
     expect(prices.usd?.replace(/\s/g, " ")).toBe("USD 5,61");
     expect(formatPrices({ ars: null, usd: null }, "es-AR")).toEqual({ ars: null, usd: null });
+  });
+});
+
+describe("ebookPurchase con envío automático", () => {
+  const DELIVERY = {
+    EBOOK_FILE_URL: "https://example.public.blob.vercel-storage.com/libro-abc.epub",
+    EBOOK_SMTP_URL: "smtps://usuario:clave@smtp.example.com:465",
+    EBOOK_MAIL_FROM: "Libro <libro@example.com>",
+  };
+
+  it("con credenciales y entrega, la opción es automática y no necesita link fijo", () => {
+    expect(
+      ebookPurchase({
+        ...DELIVERY,
+        MERCADOPAGO_ACCESS_TOKEN: "APP_USR-x",
+        PAYPAL_CLIENT_ID: "id",
+        PAYPAL_CLIENT_SECRET: "secreto",
+        BOOK_EBOOK_PRICE: "8500",
+        BOOK_EBOOK_PRICE_USD: "5.61",
+      }),
+    ).toEqual({ ars: { url: null, price: 8_500, auto: true }, usd: { url: null, price: 5.61, auto: true } });
+  });
+
+  it("sin la entrega completa, vuelve al link fijo", () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(
+      ebookPurchase({
+        EBOOK_FILE_URL: DELIVERY.EBOOK_FILE_URL,
+        MERCADOPAGO_ACCESS_TOKEN: "APP_USR-x",
+        BOOK_EBOOK_PAYMENT_URL: MP,
+        BOOK_EBOOK_PRICE: "8500",
+      }),
+    ).toEqual({ ars: { url: MP, price: 8_500, auto: false }, usd: null });
+    expect(log).toHaveBeenCalled();
+  });
+
+  it("solo el proveedor con credenciales es automático", () => {
+    expect(
+      ebookPurchase({
+        ...DELIVERY,
+        MERCADOPAGO_ACCESS_TOKEN: "APP_USR-x",
+        BOOK_EBOOK_PRICE: "8500",
+        BOOK_EBOOK_PAYPAL_URL: PP,
+        BOOK_EBOOK_PRICE_USD: "5.61",
+      }),
+    ).toEqual({ ars: { url: null, price: 8_500, auto: true }, usd: { url: PP, price: 5.61, auto: false } });
   });
 });

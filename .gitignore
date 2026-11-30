@@ -71,6 +71,7 @@ next-env.d.ts
 /src/app/api/view/
 /src/app/api/comandle/
 /src/app/api/book-click/
+/src/app/api/ebook/
 /src/app/api/csp-report/
 /src/app/api/preview-head/
 /src/app/admin/(panel)/csp/

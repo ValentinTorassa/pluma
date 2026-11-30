@@ -9,9 +9,16 @@
  *   comisión de PayPal, quede el neto buscado (ver `grossForNet`).
  *
  * Cada opción sale solo si sus dos variables son válidas; sin ninguna, la
- * sección no aparece. Después del pago, Valen manda el EPUB por mail: el
- * archivo no está en el sitio.
+ * sección no aparece.
+ *
+ * Envío automático (`./ebook/`): si además están las credenciales del
+ * proveedor y la entrega por mail, la opción es `auto`: el comprador deja su
+ * mail, el sitio crea el pago y, cuando el proveedor lo confirma, le manda el
+ * EPUB solo. Una opción automática no necesita el link fijo. Sin eso, el link
+ * fijo y el EPUB a mano, como antes. El archivo nunca está en el sitio.
  */
+import { deliveryConfig, mercadoPagoConfig, payPalConfig } from "./ebook/config";
+
 
 /** Hosts aceptados por opción: un link de otro dominio (o mal pegado) no se muestra */
 export const PAYMENT_HOSTS = {
@@ -20,7 +27,8 @@ export const PAYMENT_HOSTS = {
 } as const;
 
 export type PaymentProvider = keyof typeof PAYMENT_HOSTS;
-export type PaymentOption = { url: string; price: number };
+/** `auto`: pago creado por el sitio y EPUB por mail solo; si no, `url` es el link fijo */
+export type PaymentOption = { url: string | null; price: number; auto: boolean };
 export type EbookPurchase = { ars: PaymentOption | null; usd: PaymentOption | null };
 
 /** El link si es https, de un host del proveedor y sin usuario, contraseña ni puerto; si no, null */
@@ -70,21 +78,24 @@ function option(
   rawPrice: string | undefined,
   provider: PaymentProvider,
   parsePrice: (raw: string | undefined) => number | null,
+  auto: boolean,
 ): PaymentOption | null {
   if (!rawUrl?.trim() && !rawPrice?.trim()) return null;
-  const url = paymentUrl(rawUrl, provider);
   const price = parsePrice(rawPrice);
+  if (price && auto) return { url: null, price, auto: true };
+  const url = paymentUrl(rawUrl, provider);
   if (!url || !price) {
     console.error(`[pluma] libro: las variables de ${name} no son válidas; esa opción de compra no se muestra`);
     return null;
   }
-  return { url, price };
+  return { url, price, auto: false };
 }
 
 /** Las opciones de compra válidas, o null si no hay ninguna (y la sección no se muestra) */
 export function ebookPurchase(env: Record<string, string | undefined> = process.env): EbookPurchase | null {
-  const ars = option("Mercado Pago", env.BOOK_EBOOK_PAYMENT_URL, env.BOOK_EBOOK_PRICE, "mercadopago", ebookPrice);
-  const usd = option("PayPal", env.BOOK_EBOOK_PAYPAL_URL, env.BOOK_EBOOK_PRICE_USD, "paypal", usdPrice);
+  const delivery = deliveryConfig(env) !== null;
+  const ars = option("Mercado Pago", env.BOOK_EBOOK_PAYMENT_URL, env.BOOK_EBOOK_PRICE, "mercadopago", ebookPrice, delivery && mercadoPagoConfig(env) !== null);
+  const usd = option("PayPal", env.BOOK_EBOOK_PAYPAL_URL, env.BOOK_EBOOK_PRICE_USD, "paypal", usdPrice, delivery && payPalConfig(env) !== null);
   return ars || usd ? { ars, usd } : null;
 }
 
