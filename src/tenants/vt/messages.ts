@@ -495,14 +495,29 @@ export const copy = {
       "Te aviso una sola vez cuando haya fecha, precio y dónde conseguirlo. Vas a recibir un mail para confirmar.",
     submit: "Anotarme",
     disabled: "La lista de espera abre pronto.",
-    buyTitle: "Comprá el e-book",
-    buyLead: "EPUB sin DRM, para leer en el celular, la compu o cualquier lector de libros electrónicos.",
-    buyArsTitle: "Desde Argentina",
-    buyArsButton: "Comprar con Mercado Pago",
-    buyUsdTitle: "Desde otro país de Latinoamérica",
-    buyUsdButton: "Comprar con PayPal",
-    buyNote:
-      "Después del pago te mando el EPUB al mail de tu cuenta de Mercado Pago o PayPal, en menos de 24 horas. Si no te llega, escribime.",
+    /** Con la compra activa (ver ../lib/ebook-purchase.ts) */
+    eyebrowOnSale: "Libro · ya salió",
+    buy: {
+      title: "Comprá el e-book",
+      format: "EPUB sin DRM · celular, compu o lector de libros electrónicos",
+      arsLabel: "Desde Argentina",
+      arsProvider: "Mercado Pago",
+      usdLabel: "Resto de Latinoamérica",
+      usdProvider: "PayPal",
+      note: "Después del pago te mando el EPUB al mail de tu cuenta de Mercado Pago o PayPal, en menos de 24 horas. Si no te llega, escribime.",
+    },
+    /** Franja de arriba en todas las páginas menos /libro */
+    bar: {
+      label: "Anuncio del libro",
+      lead: "Salió mi libro",
+      cta: "Comprá el e-book",
+    },
+    /** Tarjeta de la home */
+    promo: {
+      eyebrow: "Ya salió el libro",
+      more: "Qué tiene el libro",
+    },
+    navBadge: "nuevo",
     more: "Índice y más detalles en valentorassa.com/libro",
     metaDescription:
       "Un libro de Valentín Torassa Colombero sobre Linux, las abstracciones que fallan y el camino a la ciberseguridad. Está en preparación: anotate en la lista de espera.",
@@ -511,6 +526,8 @@ export const copy = {
       before: "Estoy escribiendo un libro: ",
       after: ". ",
       cta: "Anotate en la lista de espera",
+      onSaleBefore: "Ya salió mi libro: ",
+      onSaleCta: "Comprá el e-book",
     },
   },
   notFound: {

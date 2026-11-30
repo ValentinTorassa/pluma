@@ -6,6 +6,7 @@ import { getSeriesContext, getSeriesList } from "@/lib/series";
 import { getSiteSettings } from "@/lib/settings";
 import { readingMinutes } from "@/lib/tags";
 import type { SearchParams, TenantPage } from "../../types";
+import { BookPromo } from "../components/BookPromo";
 import { FigureSlot, hasMiniFigure } from "../components/FigureSlot";
 import { Icon } from "../components/Icon";
 import { JsonLd } from "../components/JsonLd";
@@ -41,6 +42,8 @@ async function HomePage() {
     <div className="site">
       <div className="home col">
         <HomeHero site={site} />
+
+        {config.features.book && <BookPromo />}
 
         {!latest && (
           <section className="sec">

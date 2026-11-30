@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ebookPrice, ebookPurchase, grossForNet, paymentUrl, usdPrice } from "@/tenants/vt/lib/ebook-purchase";
+import { ebookPrice, ebookPurchase, formatPrices, grossForNet, paymentUrl, usdPrice } from "@/tenants/vt/lib/ebook-purchase";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -96,5 +96,14 @@ describe("ebookPurchase", () => {
       ebookPurchase({ BOOK_EBOOK_PAYMENT_URL: MP, BOOK_EBOOK_PRICE: "8000", BOOK_EBOOK_PAYPAL_URL: PP }),
     ).toEqual({ ars: { url: MP, price: 8_000 }, usd: null });
     expect(log).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("formatPrices", () => {
+  it("pesos sin decimales y dólares con código", () => {
+    const prices = formatPrices({ ars: { url: MP, price: 8_500 }, usd: { url: PP, price: 5.61 } }, "es-AR");
+    expect(prices.ars?.replace(/\s/g, " ")).toBe("$ 8.500");
+    expect(prices.usd?.replace(/\s/g, " ")).toBe("USD 5,61");
+    expect(formatPrices({ ars: null, usd: null }, "es-AR")).toEqual({ ars: null, usd: null });
   });
 });

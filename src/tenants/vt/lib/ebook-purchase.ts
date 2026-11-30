@@ -87,3 +87,13 @@ export function ebookPurchase(env: Record<string, string | undefined> = process.
   const usd = option("PayPal", env.BOOK_EBOOK_PAYPAL_URL, env.BOOK_EBOOK_PRICE_USD, "paypal", usdPrice);
   return ars || usd ? { ars, usd } : null;
 }
+
+/** "$ 8.500" y "USD 5,61", en el formato del sitio */
+export function formatPrices(purchase: EbookPurchase, locale: string): { ars: string | null; usd: string | null } {
+  const ars = new Intl.NumberFormat(locale, { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
+  const usd = new Intl.NumberFormat(locale, { style: "currency", currency: "USD", currencyDisplay: "code" });
+  return {
+    ars: purchase.ars ? ars.format(purchase.ars.price) : null,
+    usd: purchase.usd ? usd.format(purchase.usd.price) : null,
+  };
+}

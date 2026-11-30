@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ogLocale } from "@/lib/open-graph";
 import type { TenantPage } from "../../types";
 import ogImage from "../assets/libro/og.png";
+import { BookBuy } from "../components/BookBuy";
 import { BookCover } from "../components/BookCover";
 import { NewsletterForm } from "../components/NewsletterForm";
 import { config } from "../config";
@@ -21,18 +22,21 @@ const m = copy.book;
 function BookPage() {
   // Del entorno de Vercel, no del repo: sin las variables, la sección no sale
   const ebook = ebookPurchase();
-  const ars = new Intl.NumberFormat(config.locale, { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
-  const usd = new Intl.NumberFormat(config.locale, { style: "currency", currency: "USD", currencyDisplay: "code" });
   return (
     <div className="site">
       <div className="col page book">
         <div className="book-head">
           <div className="book-titles">
-            <p className="eyebrow">{m.eyebrow}</p>
+            <p className="eyebrow">{ebook ? m.eyebrowOnSale : m.eyebrow}</p>
             <h1 className="t-display">{m.title}</h1>
             <p className="book-sub">{m.subtitle}</p>
           </div>
           <BookCover className="book-cover" sizes="(max-width: 640px) 150px, 200px" alt={m.coverAlt} priority />
+          {ebook && (
+            <section className="book-buy" id="comprar" aria-label={m.buy.title}>
+              <BookBuy purchase={ebook} />
+            </section>
+          )}
         </div>
 
         <div className="book-pitch">
@@ -52,37 +56,8 @@ function BookPage() {
           </ul>
         </section>
 
-        {ebook && (
-          <section className="book-sec book-buy" aria-labelledby="book-buy-h">
-            <h2 className="t-h2" id="book-buy-h">
-              {m.buyTitle}
-            </h2>
-            <p className="book-buy-lead">{m.buyLead}</p>
-            <div className="book-buy-opts">
-              {ebook.ars && (
-                <div className="book-buy-opt">
-                  <h3 className="book-buy-opt-h">{m.buyArsTitle}</h3>
-                  <p className="book-buy-price">{ars.format(ebook.ars.price)}</p>
-                  <a className="btn book-buy-btn" href={ebook.ars.url} rel="noopener noreferrer">
-                    {m.buyArsButton}
-                  </a>
-                </div>
-              )}
-              {ebook.usd && (
-                <div className="book-buy-opt">
-                  <h3 className="book-buy-opt-h">{m.buyUsdTitle}</h3>
-                  <p className="book-buy-price">{usd.format(ebook.usd.price)}</p>
-                  <a className="btn book-buy-btn" href={ebook.usd.url} rel="noopener noreferrer">
-                    {m.buyUsdButton}
-                  </a>
-                </div>
-              )}
-            </div>
-            <p className="book-buy-note">{m.buyNote}</p>
-          </section>
-        )}
-
-        {config.features.newsletter && (
+        {/* Con el e-book a la venta, la lista de espera («te aviso cuando haya precio») ya no va */}
+        {config.features.newsletter && !ebook && (
           <section className="book-sec book-wait" aria-labelledby="book-wait-h">
             <h2 className="t-h2" id="book-wait-h">
               {m.waitlistTitle}
