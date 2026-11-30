@@ -303,9 +303,12 @@
   .book-wait .nl form { max-width: 480px; }
   .book-more { margin: 48px 0 0; font-size: 15.5px; }
   .book-buy-lead { margin: 12px 0 0; font-size: 17px; line-height: 1.55; color: var(--color-ink-2); text-wrap: pretty; }
-  .book-buy-price { margin: 16px 0 0; font-size: 20px; font-weight: 600; color: var(--color-ink); }
-  .book-buy-btn { display: inline-block; margin-top: 16px; text-decoration: none; }
-  .book-buy-note { margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--color-ink-3); max-width: 520px; }
+  .book-buy-opts { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .book-buy-opt { padding: 18px 20px; border: 1px solid var(--color-rule); border-radius: 8px; }
+  .book-buy-opt-h { margin: 0; font-size: 15px; font-weight: 500; color: var(--color-ink-2); }
+  .book-buy-price { margin: 6px 0 0; font-size: 22px; font-weight: 600; color: var(--color-ink); }
+  .book-buy-btn { display: inline-block; margin-top: 14px; text-decoration: none; }
+  .book-buy-note { margin: 16px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--color-ink-3); max-width: 520px; }
 
   /* link al lab gemelo (labs.ts), después del cuerpo del artículo */
   .art-lab { margin: 40px 0 0; font-size: 16px; line-height: 1.6; color: var(--color-ink-2); }

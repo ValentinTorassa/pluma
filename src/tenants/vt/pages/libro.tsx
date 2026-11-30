@@ -21,7 +21,8 @@ const m = copy.book;
 function BookPage() {
   // Del entorno de Vercel, no del repo: sin las variables, la sección no sale
   const ebook = ebookPurchase();
-  const price = new Intl.NumberFormat(config.locale, { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
+  const ars = new Intl.NumberFormat(config.locale, { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
+  const usd = new Intl.NumberFormat(config.locale, { style: "currency", currency: "USD", currencyDisplay: "code" });
   return (
     <div className="site">
       <div className="col page book">
@@ -57,13 +58,26 @@ function BookPage() {
               {m.buyTitle}
             </h2>
             <p className="book-buy-lead">{m.buyLead}</p>
-            <p className="book-buy-price">
-              {m.buyPriceLabel}
-              {price.format(ebook.price)}
-            </p>
-            <a className="btn book-buy-btn" href={ebook.url} rel="noopener noreferrer">
-              {m.buyButton}
-            </a>
+            <div className="book-buy-opts">
+              {ebook.ars && (
+                <div className="book-buy-opt">
+                  <h3 className="book-buy-opt-h">{m.buyArsTitle}</h3>
+                  <p className="book-buy-price">{ars.format(ebook.ars.price)}</p>
+                  <a className="btn book-buy-btn" href={ebook.ars.url} rel="noopener noreferrer">
+                    {m.buyArsButton}
+                  </a>
+                </div>
+              )}
+              {ebook.usd && (
+                <div className="book-buy-opt">
+                  <h3 className="book-buy-opt-h">{m.buyUsdTitle}</h3>
+                  <p className="book-buy-price">{usd.format(ebook.usd.price)}</p>
+                  <a className="btn book-buy-btn" href={ebook.usd.url} rel="noopener noreferrer">
+                    {m.buyUsdButton}
+                  </a>
+                </div>
+              )}
+            </div>
             <p className="book-buy-note">{m.buyNote}</p>
           </section>
         )}
