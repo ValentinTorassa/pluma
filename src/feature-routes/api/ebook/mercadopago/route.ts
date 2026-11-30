@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { config } from "@tenant/config";
-import { ebookPurchase } from "@/tenants/vt/lib/ebook-purchase";
 import { deliveryConfig, mercadoPagoConfig } from "@/tenants/vt/lib/ebook/config";
 import { deliver } from "@/tenants/vt/lib/ebook/delivery";
 import { approvedPayment, getPayment, notifiedPaymentId } from "@/tenants/vt/lib/ebook/mercadopago";
@@ -35,8 +34,7 @@ export async function POST(request: NextRequest) {
     const order = payment && orderId ? await findOrder(orderId) : null;
     if (!payment || !order || order.provider !== "mercadopago") return new Response(null, { status: 200 });
 
-    const price = ebookPurchase()?.ars?.price ?? Number(order.amount);
-    if (!approvedPayment(payment, order.id, Math.min(price, Number(order.amount)))) {
+    if (!approvedPayment(payment, order.id, Number(order.amount))) {
       return new Response(null, { status: 200 });
     }
     await markPaid(order.id, String(payment.id));
