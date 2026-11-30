@@ -78,19 +78,23 @@ function BookPage() {
 
 export const bookPage: TenantPage<Record<string, never>> = {
   Page: BookPage,
-  metadata: async (): Promise<Metadata> => ({
-    title: m.title,
-    description: m.metaDescription,
-    // La página canónica es la del sitio personal, que tiene el índice completo
-    alternates: alternates(links.book),
-    openGraph: {
+  metadata: async (): Promise<Metadata> => {
+    // Con el e-book a la venta, la descripción deja de decir «en preparación»
+    const description = ebookPurchase() ? m.metaDescriptionOnSale : m.metaDescription;
+    return {
       title: m.title,
-      description: m.metaDescription,
-      type: "website",
-      siteName: config.siteName,
-      locale: ogLocale(config.locale),
-      url: links.book,
-      images: [{ url: ogImage.src, width: ogImage.width, height: ogImage.height, alt: m.coverAlt }],
-    },
-  }),
+      description,
+      // La página canónica es la del sitio personal, que tiene el índice completo
+      alternates: alternates(links.book),
+      openGraph: {
+        title: m.title,
+        description,
+        type: "website",
+        siteName: config.siteName,
+        locale: ogLocale(config.locale),
+        url: links.book,
+        images: [{ url: ogImage.src, width: ogImage.width, height: ogImage.height, alt: m.coverAlt }],
+      },
+    };
+  },
 };
