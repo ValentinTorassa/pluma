@@ -506,7 +506,7 @@ export const copy = {
       arsProvider: "Mercado Pago",
       usdLabel: "Resto de Latinoamérica",
       usdProvider: "PayPal",
-      note: "Después del pago te mando el EPUB al mail de tu cuenta de Mercado Pago o PayPal, en menos de 24 horas. Si no te llega, escribime.",
+      note: "Después del pago te mando el EPUB al mail de tu cuenta de Mercado Pago o PayPal, en menos de 24 horas. Es tu ejemplar: va con tu nombre. Si no te llega, escribime.",
     },
     /** Franja de arriba en todas las páginas menos /libro */
     bar: {
