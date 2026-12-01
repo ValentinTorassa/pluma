@@ -1,5 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ebookPrice, ebookPurchase, formatPrices, grossForNet, paymentUrl, usdPrice } from "@/tenants/vt/lib/ebook-purchase";
+import {
+  countryCode,
+  ebookPrice,
+  ebookPurchase,
+  forCountry,
+  formatPrices,
+  grossForNet,
+  paymentUrl,
+  usdPrice,
+} from "@/tenants/vt/lib/ebook-purchase";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -96,6 +105,43 @@ describe("ebookPurchase", () => {
       ebookPurchase({ BOOK_EBOOK_PAYMENT_URL: MP, BOOK_EBOOK_PRICE: "8000", BOOK_EBOOK_PAYPAL_URL: PP }),
     ).toEqual({ ars: { url: MP, price: 8_000 }, usd: null });
     expect(log).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("countryCode", () => {
+  it("dos letras, en mayúsculas", () => {
+    expect(countryCode("AR")).toBe("AR");
+    expect(countryCode(" es ")).toBe("ES");
+  });
+
+  it("lo que no es un código de país da null", () => {
+    for (const raw of [null, undefined, "", "ARG", "A", "A1", "AR,CL", "XX YY"]) expect(countryCode(raw)).toBeNull();
+  });
+});
+
+describe("forCountry", () => {
+  const ars = { url: MP, price: 8_500 };
+  const usd = { url: PP, price: 5.61 };
+
+  it("desde Argentina no se ofrece PayPal", () => {
+    expect(forCountry({ ars, usd }, "AR")).toEqual({ ars, usd: null });
+    expect(forCountry({ ars, usd: null }, "AR")).toEqual({ ars, usd: null });
+  });
+
+  it("desde Argentina, sin Mercado Pago no hay compra", () => {
+    expect(forCountry({ ars: null, usd }, "AR")).toBeNull();
+  });
+
+  it("en otro país, o sin saber cuál es, quedan las opciones configuradas", () => {
+    for (const country of ["ES", "CO", "US", null]) {
+      expect(forCountry({ ars, usd }, country)).toEqual({ ars, usd });
+      expect(forCountry({ ars: null, usd }, country)).toEqual({ ars: null, usd });
+    }
+  });
+
+  it("sin compra configurada no hay nada que filtrar", () => {
+    expect(forCountry(null, "AR")).toBeNull();
+    expect(forCountry(null, "ES")).toBeNull();
   });
 });
 

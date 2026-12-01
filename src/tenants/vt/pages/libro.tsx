@@ -7,7 +7,7 @@ import { BookCover } from "../components/BookCover";
 import { NewsletterForm } from "../components/NewsletterForm";
 import { config } from "../config";
 import { links } from "../links";
-import { ebookPurchase } from "../lib/ebook-purchase";
+import { visitorEbookPurchase } from "../lib/ebook-visitor";
 import { alternates } from "../lib/seo";
 import { copy } from "../messages";
 
@@ -19,9 +19,10 @@ const m = copy.book;
  * La página completa, con el índice, vive en valentorassa.com/libro: esta es
  * la versión corta para quien llega desde el blog, con canonical hacia allá.
  */
-function BookPage() {
-  // Del entorno de Vercel, no del repo: sin las variables, la sección no sale
-  const ebook = ebookPurchase();
+async function BookPage() {
+  // Del entorno de Vercel, no del repo: sin las variables, la sección no sale.
+  // Y según el país: desde Argentina no se ofrece PayPal.
+  const ebook = await visitorEbookPurchase();
   return (
     <div className="site">
       <div className="col page book">
@@ -80,7 +81,7 @@ export const bookPage: TenantPage<Record<string, never>> = {
   Page: BookPage,
   metadata: async (): Promise<Metadata> => {
     // Con el e-book a la venta, la descripción deja de decir «en preparación»
-    const description = ebookPurchase() ? m.metaDescriptionOnSale : m.metaDescription;
+    const description = (await visitorEbookPurchase()) ? m.metaDescriptionOnSale : m.metaDescription;
     return {
       title: m.title,
       description,

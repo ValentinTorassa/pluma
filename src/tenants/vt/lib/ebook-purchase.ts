@@ -11,6 +11,10 @@
  * Cada opción sale solo si sus dos variables son válidas; sin ninguna, la
  * sección no aparece. Después del pago, Valen manda el EPUB por mail: el
  * archivo no está en el sitio.
+ *
+ * A quien entra desde Argentina no se le ofrece PayPal (`forCountry`): ve solo
+ * Mercado Pago, y si esa opción no está configurada, el sitio se le muestra
+ * como sin venta, con la lista de espera. El país sale de `./ebook-visitor.ts`.
  */
 
 /** Hosts aceptados por opción: un link de otro dominio (o mal pegado) no se muestra */
@@ -86,6 +90,22 @@ export function ebookPurchase(env: Record<string, string | undefined> = process.
   const ars = option("Mercado Pago", env.BOOK_EBOOK_PAYMENT_URL, env.BOOK_EBOOK_PRICE, "mercadopago", ebookPrice);
   const usd = option("PayPal", env.BOOK_EBOOK_PAYPAL_URL, env.BOOK_EBOOK_PRICE_USD, "paypal", usdPrice);
   return ars || usd ? { ars, usd } : null;
+}
+
+/** El código de país de un header (dos letras, en mayúsculas), o null si no es uno */
+export function countryCode(raw: string | null | undefined): string | null {
+  const code = (raw ?? "").trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(code) ? code : null;
+}
+
+/**
+ * Las opciones para un visitante de ese país: en Argentina (`AR`) PayPal no se
+ * ofrece, así que queda Mercado Pago o nada. En otro país, o sin saber cuál
+ * es, quedan todas las configuradas.
+ */
+export function forCountry(purchase: EbookPurchase | null, country: string | null): EbookPurchase | null {
+  if (!purchase || country !== "AR") return purchase;
+  return purchase.ars ? { ars: purchase.ars, usd: null } : null;
 }
 
 /** "$ 8.500" y "USD 5,61", en el formato del sitio */

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ebookPurchase } from "../lib/ebook-purchase";
+import { visitorEbookPurchase } from "../lib/ebook-visitor";
 import { copy } from "../messages";
 import { BookBuy } from "./BookBuy";
 import { BookCover } from "./BookCover";
@@ -7,8 +7,8 @@ import { BookCover } from "./BookCover";
 const m = copy.book;
 
 /** Tarjeta del libro en la home, debajo de la presentación: solo con la compra del e-book activa */
-export function BookPromo() {
-  const purchase = ebookPurchase();
+export async function BookPromo() {
+  const purchase = await visitorEbookPurchase();
   if (!purchase) return null;
   return (
     <section className="sec bookpromo" aria-labelledby="bookpromo-h">

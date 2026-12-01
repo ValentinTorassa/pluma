@@ -4,7 +4,7 @@ import { getSiteSettings } from "@/lib/settings";
 import type { TenantPage } from "../../types";
 import yuta from "../assets/yuta.webp";
 import { links } from "../links";
-import { ebookPurchase } from "../lib/ebook-purchase";
+import { visitorEbookPurchase } from "../lib/ebook-visitor";
 import { alternates } from "../lib/seo";
 import { copy } from "../messages";
 
@@ -29,6 +29,7 @@ const PROFILES = [
 
 async function AcercaPage() {
   const site = await getSiteSettings();
+  const bookOnSale = (await visitorEbookPurchase()) !== null;
 
   return (
     <div className="site">
@@ -59,7 +60,7 @@ async function AcercaPage() {
             </li>
             <li>
               <a href="/libro">{m.bookLink}</a>
-              <span>{ebookPurchase() ? m.bookDescriptionOnSale : m.bookDescription}</span>
+              <span>{bookOnSale ? m.bookDescriptionOnSale : m.bookDescription}</span>
             </li>
             <li>
               <Link href="/apuntes">{m.newsletterLink}</Link>
