@@ -7,7 +7,8 @@ const m = copy.book.buy;
 /**
  * Los botones de compra del e-book: uno por opción (Mercado Pago en pesos,
  * PayPal en dólares), con para quién es, el precio y el medio de pago.
- * `compact` deja afuera el título y la nota (la tarjeta de la home).
+ * `compact` deja afuera el título y la nota (la tarjeta de la home). La nota
+ * nombra solo los medios que se muestran: desde afuera de Argentina, PayPal.
  */
 export function BookBuy({ purchase, compact = false }: { purchase: EbookPurchase; compact?: boolean }) {
   const prices = formatPrices(purchase, config.locale);
@@ -45,7 +46,7 @@ export function BookBuy({ purchase, compact = false }: { purchase: EbookPurchase
           </a>
         ))}
       </div>
-      {!compact && <p className="bookbuy-note">{m.note}</p>}
+      {!compact && <p className="bookbuy-note">{m.note(options.map((o) => o.provider).join(" o "))}</p>}
     </div>
   );
 }

@@ -1,5 +1,9 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { BookBuy } from "@/tenants/vt/components/BookBuy";
 import {
+  type EbookPurchase,
   countryCode,
   ebookPrice,
   ebookPurchase,
@@ -151,5 +155,19 @@ describe("formatPrices", () => {
     expect(prices.ars?.replace(/\s/g, " ")).toBe("$ 8.500");
     expect(prices.usd?.replace(/\s/g, " ")).toBe("USD 5,61");
     expect(formatPrices({ ars: null, usd: null }, "es-AR")).toEqual({ ars: null, usd: null });
+  });
+});
+
+describe("BookBuy", () => {
+  const html = (purchase: EbookPurchase) => renderToStaticMarkup(createElement(BookBuy, { purchase }));
+  const ars = { url: MP, price: 8500 };
+  const usd = { url: PP, price: 5.61 };
+
+  it("la nota nombra solo los medios que se muestran", () => {
+    expect(html({ ars: null, usd })).toContain("al mail de tu cuenta de PayPal, en menos");
+    expect(html({ ars: null, usd })).not.toContain("Mercado Pago");
+    expect(html({ ars, usd: null })).toContain("al mail de tu cuenta de Mercado Pago, en menos");
+    expect(html({ ars, usd: null })).not.toContain("PayPal");
+    expect(html({ ars, usd })).toContain("al mail de tu cuenta de Mercado Pago o PayPal, en menos");
   });
 });
