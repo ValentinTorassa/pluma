@@ -499,6 +499,8 @@ export const copy = {
     disabled: "La lista de espera abre pronto.",
     /** Con la compra activa (ver ../lib/ebook-purchase.ts) */
     eyebrowOnSale: "Libro · ya salió",
+    /** Sin e-book a la venta para este visitante, pero con la preventa del impreso */
+    eyebrowPresale: "Libro · preventa en Rosario",
     buy: {
       title: "Comprá el e-book",
       format: "EPUB sin DRM · celular, compu o lector de libros electrónicos",
@@ -510,16 +512,34 @@ export const copy = {
       note: (providers: string) =>
         `Después del pago te mando el EPUB al mail de tu cuenta de ${providers}, en menos de 24 horas. Es tu ejemplar: va con tu nombre. Si no te llega, escribime.`,
     },
+    /** Preventa del impreso en /libro, solo Rosario (`lib/print-presale.ts`) */
+    presale: {
+      title: "Preventa del libro impreso",
+      format: "Solo Rosario · en mano o envío dentro de la ciudad",
+      label: "Preventa en Rosario",
+      provider: "Mercado Pago",
+      soldOut: "Se agotó la preventa. El impreso sale el miércoles 16 de diciembre, en la presentación en la Tecnoteca.",
+      note: "Se entrega desde el miércoles 16 de diciembre: en la presentación en la Tecnoteca, en un punto de Rosario que acordemos o con envío a tu casa dentro de Rosario. Después del pago te escribo al mail de tu cuenta de Mercado Pago para coordinar. Por ahora no hago envíos fuera de Rosario.",
+    },
     /** Franja de arriba en todas las páginas menos /libro */
     bar: {
       label: "Anuncio del libro",
       lead: "Salió mi libro",
       cta: "Comprá el e-book",
+      /** Desde Argentina, con la preventa del impreso a la venta */
+      presaleLead: "Preventa de mi libro",
+      presaleCta: "Impreso en Rosario",
     },
     /** Tarjeta de la home */
     promo: {
       eyebrow: "Ya salió el libro",
+      /** Solo con la preventa del impreso (sin e-book para este visitante) */
+      eyebrowPresale: "Preventa del libro impreso",
       more: "Qué tiene el libro",
+      /** Con e-book y preventa, los botones dicen cuál es cuál */
+      ebookLabel: "E-book · desde Argentina",
+      presaleLabel: "Impreso · preventa en Rosario",
+      formatBoth: "E-book en EPUB sin DRM · impreso solo en Rosario, en mano o con envío dentro de la ciudad",
     },
     navBadge: "nuevo",
     more: "Índice y más detalles en valentorassa.com/libro",

@@ -9,7 +9,8 @@ import { copy } from "../messages";
 
 const m = copy.nav;
 
-export type BookBarInfo = { price: string };
+/** Precios armados en el servidor: e-book y preventa del impreso; al menos uno no es null */
+export type BookBarInfo = { price: string | null; presalePrice: string | null };
 
 /**
  * El header de VT (cliente, por `usePathname`). Con la compra del e-book
@@ -28,13 +29,23 @@ export function HeaderNav({
     <>
       {bookBar && pathname !== "/libro" && (
         <aside className="bookbar" aria-label={copy.book.bar.label}>
-          <Link href="/libro#comprar">
-            <span className="bookbar-lead">{copy.book.bar.lead}</span>
-            <cite className="bookbar-title">{copy.book.title}</cite>
-            <span className="bookbar-cta">
-              {`${copy.book.bar.cta} · ${bookBar.price}`}
-              <span aria-hidden="true">{" →"}</span>
+          <Link href={bookBar.price ? "/libro#comprar" : "/libro#preventa"}>
+            <span className="bookbar-lead">
+              {bookBar.price ? copy.book.bar.lead : copy.book.bar.presaleLead}
             </span>
+            <cite className="bookbar-title">{copy.book.title}</cite>
+            {bookBar.price && (
+              <span className="bookbar-cta">
+                {`${copy.book.bar.cta} · ${bookBar.price}`}
+                {!bookBar.presalePrice && <span aria-hidden="true">{" →"}</span>}
+              </span>
+            )}
+            {bookBar.presalePrice && (
+              <span className="bookbar-cta">
+                {`${copy.book.bar.presaleCta} · ${bookBar.presalePrice}`}
+                <span aria-hidden="true">{" →"}</span>
+              </span>
+            )}
           </Link>
         </aside>
       )}
