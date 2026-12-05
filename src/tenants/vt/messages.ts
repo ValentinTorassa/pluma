@@ -515,11 +515,16 @@ export const copy = {
     /** Preventa del impreso en /libro, solo Rosario (`lib/print-presale.ts`) */
     presale: {
       title: "Preventa del libro impreso",
-      format: "Solo Rosario · en mano o envío dentro de la ciudad",
-      label: "Preventa en Rosario",
+      format: "Retiro en persona o envío dentro de Rosario",
+      label: "Impreso",
+      location: "Solo en Rosario",
       provider: "Mercado Pago",
-      soldOut: "Se agotó la preventa. El impreso sale el miércoles 16 de diciembre, en la presentación en la Tecnoteca.",
-      note: "Se entrega desde el miércoles 16 de diciembre: en la presentación en la Tecnoteca, en un punto de Rosario que acordemos o con envío a tu casa dentro de Rosario. Después del pago te escribo al mail de tu cuenta de Mercado Pago para coordinar. Por ahora no hago envíos fuera de Rosario.",
+      launchDate: "16 de diciembre",
+      launchDelivery: "Retirá tu libro impreso en la presentación en la Tecnoteca.",
+      afterLaunch: "Después del 16",
+      localDelivery: "Acordamos un punto de retiro o te lo envío a domicilio dentro de Rosario.",
+      soldOut: "Se agotó la preventa del impreso.",
+      note: "Después del pago te escribo al mail de tu cuenta de Mercado Pago para coordinar la entrega.",
     },
     /** Franja de arriba en todas las páginas menos /libro */
     bar: {
@@ -528,7 +533,7 @@ export const copy = {
       cta: "Comprá el e-book",
       /** Desde Argentina, con la preventa del impreso a la venta */
       presaleLead: "Preventa de mi libro",
-      presaleCta: "Impreso en Rosario",
+      presaleDelivery: "Entrega desde el 16/12",
     },
     /** Tarjeta de la home */
     promo: {
@@ -538,7 +543,6 @@ export const copy = {
       more: "Qué tiene el libro",
       /** Con e-book y preventa, los botones dicen cuál es cuál */
       ebookLabel: "E-book · desde Argentina",
-      presaleLabel: "Impreso · preventa en Rosario",
       formatBoth: "E-book en EPUB sin DRM · impreso solo en Rosario, en mano o con envío dentro de la ciudad",
     },
     navBadge: "nuevo",
