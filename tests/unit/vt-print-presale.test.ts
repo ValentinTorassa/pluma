@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { BookPresale } from "@/tenants/vt/components/BookPresale";
+import { BookBuy } from "@/tenants/vt/components/BookBuy";
 import { presaleSold, resetPresaleSoldCache } from "@/tenants/vt/lib/presale-sold";
 import {
   DEFAULT_PRESALE_STOCK,
@@ -156,6 +157,23 @@ describe("presaleSold", () => {
 
 describe("BookPresale", () => {
   const presale = { url: MP, price: 30_000 };
+
+  it("explica las dos modalidades de entrega antes del enlace, en la ficha y en la portada", () => {
+    const available = { ...presale, ...availability(20, 0) };
+    for (const card of [
+      createElement(BookPresale, { presale: available }),
+      createElement(BookBuy, { purchase: null, presale: available, compact: true }),
+    ]) {
+      const html = renderToStaticMarkup(card);
+      expect(html).toContain(`href="${MP}"`);
+      const beforeLink = html.slice(0, html.indexOf(`href="${MP}"`));
+      expect(beforeLink).toContain("16 de diciembre");
+      expect(beforeLink).toContain("presentación en la Tecnoteca");
+      expect(beforeLink).toContain("Después del 16");
+      expect(beforeLink).toContain("punto de retiro");
+      expect(beforeLink).toContain("envío a domicilio dentro de Rosario");
+    }
+  });
 
   it("muestra precio, solo Rosario y el link, sin decir cuántas quedan", () => {
     const html = renderToStaticMarkup(createElement(BookPresale, { presale: { ...presale, ...availability(20, 3) } }));

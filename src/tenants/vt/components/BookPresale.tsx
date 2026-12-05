@@ -4,6 +4,15 @@ import { copy } from "../messages";
 
 const m = copy.book.presale;
 
+export function BookPresaleDelivery() {
+  return (
+    <ul className="bookbuy-delivery">
+      <li><strong>{m.launchDate}</strong> · {m.launchDelivery}</li>
+      <li><strong>{m.afterLaunch}</strong> · {m.localDelivery}</li>
+    </ul>
+  );
+}
+
 /** La misma opción de compra en la portada y en /libro. */
 export function BookPresaleOption({ presale, primary }: { presale: PrintPresale; primary: boolean }) {
   const price = new Intl.NumberFormat(config.locale, {
@@ -35,8 +44,8 @@ export function BookPresale({ presale }: { presale: PrintPresale & PresaleAvaila
     <div className="bookbuy">
       <div className="bookbuy-head">
         <p className="bookbuy-title">{m.title}</p>
-        <p className="bookbuy-format">{m.format}</p>
       </div>
+      <BookPresaleDelivery />
       {presale.left === 0 ? (
         <p className="bookbuy-note">{m.soldOut}</p>
       ) : (

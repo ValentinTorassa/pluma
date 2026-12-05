@@ -2,7 +2,7 @@ import { config } from "../config";
 import { type EbookPurchase, formatPrices } from "../lib/ebook-purchase";
 import type { PresaleAvailability, PrintPresale } from "../lib/print-presale";
 import { copy } from "../messages";
-import { BookPresaleOption } from "./BookPresale";
+import { BookPresaleDelivery, BookPresaleOption } from "./BookPresale";
 
 const m = copy.book.buy;
 const promo = copy.book.promo;
@@ -52,6 +52,7 @@ export function BookBuy({
           <p className="bookbuy-format">{m.format}</p>
         </div>
       )}
+      {withPresale && <BookPresaleDelivery />}
       <div className="bookbuy-opts">
         {options.map((o, i) => (
           <a

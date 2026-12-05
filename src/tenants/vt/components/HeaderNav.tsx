@@ -43,6 +43,7 @@ export function HeaderNav({
             {bookBar.presalePrice && (
               <span className="bookbar-cta">
                 {copy.book.presale.label} · <strong>{copy.book.presale.location}</strong>{` · ${bookBar.presalePrice}`}
+                {` · ${copy.book.bar.presaleDelivery}`}
                 <span aria-hidden="true">{" →"}</span>
               </span>
             )}
