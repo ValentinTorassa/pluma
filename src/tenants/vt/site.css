@@ -302,7 +302,9 @@
   .book-wait .nl > p { flex-basis: 100%; }
   .book-wait .nl form { max-width: 480px; }
   .book-more { margin: 48px 0 0; font-size: 15.5px; }
-  .book-buy { grid-column: 1 / -1; margin-top: 8px; scroll-margin-top: 24px; }
+  .book-buys { grid-column: 1 / -1; margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .book-buy { min-width: 0; scroll-margin-top: 24px; }
+  .book-buy .bookbuy { height: 100%; box-sizing: border-box; }
 
   /* botones de compra del e-book (/libro y la home) */
   .bookbuy { padding: 22px; border: 1px solid var(--color-rule); border-radius: 12px; background: var(--color-surface); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 18px 40px -28px rgb(0 0 0 / 0.35); }
