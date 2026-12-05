@@ -2,6 +2,7 @@ import { config } from "../config";
 import { type EbookPurchase, formatPrices } from "../lib/ebook-purchase";
 import type { PresaleAvailability, PrintPresale } from "../lib/print-presale";
 import { copy } from "../messages";
+import { BookPresaleOption } from "./BookPresale";
 
 const m = copy.book.buy;
 const promo = copy.book.promo;
@@ -28,7 +29,6 @@ export function BookBuy({
 }) {
   const prices = purchase ? formatPrices(purchase, config.locale) : { ars: null, usd: null };
   const withPresale = presale && presale.left > 0 ? presale : null;
-  const ars = new Intl.NumberFormat(config.locale, { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
   const options = [
     purchase?.ars && prices.ars
       ? {
@@ -41,15 +41,6 @@ export function BookBuy({
       : null,
     purchase?.usd && prices.usd
       ? { key: "usd", url: purchase.usd.url, label: m.usdLabel, price: prices.usd, provider: m.usdProvider }
-      : null,
-    withPresale
-      ? {
-          key: "preventa",
-          url: withPresale.url,
-          label: promo.presaleLabel,
-          price: ars.format(withPresale.price),
-          provider: copy.book.presale.provider,
-        }
       : null,
   ].filter((o) => o !== null);
 
@@ -77,6 +68,7 @@ export function BookBuy({
             </span>
           </a>
         ))}
+        {withPresale && <BookPresaleOption presale={withPresale} primary={options.length === 0} />}
       </div>
       {!compact && <p className="bookbuy-note">{m.note(options.map((o) => o.provider).join(" o "))}</p>}
     </div>

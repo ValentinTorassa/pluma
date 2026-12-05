@@ -162,7 +162,7 @@ describe("BookPresale", () => {
     expect(html).toContain(MP);
     expect(html).toContain("30.000");
     expect(html).not.toContain("Quedan");
-    expect(html).toContain("Solo Rosario");
+    expect(html.match(/<a\b[^>]*>[\s\S]*?<\/a>/)?.[0]).toContain("<strong>Solo en Rosario</strong>");
   });
 
   it("agotada, sin botón de pago", () => {
