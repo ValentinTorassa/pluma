@@ -219,6 +219,27 @@ const DEFINITIONS = {
     wide: true,
     caption: "Armado con el script de store.go, la página de VT-SecretShare y los tests del verificador. Los textos de la pestaña son los que muestra la página.",
   },
+  /* «Tu monitor no puede vivir en el servidor que vigila»: las cuatro figuras avisa-* */
+  "avisa-recorrido": {
+    label: "Siete pasos de una falla, entre seis columnas: cron, run-and-report.sh, backup_snapshot.sh, Gatus, relay y vos. A las 02:30 cron corre el script con la clave backup-app-a. El script corre el backup y guarda su salida de error. El backup termina con exit 1 y deja DUMP_CMD failed. El script le manda a Gatus un POST a …/endpoints/jobs_backup-app-a/external con success=false y el final del error, y después termina con el mismo código que el backup, que es 1. Gatus manda la alerta al relay y el relay manda el mensaje al chat, con Jobs / backup-app-a, TRIGGERED y el error. Con el selector se ve el mismo recorrido cuando el backup sale bien: exit 0, success=true, el script termina con 0 y no hay alerta ni mensaje.",
+    wide: true,
+    caption: "Nombres, hora y mensaje del ejemplo del repo. No es una captura de mi servidor.",
+  },
+  "avisa-respuestas": {
+    label: "Cuatro respuestas del monitor al aviso del trabajo backup-app-a, con la línea que el script deja en el log del servidor y lo que muestra el tablero en cada una. Con 2xx queda backup-app-a -> success=true duration=42s y el trabajo figura en verde. Con 404 queda ERROR 404: Gatus does not know 'jobs_backup-app-a' (missing external endpoint, or group is not 'jobs') y el trabajo no figura en el tablero. Con 401 o 403 queda ERROR 401: token rejected for 'jobs_backup-app-a' y el trabajo figura sin avisos. Sin respuesta queda COULD NOT PUSH jobs_backup-app-a (success=true): Gatus unreachable (http=000) y no hay tablero que mirar. En los cuatro casos el trabajo termina con su propio código y el script que avisa termina con 0.",
+    wide: true,
+    caption: "Las cuatro líneas salen de report-job.sh. La clave y la duración son las de su ejemplo de uso.",
+  },
+  "avisa-mapa": {
+    label: "Mapa de quién vigila a quién. En la red de casa están el servidor, con servicios y trabajos, y el monitor, que es Gatus en otro hardware. Afuera están el relay, una función serverless, y vos, en el chat. El servidor le manda al monitor los resultados de los trabajos, el monitor chequea al servidor y le manda al relay las alertas y un latido, y el relay manda el mensaje. Al sacar una pieza se ve quién se entera y qué queda sin vigilar. Sin el servidor se entera el monitor. Sin el monitor, o sin internet o sin luz, se entera el relay porque dejan de llegar los latidos. Sin el relay no se entera nadie.",
+    wide: true,
+    caption: "Armado con el diagrama de arquitectura del repo. Solo las flechas de monitoreo.",
+  },
+  "avisa-tablero": {
+    label: "Cinco cosas que se pueden romper y cuatro vigías: el aviso del trabajo, el plazo del trabajo y los chequeos del monitor, que viven en el monitor, y el latido al relay, que se mira desde afuera de casa. Un backup que falla se ve esa misma noche por su propio aviso, con el motivo. Uno que no corre se ve cuando vence el plazo de 30 horas sin avisos, con no update received. El servidor apagado se ve al tercer chequeo seguido fallado, y hay uno cada dos minutos. Si se apaga el monitor o se corta internet o la luz, las tres primeras luces no pueden avisar y el relay manda un aviso, después uno crítico y, cuando vuelve el latido, una sola recuperación.",
+    wide: true,
+    caption: "Los tiempos son los del repo: esa noche, 30 horas, tres chequeos, uno cada dos minutos, y «minutos» para el latido, que no publica sus umbrales.",
+  },
 } as const satisfies Record<string, FigureDefinition>;
 
 export type FigureName = keyof typeof DEFINITIONS;

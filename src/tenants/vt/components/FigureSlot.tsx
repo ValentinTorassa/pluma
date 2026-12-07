@@ -48,6 +48,11 @@ import { SecretshareCarrera } from "../figures/SecretshareCarrera";
 import { SecretshareCarriles } from "../figures/SecretshareCarriles";
 import { SecretshareClave } from "../figures/SecretshareClave";
 import { SecretshareLink } from "../figures/SecretshareLink";
+// «Tu monitor no puede vivir en el servidor que vigila»
+import { AvisaMapa } from "../figures/AvisaMapa";
+import { AvisaRecorrido } from "../figures/AvisaRecorrido";
+import { AvisaRespuestas } from "../figures/AvisaRespuestas";
+import { AvisaTablero } from "../figures/AvisaTablero";
 
 type Variant = "article" | "inline" | "mini";
 
@@ -93,6 +98,11 @@ const COMPONENTS: Record<FigureName, ComponentType<FigureProps>> = {
   "secretshare-link": SecretshareLink,
   "secretshare-carrera": SecretshareCarrera,
   "secretshare-clave": SecretshareClave,
+  // «Tu monitor no puede vivir en el servidor que vigila»
+  "avisa-recorrido": AvisaRecorrido,
+  "avisa-respuestas": AvisaRespuestas,
+  "avisa-mapa": AvisaMapa,
+  "avisa-tablero": AvisaTablero,
 };
 
 /** Versiones chicas para "Lo último" del home */
