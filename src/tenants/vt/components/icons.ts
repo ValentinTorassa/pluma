@@ -1,9 +1,13 @@
 /**
- * Íconos a mano de los artículos, series y envíos (maqueta v3.1, sprite
- * `i-*`), en viewBox 64×64. `ground` = relleno del color del fondo (tapa lo que
- * queda debajo); el resto son trazos en currentColor.
- * Los genera un script a partir de la maqueta: no editar los paths a mano.
+ * Íconos a mano de los artículos, series y envíos, en viewBox 64×64. `ground` =
+ * relleno del color del fondo (tapa lo que queda debajo); el resto son trazos
+ * en currentColor.
+ * Los diez de este archivo salieron de la maqueta v3.1 (sprite `i-*`) y sus
+ * paths no se editan a mano. Los demás los genera scripts/vt-icons.mjs en
+ * icons.generated.ts: un ícono nuevo se define ahí.
  */
+import { GENERATED_ICONS } from "./icons.generated";
+
 export type IconPart = {
   d: string;
   ground?: boolean;
@@ -109,6 +113,7 @@ export const ICONS = {
     ],
   },
 
+  ...GENERATED_ICONS,
 } as const satisfies Record<string, { rotate: number; parts: readonly IconPart[] }>;
 
 export type IconName = keyof typeof ICONS;

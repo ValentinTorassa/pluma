@@ -15,10 +15,32 @@ import type { IconName } from "../components/icons";
  *   uso-linux-todos-los-dias → term · que-es-un-secreto → key
  *   si-empezara-hoy-en-ciberseguridad → map
  *   series: linux-desde-cero → tree · seguridad-en-repos → git · produccion-de-verdad → clock
+ *
+ * Las reglas van en tres tandas: primero las de un tema puntual (un artículo
+ * de ufw es una pared aunque también diga docker), después las de la maqueta y
+ * al final las generales, con la terminal como último recurso. El ícono de cada
+ * artículo publicado está fijado en tests/unit/vt-icons.test.ts: una regla
+ * nueva no puede cambiarle el dibujo a uno que ya salió sin que el test avise.
  */
 type Rule = readonly [IconName, readonly string[]];
 
-const ARTICLE_RULES: readonly Rule[] = [
+export const ARTICLE_RULES: readonly Rule[] = [
+  // temas puntuales
+  ["lock", ["oauth", "tls", "cifra*", "login", "contrasena*", "password*"]],
+  ["robot", ["ia", "agente*", "llm", "llms", "mcp"]],
+  ["wall", ["ufw", "firewall*", "iptables", "nftables"]],
+  ["usb", ["usb", "driver*", "deck"]],
+  ["pulse", ["monitor*", "vigila*", "uptime", "healthcheck*"]],
+  ["chip", ["placa*", "hardware", "firmware", "bios", "uefi", "chip*"]],
+  ["box", ["debian", "paquete*", "apt", "dpkg"]],
+  ["game", ["comandle", "wordle", "juego*"]],
+  ["hook", ["webhook*"]],
+  ["ticket", ["jwt", "jwts", "sesion*", "cookie*"]],
+  ["badge", ["experiencia", "certificacion*", "entrevista*"]],
+  ["cloud", ["terraform", "aws", "nube", "cloud", "standby"]],
+  ["server", ["502", "gateway", "proxy", "nginx", "servidor*", "server*"]],
+  ["plug", ["address", "puerto*", "port", "ports", "socket*"]],
+  // maqueta
   ["docker", ["docker", "contenedor*", "imagen*", "capa*"]],
   ["env", ["env", "dotenv"]],
   ["chmod", ["chmod", "permiso*"]],
@@ -27,17 +49,28 @@ const ARTICLE_RULES: readonly Rule[] = [
   ["map", ["empezar*", "mapa*", "carrera*", "roadmap"]],
   ["git", ["git", "gitops", "github", "repo*", "commit*"]],
   ["clock", ["produccion", "timeout*", "retry*", "retries", "alerta*", "log", "logs"]],
+  // generales
+  ["bug", ["cve", "cves", "vulnerabilidad*", "bug*", "exploit*", "parche*"]],
+  ["bell", ["aviso*", "alarma*", "notificacion*"]],
+  ["mail", ["mail*", "correo*", "smtp", "phishing"]],
+  ["db", ["postgres*", "sql", "sqlite", "redis", "database", "datos"]],
+  ["nodes", ["red", "redes", "vpn", "tailscale", "wireguard"]],
+  ["disk", ["disco*", "particion*", "backup*", "snapshot*", "respaldo*"]],
+  ["globe", ["dns", "dominio*", "web", "http", "https", "navegador*"]],
+  ["book", ["libro*", "lectura*"]],
+  ["lens", ["osint", "forense", "diagnostico*", "debug*"]],
+  ["shield", ["seguridad", "ciberseguridad", "hardening", "defensa*"]],
   ["term", ["linux", "shell", "terminal", "bash", "comando*"]],
 ];
-const ARTICLE_FALLBACK: IconName = "term";
+export const ARTICLE_FALLBACK: IconName = "term";
 
-const SERIES_RULES: readonly Rule[] = [
+export const SERIES_RULES: readonly Rule[] = [
   ["tree", ["linux", "archivo*", "sistema*"]],
   ["git", ["repo*", "git", "github"]],
   ["clock", ["produccion", "deploy*", "operacion*"]],
   ["key", ["secreto*", "cripto*"]],
 ];
-const SERIES_FALLBACK: IconName = "tree";
+export const SERIES_FALLBACK: IconName = "tree";
 
 function words(text: string): string[] {
   return text
