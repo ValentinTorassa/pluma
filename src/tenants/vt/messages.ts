@@ -2104,5 +2104,182 @@ export const copy = {
         "El daemon reclama las dos interfaces con libusb y el driver pasa a ser <code>usbfs</code>. Por <code>0x03</code> salen comandos e imágenes y por <code>0x82</code> vuelven teclas, perillas y tira.",
       ],
     },
+    /**
+     * La nota del secreto que se lee una sola vez (VT-SecretShare, commit 6f23803).
+     * `secretsharePagina` son los textos de la propia página, copiados de
+     * web/i18n.js en español. Los nombres de campos, los pedidos, los códigos y
+     * el script están en figures/secretshare.ts. El servidor de las cuatro
+     * figuras es un dibujo: ninguna hace un pedido.
+     */
+    secretsharePagina: {
+      ttlLegend: "Vence en",
+      ttls: { 600: "10 min", 3600: "1 hora", 86400: "1 día", 604800: "7 días" },
+      create: "Crear link",
+      creating: "Cifrando…",
+      again: "Crear otro",
+      empty: "Pegá o escribí un secreto primero.",
+      reveal: "Mostrar secreto",
+      revealing: "Descifrando…",
+      /** Lo que muestra la página que abre el link, por estado (web/view.js) */
+      states: {
+        ready: { title: "Te compartieron un secreto.", lede: "Se puede abrir una sola vez. Al mostrarlo se borra del servidor." },
+        revealed: {
+          title: "Este es el secreto.",
+          lede: "Ya se borró del servidor. Copialo antes de cerrar esta pestaña: el link no vuelve a funcionar.",
+        },
+        gone: {
+          title: "Este secreto ya no existe.",
+          lede: "Ya lo abrieron, venció o el link no es el correcto. Pedile a quien te lo mandó que cree uno nuevo.",
+        },
+        badlink: {
+          title: "A este link le falta la clave.",
+          lede: "La clave es lo que va después del # y se cortó al copiarlo. El secreto sigue intacto: pedí el link completo.",
+        },
+        wrongkey: {
+          title: "La clave del link no coincide.",
+          lede: "El secreto no se abrió y sigue intacto. Revisá que hayas copiado el link completo.",
+        },
+        undecryptable: {
+          title: "No se pudo descifrar.",
+          lede: "El link no traía la clave correcta y el secreto ya se borró del servidor. Pedí uno nuevo.",
+        },
+      },
+      /** «vence en 1 día», como en la propia página */
+      expires: (ttl: string) => `vence en ${ttl}`,
+    },
+    secretshareCarriles: {
+      field: "Secreto de prueba",
+      warn: "Es una figura: no pegues una contraseña de verdad.",
+      noCrypto: "Este navegador no deja cifrar en esta página: queda el ejemplo fijo.",
+      browser: "tu navegador",
+      server: "el servidor",
+      net: "la red",
+      go: "Go",
+      redis: "Redis",
+      key: "clave",
+      keySub: "AES-256-GCM · 32 bytes",
+      stays: "no sale del navegador",
+      encrypts: "cifra",
+      cipher: "texto cifrado",
+      iv: "IV, 12 bytes",
+      sealed: "cifrado y etiqueta",
+      bytes: (secret: number, total: number) => `12 + ${secret} + 16 = ${total} bytes`,
+      hash: "hash del verificador",
+      derive: "HKDF-SHA256, después SHA-256",
+      set: "SET",
+      /** El rótulo de lo que muestra el recuadro de abajo en cada paso */
+      panel: [
+        "La clave, entera",
+        "El texto cifrado, en base64",
+        "El hash del verificador",
+        "El pedido",
+        "Lo que Go le manda a Redis",
+        "El link",
+      ],
+      has: {
+        title: "Lo que tiene el servidor",
+        items: { cipher: "el texto cifrado", hash: "el hash del verificador", ttl: "el vencimiento", id: "el id" },
+      },
+      hasNot: { title: "Lo que no tiene", items: ["el secreto", "la clave"] },
+      steps: [
+        "El navegador genera una clave de AES-256-GCM. Son 32 bytes y es nueva para este secreto.",
+        "Con esa clave cifra el secreto. Adelante van los 12 bytes del IV. Después, el texto cifrado con su etiqueta de 16 bytes.",
+        "De la clave deriva otro valor, el verificador, con HKDF-SHA256. Al servidor le va a mandar solo su SHA-256.",
+        "Sale <code>POST /api/secret</code> con tres campos. La clave no va en el pedido.",
+        "Go le pone un id de 16 bytes al azar y lo guarda en Redis con un solo comando.",
+        "Vuelve un <code>201</code> con el id. El navegador arma el link y pone la clave después del <code>#</code>.",
+      ],
+    },
+    secretshareLink: {
+      browser: "el navegador de quien abre el link",
+      bar: "Las partes del link",
+      /** Las tres partes del link: qué son y quién las conoce */
+      parts: {
+        path: { name: "la página", says: "Es la página que muestra secretos. Es la misma para todos los links." },
+        id: { name: "el id", says: "Son 16 bytes al azar que pone el servidor al guardar. Lo conocen el navegador y el servidor." },
+        key: {
+          name: "la clave",
+          says: "Son 32 bytes en 43 caracteres. La genera el navegador de quien crea el secreto y el servidor no la recibe.",
+        },
+      },
+      partLabel: (text: string, name: string) => `${text}, ${name}`,
+      stays: "no viaja",
+      memory: "memoria de esta pestaña (sessionStorage)",
+      history: "historial:",
+      net: "la red",
+      server: "Lo que le llegó al servidor",
+      nothing: "todavía nada",
+      noKey: "Ninguno trae la clave.",
+      steps: [
+        "Pegás el link en la barra. Todavía no salió ningún pedido.",
+        "El navegador pide la página con <code>GET /s/k2Lq…</code>. Lo que sigue al <code>#</code> se queda en la barra.",
+        "La página lee la clave, la guarda en la memoria de esa pestaña y la saca de la barra. La entrada del historial pasa a ser <code>/s/k2Lq…</code>.",
+        "La página pregunta si el secreto sigue vivo. Vuelven <code>alive</code>, <code>ttl_seconds</code> y <code>expires_at</code>, y aparece el botón.",
+      ],
+    },
+    secretshareCarrera: {
+      browsers: ["Navegador A", "Navegador B"],
+      letters: ["A", "B"],
+      redis: "Redis",
+      queue: "en fila",
+      script: "El script, dentro de Redis",
+      /** La columna de cada corrida, al lado del script: la primera, la segunda y, con 32, todas las demás */
+      tags: { first: "1.º", second: "2.º", rest: (n: number) => `×${n}` },
+      many: "32 pedidos a la vez",
+      winners: "ganadores:",
+      lost: "404:",
+      play: "Abrir los dos a la vez",
+      playMany: "32 a la vez",
+      reset: "Volver a empezar",
+      results: {
+        idle: "Los dos navegadores tienen el mismo link. Cada uno va a mandar <code>POST /api/secret/k2Lq…/reveal</code>.",
+        sent: "Los dos pedidos salen juntos. Redis los pone en fila y corre el script entero para uno antes de empezar con el otro.",
+        first: (who: string) => `Primero corre el pedido de ${who}. El script lee el valor, compara el verificador, borra y devuelve el texto cifrado.`,
+        second: (who: string) => `Ahora corre el pedido de ${who}. El <code>GET</code> ya no trae nada y el script devuelve <code>{0, ''}</code>.`,
+        done: (first: string, second: string) =>
+          `${first} recibió <code>200</code> con el texto cifrado. ${second} recibió <code>404</code>: <code>this secret is gone - wrong link, expired, or already viewed</code>.`,
+        manyRunning: "Salen 32 pedidos a la vez sobre el mismo secreto. El script corre 32 veces, de a una.",
+        manyDone: "De los 32, uno recibió <code>200</code> y los otros 31, <code>404</code>. Es lo que exigen los tests del repo.",
+      },
+    },
+    secretshareClave: {
+      browser: "el navegador de quien abre el link",
+      link: {
+        label: "Qué le pasó al link",
+        legend: "El link llegó:",
+        options: { entero: "entero", cambiado: "con un carácter cambiado", cortado: "cortado" },
+      },
+      made: {
+        label: "Cómo se creó el secreto",
+        legend: "El secreto se creó:",
+        options: { verificador: "con verificador", sin: "sin verificador" },
+      },
+      redis: "Redis",
+      /** Cómo quedó la fila de Redis */
+      row: { alive: "sigue ahí", intact: "sigue intacto", read: "leído y borrado", burned: "borrado sin leerse", gone: "ya no está" },
+      panel: {
+        request: "Pedido",
+        script: "Script",
+        answer: "Respuesta",
+        waiting: "sale cuando tocás el botón",
+        dash: "—",
+        noRequest: "ninguno",
+        noScript: "no corrió",
+        noAnswer: "no hubo",
+        lineLabel: (n: number) => `línea ${n}`,
+      },
+      reset: "Volver a empezar",
+      results: {
+        ready: "El link y el secreto están como elegiste arriba. Tocá «Mostrar secreto» en el dibujo.",
+        wrongkey: "El script comparó el hash del verificador antes de borrar y no coincidió. El secreto sigue en Redis: elegí «entero» y se abre.",
+        revealed: "La clave coincide. El script borró el secreto y devolvió el texto cifrado, y el navegador lo descifró.",
+        revealedLegacy: "Sin verificador el script no compara nada. Borró el secreto y devolvió el texto cifrado, y con la clave entera el navegador lo descifró.",
+        undecryptable: "<bad>El secreto se borró y nadie lo leyó.</bad> Sin verificador el script borra con cualquier clave, y esta no lo descifra.",
+        badlink: "A la clave le faltan caracteres. La página lo ve sola y no pide nada: el secreto sigue en Redis.",
+        badlinkLegacy:
+          "A la clave le faltan caracteres. La página lo ve sola y no pide nada. Con <code>curl</code>, sin la página, ese secreto se quema con el primer <code>POST</code>.",
+        gone: "Ese secreto ya no está. La página pregunta antes de mostrar el botón y recibe un <code>404</code>. «Volver a empezar» crea otro.",
+      },
+    },
   },
 };

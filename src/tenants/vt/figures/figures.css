@@ -1010,3 +1010,138 @@
   15%, 80% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--rg-dx), var(--rg-dy)); }
 }
+
+/* El secreto que se lee una sola vez (VT-SecretShare): lo que sale del navegador, el link, la carrera por el mismo secreto y el link roto. El servidor es un dibujo: ninguna figura hace un pedido. */
+@layer components {
+  /* lo que comparten: fichas con un valor, pestañas, botones dibujados y el recuadro de abajo */
+  svg.ink .ss-val { font-family: var(--font-mono); font-size: 11px; fill: var(--color-ink); }
+  svg.ink .ss-val.ss-sub { fill: var(--color-ink-3); }
+  .ss-tok rect { fill: none; stroke: var(--color-rule-2); stroke-width: 1.25; stroke-dasharray: 5 4; }
+  .ss-tok.on rect { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-dasharray: none; }
+  .ss-tok.key rect { fill: var(--color-ink); stroke: var(--color-ink); }
+  svg.ink .ss-tok.key .ss-val { fill: var(--fig-node); font-size: 12px; font-weight: 500; }
+  .ss-inv .s-glyph { stroke: var(--fig-node); }
+  .ss-inv .s-glyph .nd { fill: var(--color-ink); }
+  svg.ink .ss-iv { fill: var(--color-ink-3); }
+  .ss-rule { stroke: var(--color-rule-2); stroke-width: 1; fill: none; }
+  .ss-dim { opacity: 0.35; }
+  .ss-bar { fill: var(--fig-node); stroke: var(--color-rule-2); stroke-width: 1.25; }
+  svg.ink .ss-code { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; fill: var(--color-ink); }
+  svg.ink .ss-code.ok { fill: var(--color-safe); }
+  svg.ink .ss-code.bad { fill: var(--color-key); }
+  .ss-btn rect { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.25; }
+  svg.ink .ss-btn text { font-size: 12.5px; font-weight: 500; fill: var(--color-ink); }
+  .ss-btn.live { cursor: pointer; outline: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  .ss-btn.live rect { fill: var(--color-ink); stroke: var(--color-ink); stroke-width: 1.5; }
+  svg.ink .ss-btn.live text { fill: var(--fig-node); }
+  .ss-btn.live:hover rect { fill: var(--color-ink-2); }
+  .ss-btn.live:focus-visible rect { stroke: var(--color-accent); stroke-width: 3; }
+  .ss-btn.off { cursor: default; }
+  .ss-btn.off rect { fill: none; stroke: var(--color-rule-2); stroke-dasharray: 5 4; }
+  svg.ink .ss-btn.off text { fill: var(--color-ink-3); }
+  /* el punto que recorre un tramo, una vez, al entrar al paso */
+  svg.ink .ss-run { opacity: 0; animation: ss-run 0.8s var(--fig-ease) both; }
+  .ss-out { margin-top: 9px; padding: 14px 18px 12px; border: 1px solid var(--color-rule-2); border-radius: 6px; background: var(--fig-paper); text-align: left; }
+  .ss-out code { background: none; padding: 0; border-radius: 0; font: 12px/1.55 var(--font-mono); color: var(--color-ink); overflow-wrap: anywhere; }
+  .ss-kicker { margin: 0 0 6px; font: 11px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-3); }
+  .ss-value { margin: 0; min-height: calc(2 * 1.55 * 12px); animation: ss-in 0.45s var(--fig-ease-out); }
+  .ss-value code { display: block; }
+  [data-figure^="secretshare-"] .plain:disabled { color: var(--color-ink-3); background: transparent; border-color: var(--color-rule); box-shadow: none; cursor: default; }
+  [data-figure^="secretshare-"] .seg + .seg { margin-top: -4px; }
+
+  /* secretshare-carriles: el campo de prueba, las tres fichas del navegador y la cuenta de lo que tiene el servidor */
+  .ss-form { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; margin-bottom: 10px; padding-inline: 10px; font-size: 14px; }
+  .ss-form label { color: var(--color-ink-3); }
+  .ss-form input { flex: 1 1 12em; max-width: 20em; min-width: 0; font: 16px/1.4 var(--font-mono); color: var(--color-ink); background: var(--color-surface); border: 1px solid var(--color-rule-2); border-radius: 8px; padding: 3px 10px; }
+  .ss-form input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+  .ss-form input:read-only { color: var(--color-ink-2); background: transparent; }
+  .fig .ss-form .plain { margin-left: 0; font-size: 14px; padding: 4px 11px; }
+  .ss-form p { flex-basis: 100%; text-align: center; }
+  .ss-out .ss-iv { color: var(--color-ink-3); }
+  .ss-frag { font-weight: 600; color: var(--fig-node); background: var(--color-ink); border-radius: 3px; padding: 1px 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .ss-tally { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--color-rule); }
+  .ss-tally .ss-kicker { margin-bottom: 4px; }
+  .ss-tally ul { margin: 0; padding: 0; list-style: none; font: 13px/1.6 var(--font-sans); color: var(--color-ink); }
+  .ss-tally li { padding-left: 1.3em; text-indent: -1.3em; transition: color 0.4s ease; }
+  .ss-tally li::before { content: "○"; display: inline-block; width: 1.3em; text-indent: 0; color: var(--color-ink-3); }
+  .ss-tally li[data-on="false"] { color: var(--color-ink-3); }
+  .ss-tally li[data-on="true"]::before { content: "●"; color: var(--color-ink); }
+  .ss-tally li[data-never]::before { content: "×"; }
+
+  /* secretshare-link: las partes del link, que se eligen, y la clave que pasa de la barra a la memoria de la pestaña */
+  .ss-seg { cursor: pointer; outline: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  .ss-seg rect { fill: transparent; stroke: none; }
+  svg.ink .ss-seg text { font-family: var(--font-mono); font-size: 15px; fill: var(--color-ink); }
+  svg.ink .ss-seg.key text { font-weight: 600; }
+  .ss-seg:hover rect { fill: var(--color-rule); }
+  .ss-seg.sel rect { fill: var(--color-ink); }
+  svg.ink .ss-seg.sel text { fill: var(--fig-node); }
+  .ss-seg:focus-visible rect { stroke: var(--color-accent); stroke-width: 3; }
+  .ss-part .ss-kicker { display: flex; align-items: baseline; gap: 8px; letter-spacing: 0; text-transform: none; }
+  .ss-part .ss-kicker code { font-size: 13px; font-weight: 600; }
+  .ss-part .ss-kicker span { font: 12px/1.4 var(--font-sans); color: var(--color-ink-3); }
+  .ss-says { margin: 0; min-height: 3em; font: 14px/1.5 var(--font-sans); color: var(--color-ink-2); }
+
+  /* secretshare-carrera: la fila de Redis, los 32 pedidos y el script con una columna por corrida */
+  .ss-row rect { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.25; }
+  .ss-row.gone rect { fill: none; stroke: var(--color-rule-2); stroke-dasharray: 5 4; }
+  .ss-row.gone text { opacity: 0; }
+  .ss-row.burned rect { stroke: var(--color-key); }
+  .ss-dot { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.5; }
+  .ss-dot.sent { fill: var(--color-ink); stroke: var(--color-ink); }
+  .ss-dot.win { fill: var(--color-safe); stroke: var(--color-safe); }
+  .ss-dot.lost { stroke: var(--color-rule-2); }
+  .ss-lua { font: 11.5px/1.6 var(--font-mono); }
+  .ss-ln { display: grid; grid-template-columns: repeat(var(--ss-runs), 2.6em) 2em minmax(0, 1fr); align-items: baseline; border-radius: 3px; }
+  .ss-ln code { white-space: pre-wrap; padding-left: 4ch; text-indent: -4ch; font-size: 11.5px; color: var(--color-ink-3); transition: color 0.3s ease; }
+  .ss-ln[data-ran] code { color: var(--color-ink); }
+  .ss-ln[data-cur] { background: var(--color-rule); }
+  .ss-mark { text-align: center; font-size: 9px; color: var(--color-ink); }
+  .ss-mark[data-ret] { font-size: 12px; font-weight: 700; }
+  .ss-head .ss-mark { font-size: 10.5px; color: var(--color-ink-3); }
+  .ss-n { padding-right: 0.8em; text-align: right; color: var(--color-ink-3); }
+
+  /* secretshare-clave: el link que llegó, cómo quedó la fila y las tres filas del recuadro */
+  svg.ink .ss-url { font-family: var(--font-mono); font-size: 13px; fill: var(--color-ink); }
+  svg.ink .ss-url .bad { fill: var(--color-key); font-weight: 700; }
+  svg.ink .ss-state.undecryptable { fill: var(--color-key) !important; }
+  svg.ink .ss-status { font-size: 12px; fill: var(--color-ink-2); }
+  svg.ink .ss-status.intact { fill: var(--color-safe); font-weight: 600; }
+  svg.ink .ss-status.burned { fill: var(--color-key); font-weight: 600; }
+  .ss-rowline { display: grid; grid-template-columns: 7em minmax(0, 1fr); align-items: baseline; gap: 2px 14px; padding: 7px 0; border-top: 1px solid var(--color-rule); }
+  .ss-rowline:first-child { padding-top: 0; border-top: 0; }
+  .ss-rowline:last-child { padding-bottom: 0; }
+  .ss-rowline .ss-kicker { margin: 0; }
+  .ss-rowline .ss-value { min-height: calc(3 * 1.55 * 12px); font: 13px/1.45 var(--font-sans); color: var(--color-ink-3); }
+  .ss-rowline:nth-child(2) .ss-value { min-height: calc(2 * 1.55 * 12px); }
+  .ss-rowline .ss-n { display: inline-block; min-width: 1.7em; padding-right: 0; text-align: left; }
+
+  @container vt-fig (width < 600px) {
+    .ss-out { padding: 12px 12px 10px; }
+    .ss-out code { font-size: 11px; }
+    .ss-lua, .ss-ln code { font-size: 10.5px; }
+    .ss-n { padding-right: 0.5em; }
+    .ss-tally { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 6px 14px; }
+    .ss-tally .ss-kicker { font-size: 10px; letter-spacing: 0.04em; }
+    .ss-value { min-height: calc(4 * 1.55 * 11px); }
+    .ss-says { min-height: 4.5em; }
+    .ss-rowline { grid-template-columns: minmax(0, 1fr); }
+    .ss-rowline .ss-value { min-height: calc(3 * 1.55 * 11px); }
+    .ss-rowline:nth-child(2) .ss-value { min-height: calc(3 * 1.55 * 11px); }
+    .ss-rowline:nth-child(3) .ss-value { min-height: calc(5 * 1.55 * 11px); }
+    .ss-ln { grid-template-columns: repeat(var(--ss-runs), 1.9em) 1.7em minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    svg.ink .ss-run, .ss-value { animation: none; }
+    .ss-tally li, .ss-ln code { transition: none; }
+  }
+}
+
+@keyframes ss-in {
+  from { opacity: 0; }
+}
+@keyframes ss-run {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15%, 80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--ss-dx), var(--ss-dy)); }
+}

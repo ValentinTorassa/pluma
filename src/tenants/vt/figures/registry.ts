@@ -198,6 +198,27 @@ const DEFINITIONS = {
     wide: true,
     caption: "Armado con los archivos de udev/ del driver y el reporte de ragnaros diagnose.",
   },
+  // La nota del secreto que se lee una sola vez (VT-SecretShare)
+  "secretshare-carriles": {
+    label: "Crear un secreto, en dos carriles. Arriba está tu navegador y abajo el servidor, con Go y Redis; entre los dos, la red. Con el secreto de ejemplo, s3cr3t, el navegador genera una clave de AES-256-GCM de 32 bytes, cifra el secreto y arma un texto cifrado de 34 bytes: 12 del IV, 6 del secreto y 16 de la etiqueta. De la clave deriva el verificador con HKDF-SHA256 y calcula su SHA-256. Por la red baja POST /api/secret con tres campos: ciphertext, ttl_seconds y verifier_hash. La clave no sale del navegador. Go le pone un id al azar y guarda una fila en Redis con SET secret:<id> v1:<hash>:<texto cifrado> NX EX <ttl>. Vuelve un 201 y el navegador arma el link, /s/<id>#<clave>. El servidor termina con el id, el texto cifrado, el hash del verificador y el vencimiento. No tiene el secreto ni la clave.",
+    wide: true,
+    caption: "Al tocar «Crear link» se cifra de verdad en tu navegador, con las mismas llamadas a WebCrypto que usa VT-SecretShare. Lo que escribís no sale de esta página y el servidor es un dibujo. Hasta entonces se ve un ejemplo fijo.",
+  },
+  "secretshare-link": {
+    label: "Qué viaja cuando alguien abre el link, en cuatro pasos. A la izquierda está la pestaña del navegador, con la barra de direcciones que muestra /s/k2Lq…#Xa9f…, y a la derecha la lista de lo que le llegó al servidor. El link tiene tres partes: /s/ es la página que muestra secretos; k2Lq… es el id, 16 bytes al azar que pone el servidor; y #Xa9f… es la clave, 32 bytes en 43 caracteres, que el servidor no recibe. Primero se pega el link y no sale ningún pedido. Después el navegador pide la página con GET /s/k2Lq… y lo que sigue al # se queda en la barra. La página lee la clave, la guarda en sessionStorage, que es la memoria de esa pestaña, y la saca de la barra. Por último pregunta con GET /api/secret/k2Lq…/meta si el secreto sigue vivo y aparece el botón «Mostrar secreto». Al servidor le llegaron dos pedidos y ninguno trae la clave.",
+    wide: true,
+    caption: "Armado con el código de la página de VT-SecretShare. El id y la clave empiezan como el ejemplo que muestra la propia página.",
+  },
+  "secretshare-carrera": {
+    label: "Dos navegadores, A y B, tienen el mismo link y tocan «Mostrar secreto» a la vez. En el medio está Redis con una fila, secret:k2Lq…, que vence en 1 día, y debajo el script de Lua de once líneas que lee y borra. Los dos pedidos, POST /api/secret/k2Lq…/reveal con X-VT-Reveal: 1, llegan juntos y Redis corre el script entero para uno antes de empezar con el otro. La primera corrida lee el valor, compara el verificador, borra la fila y devuelve el texto cifrado: ese navegador recibe 200 y ve el secreto. La segunda ya no encuentra nada y devuelve {0, ''}: ese navegador recibe 404 y la página le dice «Este secreto ya no existe.». Con 32 pedidos a la vez, como en los tests del repo, uno recibe 200 y los otros 31 reciben 404.",
+    wide: true,
+    caption: "Armado con el script de store.go y con sus tests. No es una captura de un servidor en marcha: quién llega primero lo sortea la figura.",
+  },
+  "secretshare-clave": {
+    label: "El link roto de tres formas, contra un secreto creado con verificador o sin él. Con verificador y el link entero, el script compara, borra y devuelve: llega un 200 y se ve el secreto. Con verificador y un carácter cambiado, la línea 6 del script devuelve {2, ''} sin borrar: el servidor contesta 403 con el código wrong_key, la página dice «La clave del link no coincide.» y el secreto sigue en Redis. Con el link cortado, la página ve que a la clave le faltan caracteres, dice «A este link le falta la clave.» y no pide nada. Sin verificador y con un carácter cambiado, el script borra y devuelve igual: llega un 200, el navegador no lo puede descifrar y el secreto se pierde sin que nadie lo lea.",
+    wide: true,
+    caption: "Armado con el script de store.go, la página de VT-SecretShare y los tests del verificador. Los textos de la pestaña son los que muestra la página.",
+  },
 } as const satisfies Record<string, FigureDefinition>;
 
 export type FigureName = keyof typeof DEFINITIONS;

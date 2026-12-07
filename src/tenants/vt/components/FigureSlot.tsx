@@ -43,6 +43,11 @@ import { WebhookOrder } from "../figures/WebhookOrder";
 import { WebhookRace } from "../figures/WebhookRace";
 import { WebhookRecon } from "../figures/WebhookRecon";
 import { WebhookRetry } from "../figures/WebhookRetry";
+// La nota del secreto que se lee una sola vez (VT-SecretShare)
+import { SecretshareCarrera } from "../figures/SecretshareCarrera";
+import { SecretshareCarriles } from "../figures/SecretshareCarriles";
+import { SecretshareClave } from "../figures/SecretshareClave";
+import { SecretshareLink } from "../figures/SecretshareLink";
 
 type Variant = "article" | "inline" | "mini";
 
@@ -83,6 +88,11 @@ const COMPONENTS: Record<FigureName, ComponentType<FigureProps>> = {
   "ragnaros-slots": RagnarosSlots,
   "ragnaros-bytes": RagnarosBytes,
   "ragnaros-quirk": RagnarosQuirk,
+  // La nota del secreto que se lee una sola vez (VT-SecretShare)
+  "secretshare-carriles": SecretshareCarriles,
+  "secretshare-link": SecretshareLink,
+  "secretshare-carrera": SecretshareCarrera,
+  "secretshare-clave": SecretshareClave,
 };
 
 /** Versiones chicas para "Lo último" del home */
