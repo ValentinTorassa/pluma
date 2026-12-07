@@ -1974,5 +1974,135 @@ export const copy = {
           "Reconstruirla es una decisión y se pide a mano: <code>apply -replace</code> la cambia por una con la imagen nueva, y Terraform pide confirmarlo.",
       },
     },
+    /**
+     * El driver del deck USB (VT-Ragnaros). Los bytes, los números y los nombres
+     * salen de ragnaros/protocol.py e inputmap.py, de sus tests y de udev/; el
+     * tamaño del JPEG, de pasar el ícono de ejemplo por el código del repo. Nada
+     * es una captura del cable. Lo que el código no mira (los bytes 3 a 8 de un
+     * reporte, el byte 10 en un giro) las figuras no lo muestran.
+     */
+    ragnarosPaquetes: {
+      program: { title: "tu programa", sub: "un ícono en JPEG", size: "112×112", bytes: "2525 bytes" },
+      cable: "endpoint 0x03",
+      /** El rótulo de cada paquete en la fila que cuenta los que llegaron */
+      tray: { bat: "BAT", jpeg: "JPEG", stp: "STP" },
+      keys: "Tecla que se dibuja",
+      keyLabel: (k: number) => `tecla ${k}`,
+      pick: "Elegí una tecla.",
+      picked: (k: number, slot: number) => `tecla ${k} · slot ${slot}`,
+      packet: (n: number, size: number) => `Paquete ${n} · ${size} bytes`,
+      /** Qué es cada tramo de bytes */
+      groups: {
+        crt: "CRT y dos ceros",
+        bat: "BAT y dos ceros",
+        size: (n: number) => `el largo, ${n}`,
+        slot: (slot: number) => `slot ${slot} más uno`,
+        soi: "empieza el JPEG",
+        stp: "STP",
+      },
+      /** Lo que el paquete lleva y no se muestra byte por byte */
+      rest: {
+        more: (n: number) => `y ${n} bytes más de la imagen`,
+        image: (n: number) => `${n} bytes de la imagen`,
+        zeros: (n: number) => `${n} ceros`,
+      },
+      steps: {
+        bat: "<code>BAT</code> anuncia la imagen. Lleva el largo en dos bytes y, al final, el slot más uno. La tecla sigue apagada.",
+        first: "El primer pedazo del JPEG. Son 1024 bytes y empiezan con <code>FF D8</code>.",
+        middle: "El segundo pedazo, otros 1024 bytes.",
+        last: (n: number) => `El último pedazo trae los ${n} bytes que faltaban. El resto del paquete son ceros.`,
+        stp: "<code>STP</code> le dice al deck que la muestre. Recién ahora se prende la tecla.",
+      },
+      play: "Mandar los cinco",
+      again: "Otra vez",
+    },
+    ragnarosSlots: {
+      turnLabel: "La imagen va:",
+      turn: "Cómo se manda la imagen",
+      turns: { girada: "girada 180°", derecha: "sin girar" },
+      /** Arriba de la fila de slots; la corta es para el celular */
+      legend: "Cada slot y el byte que va en el paquete, que es el slot más uno.",
+      legendShort: "Cada slot y su byte en el paquete.",
+      slot: "slot",
+      key: "tecla",
+      keys: "Teclas del deck",
+      keyLabel: (k: number, slot: number) => `tecla ${k}, muestra el slot ${slot}`,
+      rows: { top: "fila de arriba", bottom: "fila de abajo" },
+      play: "Pintar los diez slots",
+      again: "Otra vez",
+      results: {
+        painting: (slot: number, key: number, row: string) => `El slot ${slot} aparece en la tecla ${key}, en la ${row}.`,
+        picked: (key: number, row: string, slot: number, byte: string, wire: number) =>
+          `La tecla ${key}, en la ${row}, es el slot ${slot}. En el paquete va <code>${byte}</code>, que es ${wire}.`,
+        flipped: "Sin girar la imagen, el número queda cabeza abajo.",
+      },
+    },
+    ragnarosBytes: {
+      cable: "endpoint 0x82",
+      keys: "Teclas",
+      keyLabel: (k: number) => `tecla ${k}`,
+      strip: "Tira táctil",
+      panel: "panel",
+      panelLabel: (i: number) => `panel ${i} de la tira. Con las flechas, deslizar.`,
+      knobs: "Perillas",
+      knobLabel: (i: number) => `perilla ${i}. Con las flechas, girar.`,
+      report: "Reporte",
+      reportLabel: "Bytes del reporte:",
+      /** Qué es cada tramo del reporte */
+      legend: {
+        ack: { range: "0 a 2", yes: "ACK", no: "no dice ACK" },
+        skip: { range: "3 a 8", text: "el driver no los lee" },
+        code: { range: "9", text: "qué tocaste" },
+        state: { range: "10", text: "el estado", unread: "acá no se mira" },
+      },
+      event: "Evento",
+      /** Antes de que el lector toque algo: el dibujo arranca con la tecla 0 apretada */
+      hint: "Tocá una tecla, una perilla o la tira. El dibujo arranca con la tecla 0 apretada.",
+      sides: { left: "izquierda", right: "derecha" },
+      presetsLabel: "Otros reportes",
+      presetsHint: "También:",
+      presets: { swipeLeft: "deslizar ←", swipeRight: "deslizar →", noAck: "sin ACK", unknown: "código 77" },
+      results: {
+        keyDown: (k: number) => `Apretaste la tecla ${k}. El byte 9 es la tecla más uno y el byte 10 vale <code>01</code>.`,
+        keyUp: (k: number) => `Soltaste la tecla ${k}. El código es el mismo y el byte 10 vuelve a <code>00</code>.`,
+        knob: (i: number, side: string) => `Giraste la perilla ${i} un paso a la ${side}. Cada sentido tiene su código y el byte 10 no se mira.`,
+        knobDown: (i: number) => `Apretaste la perilla ${i}. Tiene otro código que el giro.`,
+        knobUp: (i: number) => `Soltaste la perilla ${i}.`,
+        panelDown: (i: number) => `Tocaste el panel ${i} de la tira.`,
+        panelUp: (i: number) => `Levantaste el dedo del panel ${i}.`,
+        swipe: (side: string) => `Deslizaste la tira a la ${side}. Es un solo evento y el byte 10 no se mira.`,
+        noAck: "Once bytes en cero. No empiezan con <code>ACK</code> y el driver los descarta.",
+        unknown: "El código <code>77</code> no está en la tabla. El driver lo devuelve como <code>unknown</code>.",
+      },
+    },
+    ragnarosQuirk: {
+      kernel: { title: "el kernel", tag: "usbhid", sub: "HID genérico" },
+      deck: { title: "el deck", id: "0200:3001" },
+      interfaces: ["interfaz 0", "interfaz 1"],
+      driver: "driver",
+      /** Lo que queda como driver de una interfaz */
+      drivers: { usbhid: "usbhid", none: "ninguno", usbfs: "usbfs" },
+      /** Los dos endpoints de la interfaz 0 que usa el driver */
+      endpoints: [
+        { addr: "0x03", line: "salida · interrupt · 1024 bytes", use: "comandos e imágenes" },
+        { addr: "0x82", line: "entrada · interrupt · 512 bytes", use: "teclas, perillas y tira" },
+      ],
+      program: { title: "tu programa", sub: "el daemon", access: "abre el aparato", root: "con root", user: "sin root" },
+      /** Las dos líneas, tal cual están en udev/ del repo */
+      conf: {
+        pending: "todavía no",
+        quirk: { where: "El quirk de usbhid", line: "options usbhid quirks=0x0200:0x3001:0x00000004" },
+        udev: {
+          where: "La regla de udev",
+          line: 'SUBSYSTEM=="usb", ATTR{idVendor}=="0200", ATTR{idProduct}=="3001", GROUP="plugdev", MODE="0660", TAG+="uaccess"',
+        },
+      },
+      steps: [
+        "Recién enchufado. El kernel lo toma como HID genérico y <code>usbhid</code> queda como driver de las dos interfaces.",
+        "El quirk le dice a <code>usbhid</code> que ignore este aparato. Se aplica cuando el módulo carga, y por eso hay que reiniciar. Las interfaces quedan sin driver.",
+        "La regla de udev le da acceso al usuario que tiene la sesión abierta. Ya no hace falta root para abrir el aparato.",
+        "El daemon reclama las dos interfaces con libusb y el driver pasa a ser <code>usbfs</code>. Por <code>0x03</code> salen comandos e imágenes y por <code>0x82</code> vuelven teclas, perillas y tira.",
+      ],
+    },
   },
 };

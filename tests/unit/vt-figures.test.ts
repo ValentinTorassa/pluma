@@ -1068,3 +1068,323 @@ describe("vt: figuras del artículo del standby en Terraform", () => {
     for (const t of texts) expect(t).not.toMatch(/<(bad|code|key|you)>[^<]*<(?!\/\1>)/);
   });
 });
+
+describe("vt: figuras del artículo del driver del deck USB", () => {
+  const NAMES = ["ragnaros-paquetes", "ragnaros-slots", "ragnaros-bytes", "ragnaros-quirk"] as const;
+
+  it("las cuatro figuras están registradas, anchas, con su descripción y un pie que dice de dónde salen", async () => {
+    const { FIGURES, isFigureName } = await import("@/tenants/vt/figures/registry");
+    for (const name of NAMES) {
+      expect(isFigureName(name)).toBe(true);
+      expect(FIGURES[name]).toMatchObject({ wide: true });
+      expect(FIGURES[name].label.length).toBeGreaterThan(200);
+    }
+    // ninguna es una captura del cable, y lo dicen
+    expect(FIGURES["ragnaros-paquetes"].caption).toMatch(/no capturado del cable/);
+    expect(FIGURES["ragnaros-bytes"].caption).toMatch(/inputmap\.py, no capturado/);
+    expect(FIGURES["ragnaros-slots"].caption).toMatch(/KEY_TO_SLOT/);
+    expect(FIGURES["ragnaros-quirk"].caption).toMatch(/ragnaros diagnose/);
+  });
+
+  it("el mapa de teclas a slots y el byte que va en el paquete son los de protocol.py", async () => {
+    const { hex, KEY_SLOTS, KEY_TO_SLOT, keyOfSlot, KEYS, slotOf, wireOf } = await import("@/tenants/vt/figures/ragnaros");
+    const keys = Array.from({ length: KEYS }, (_, k) => k);
+    // KEY_TO_SLOT: la fila de arriba son los slots 10 a 14; la de abajo, 5 a 9
+    expect(KEY_TO_SLOT).toEqual([10, 11, 12, 13, 14, 5, 6, 7, 8, 9]);
+    expect(KEY_SLOTS).toEqual([5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+    // en el cable va el slot más uno
+    expect(keys.map((k) => hex(wireOf(k)))).toEqual(["0B", "0C", "0D", "0E", "0F", "06", "07", "08", "09", "0A"]);
+    for (const k of keys) {
+      expect(wireOf(k)).toBe(slotOf(k) + 1);
+      expect(keyOfSlot(slotOf(k))).toBe(k);
+    }
+  });
+
+  it("ragnaros-paquetes: los cinco paquetes son los que arman send_image() y flush()", async () => {
+    const { IMAGE_BYTES, PACKET, packets } = await import("@/tenants/vt/figures/ragnaros");
+    const { hiddenImage } = await import("@/tenants/vt/figures/RagnarosPaquetes");
+    const list = packets(6);
+    const shown = (i: number) => list[i].groups.flatMap((g) => g.bytes).join(" ");
+    expect(list.map((p) => p.kind)).toEqual(["bat", "jpeg", "jpeg", "jpeg", "stp"]);
+    // el bloque del artículo, byte por byte
+    expect(shown(0)).toBe("43 52 54 00 00 42 41 54 00 00 09 DD 07");
+    expect(list[0].zeros).toBe(1011);
+    expect(shown(1)).toBe("FF D8");
+    expect(list.slice(1, 4).map((p) => [p.image, p.zeros])).toEqual([[1024, 0], [1024, 0], [477, 547]]);
+    expect(shown(4)).toBe("43 52 54 00 00 53 54 50");
+    expect(list[4].zeros).toBe(1016);
+    // 2525 = 0x09DD, y cada paquete mide 1024
+    expect(IMAGE_BYTES).toBe(0x09dd);
+    expect(list.reduce((n, p) => n + p.image, 0)).toBe(IMAGE_BYTES);
+    for (const p of list) {
+      const written = p.groups.reduce((n, g) => n + g.bytes.length, 0);
+      expect(written + hiddenImage(p) + p.zeros).toBe(PACKET);
+    }
+    // de los bytes del JPEG la figura muestra solo los dos primeros
+    expect(list.slice(2, 4).every((p) => p.groups.length === 0)).toBe(true);
+  });
+
+  it("ragnaros-paquetes: al cambiar de tecla cambia solo el último byte del primer paquete", async () => {
+    const { hex, KEYS, packets, wireOf } = await import("@/tenants/vt/figures/ragnaros");
+    const base = packets(6);
+    for (let k = 0; k < KEYS; k++) {
+      const list = packets(k);
+      expect(list.slice(1)).toEqual(base.slice(1));
+      expect(list[0].groups.slice(0, 3)).toEqual(base[0].groups.slice(0, 3));
+      expect(list[0].groups[3]).toEqual({ id: "slot", bytes: [hex(wireOf(k))] });
+    }
+  });
+
+  it("ragnaros-paquetes: salen de a uno y la tecla se prende recién cuando llega STP", async () => {
+    const { arrives, COUNT, departs, FIRST_KEY, PQ_END, PQ_START, simulatePaquetes } = await import("@/tenants/vt/figures/RagnarosPaquetes");
+    expect([COUNT, FIRST_KEY]).toEqual([5, 6]);
+    // el cuadro inicial: el paquete BAT ya llegó y la tecla sigue apagada
+    expect(simulatePaquetes(PQ_START)).toEqual({ index: 0, p: 1, arrived: 1, lit: false });
+    expect(simulatePaquetes(0)).toEqual({ index: 0, p: 0, arrived: 0, lit: false });
+    expect(simulatePaquetes(PQ_END)).toEqual({ index: 4, p: 1, arrived: 5, lit: true });
+    let last = { index: 0, arrived: 0 };
+    for (let t = 0; t <= PQ_END + 0.5; t += 0.01) {
+      const f = simulatePaquetes(t);
+      expect(f.index).toBeGreaterThanOrEqual(last.index);
+      expect(f.arrived).toBeGreaterThanOrEqual(last.arrived);
+      expect(f.p).toBeGreaterThanOrEqual(0);
+      expect(f.p).toBeLessThanOrEqual(1);
+      // en el cable hay uno solo: los anteriores ya llegaron
+      expect(f.arrived).toBeGreaterThanOrEqual(f.index);
+      expect(f.arrived - f.index).toBeLessThanOrEqual(1);
+      expect(f.lit).toBe(t >= arrives(COUNT - 1) - 1e-9);
+      last = f;
+    }
+    for (let i = 0; i < COUNT; i++) {
+      expect(simulatePaquetes(departs(i)).index).toBe(i);
+      expect(simulatePaquetes(arrives(i))).toMatchObject({ index: i, p: 1, arrived: i + 1 });
+    }
+  });
+
+  it("ragnaros-paquetes: los rótulos entran en el dibujo", async () => {
+    const { PAQUETES_GEO } = await import("@/tenants/vt/figures/RagnarosPaquetes");
+    const { deckW } = await import("@/tenants/vt/figures/RagnarosDeck");
+    const { copy } = await import("@/tenants/vt/messages");
+    const m = copy.figures.ragnarosPaquetes;
+    for (const G of Object.values(PAQUETES_GEO)) {
+      expect(G.deck.x + deckW(G.deck)).toBeLessThanOrEqual(G.W);
+      const trayEnd = G.tray.x + 5 * G.tray.s + 4 * G.tray.gap;
+      expect(trayEnd).toBeLessThanOrEqual(G.narrow ? G.W : G.deck.x - 12);
+      // «Elegí una tecla.» en sans de 12 px (6 por carácter) y el valor más largo en mono de 11 (6,7)
+      const hint = m.pick.length * 6 + 8 + m.picked(4, 14).length * 6.7;
+      expect(G.hint[0] - hint / 2).toBeGreaterThanOrEqual(G.narrow ? 0 : G.deck.x - 12);
+      expect(G.hint[0] + hint / 2).toBeLessThanOrEqual(G.W);
+    }
+    // en la ancha, tres renglones adentro de la hoja de 150; en la angosta, uno solo en 380
+    const wide = PAQUETES_GEO.wide.program.w - 24;
+    for (const line of [m.program.title, m.program.sub]) expect(line.length * 6.4).toBeLessThanOrEqual(wide);
+    for (const line of [m.program.size, m.program.bytes]) expect(line.length * 6.7).toBeLessThanOrEqual(wide);
+    expect(m.program.sub.length * 6 + 6 + m.program.size.length * 6.7 + 8 + m.program.bytes.length * 6.7).toBeLessThanOrEqual(380 - 24);
+  });
+
+  it("ragnaros-slots: al pintar del 5 al 14 se llena primero la fila de abajo", async () => {
+    const { FIRST_KEY, rowOf, simulateSlots, SLOTS_END, TURNS } = await import("@/tenants/vt/figures/RagnarosSlots");
+    const { KEY_SLOTS, keyOfSlot } = await import("@/tenants/vt/figures/ragnaros");
+    expect(TURNS).toEqual(["girada", "derecha"]);
+    // el cuadro inicial es el mapa completo, con la tecla 0 elegida: arriba a la izquierda y no es el primer slot
+    expect(simulateSlots(SLOTS_END)).toEqual({ painted: 10, current: null, p: 1 });
+    expect(FIRST_KEY).toBe(0);
+    expect(simulateSlots(0)).toEqual({ painted: 0, current: 0, p: 0 });
+    let last = 0;
+    const order: number[] = [];
+    for (let t = 0; t <= SLOTS_END + 0.3; t += 0.005) {
+      const f = simulateSlots(t);
+      expect(f.painted).toBeGreaterThanOrEqual(last);
+      expect(f.painted - last).toBeLessThanOrEqual(1);
+      if (f.painted > last) order.push(KEY_SLOTS[f.painted - 1]);
+      // el que viaja es siempre el siguiente a los que ya aparecieron
+      if (f.current !== null) expect(f.current).toBe(f.painted);
+      last = f.painted;
+    }
+    expect(order).toEqual([5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+    expect(order.map((slot) => rowOf(keyOfSlot(slot)))).toEqual([...Array(5).fill("bottom"), ...Array(5).fill("top")]);
+    expect(order.map(keyOfSlot)).toEqual([5, 6, 7, 8, 9, 0, 1, 2, 3, 4]);
+  });
+
+  it("ragnaros-slots: la fila de slots, el deck y los textos entran en las dos geometrías", async () => {
+    const { SLOTS_GEO } = await import("@/tenants/vt/figures/RagnarosSlots");
+    const { deckW, keysH } = await import("@/tenants/vt/figures/RagnarosDeck");
+    const { copy } = await import("@/tenants/vt/messages");
+    const m = copy.figures.ragnarosSlots;
+    for (const G of Object.values(SLOTS_GEO)) {
+      expect(G.cell.x + 10 * G.cell.w + 9 * G.cell.gap).toBeLessThanOrEqual(G.W);
+      expect(G.deck.x + deckW(G.deck)).toBeLessThanOrEqual(G.W);
+      expect(G.deck.y + keysH(G.deck)).toBeLessThanOrEqual(G.H);
+      // la fila de slots queda arriba del deck, con lugar para la guía
+      expect(G.cell.y + G.cell.h).toBeLessThan(G.deck.y - 20);
+      const legend = G.narrow ? m.legendShort : m.legend;
+      expect(G.legend[0] + legend.length * 6).toBeLessThanOrEqual(G.W);
+      // «tecla 9» en mono de 9,5 px adentro de la tecla
+      expect(7 + `${m.key} 9`.length * 5.8).toBeLessThanOrEqual(G.deck.key - 4);
+    }
+    // el texto dice el slot y el byte, y avisa cuando la imagen va sin girar
+    expect(m.results.picked(0, m.rows.top, 10, "0B", 11)).toBe("La tecla 0, en la fila de arriba, es el slot 10. En el paquete va <code>0B</code>, que es 11.");
+    expect(m.results.painting(5, 5, m.rows.bottom)).toBe("El slot 5 aparece en la tecla 5, en la fila de abajo.");
+    expect(m.results.flipped).toMatch(/cabeza abajo/);
+  });
+
+  it("ragnaros-bytes: parseInput devuelve lo mismo que los tests de inputmap.py", async () => {
+    const { eventText, parseInput } = await import("@/tenants/vt/figures/ragnaros");
+    const report = (code: number, state = 1) => [0x41, 0x43, 0x4b, 0, 0, 0, 0, 0, 0, code, state];
+    // test_key_events
+    expect(parseInput(report(0x01, 1))).toEqual(["key", 0, true]);
+    expect(parseInput(report(0x0a, 0))).toEqual(["key", 9, false]);
+    // test_knob_rotate
+    expect(parseInput(report(0xa1))).toEqual(["knob", 0, 1]);
+    expect(parseInput(report(0xa0))).toEqual(["knob", 0, -1]);
+    expect(parseInput(report(0x71))).toEqual(["knob", 3, 1]);
+    // test_knob_press
+    expect(parseInput(report(0x37, 1))).toEqual(["knob_press", 0, true]);
+    expect(parseInput(report(0x35, 0))).toEqual(["knob_press", 1, false]);
+    // test_strip_events
+    expect(parseInput(report(0x38))).toEqual(["strip_swipe", -1, null]);
+    expect(parseInput(report(0x39))).toEqual(["strip_swipe", 1, null]);
+    expect(parseInput(report(0x42, 1))).toEqual(["strip_touch", 2, true]);
+    expect(parseInput(report(0x40, 0))).toEqual(["strip_touch", 0, false]);
+    // test_garbage_is_ignored
+    expect(parseInput(Array(11).fill(0))).toBeNull();
+    expect(parseInput(report(0x77))).toEqual(["unknown", 0x77, 1]);
+    expect(parseInput([0x41, 0x43, 0x4b, 0])).toBeNull();
+    // el evento, escrito como la tupla de Python de la tabla del artículo
+    expect(eventText(parseInput(report(0x01, 1)))).toBe('("key", 0, True)');
+    expect(eventText(parseInput(report(0x0a, 0)))).toBe('("key", 9, False)');
+    expect(eventText(parseInput(report(0xa1)))).toBe('("knob", 0, 1)');
+    expect(eventText(parseInput(report(0x42, 1)))).toBe('("strip_touch", 2, True)');
+    expect(eventText(parseInput(report(0x38)))).toBe('("strip_swipe", -1, None)');
+    expect(eventText(parseInput(report(0x77)))).toBe('("unknown", 0x77, 1)');
+    expect(eventText(null)).toBe("None");
+  });
+
+  it("ragnaros-bytes: cada cosa que se toca manda su código, y el driver la convierte en ese mismo evento", async () => {
+    const { hex, KEYS, KNOBS, PANELS, reportOf } = await import("@/tenants/vt/figures/ragnaros");
+    const { eventOf } = await import("@/tenants/vt/figures/RagnarosBytes");
+    const code = (t: Parameters<typeof reportOf>[0]) => hex(reportOf(t).code);
+    for (let i = 0; i < KEYS; i++) {
+      // la tecla manda su número más uno: de 01 a 0A
+      expect(reportOf({ kind: "key", i, down: true })).toEqual({ ack: true, code: i + 1, state: 1 });
+      expect(eventOf({ kind: "key", i, down: true })).toEqual(["key", i, true]);
+      expect(eventOf({ kind: "key", i, down: false })).toEqual(["key", i, false]);
+    }
+    const knobs = Array.from({ length: KNOBS }, (_, i) => i);
+    const panels = Array.from({ length: PANELS }, (_, i) => i);
+    // INPUT_CODES de inputmap.py; el +1 es a la derecha
+    expect(knobs.map((i) => code({ kind: "knob", i, dir: 1 }))).toEqual(["A1", "51", "91", "71"]);
+    expect(knobs.map((i) => code({ kind: "knob", i, dir: -1 }))).toEqual(["A0", "50", "90", "70"]);
+    expect(knobs.map((i) => code({ kind: "knobPress", i, down: true }))).toEqual(["37", "35", "33", "36"]);
+    expect(panels.map((i) => code({ kind: "panel", i, down: true }))).toEqual(["40", "41", "42", "43"]);
+    expect([code({ kind: "swipe", dir: -1 }), code({ kind: "swipe", dir: 1 })]).toEqual(["38", "39"]);
+    for (const i of knobs) {
+      for (const dir of [1, -1] as const) expect(eventOf({ kind: "knob", i, dir })).toEqual(["knob", i, dir]);
+      for (const down of [true, false]) expect(eventOf({ kind: "knobPress", i, down })).toEqual(["knob_press", i, down]);
+    }
+    for (const i of panels) for (const down of [true, false]) expect(eventOf({ kind: "panel", i, down })).toEqual(["strip_touch", i, down]);
+    for (const dir of [1, -1] as const) expect(eventOf({ kind: "swipe", dir })).toEqual(["strip_swipe", dir, null]);
+    expect(eventOf({ kind: "noAck" })).toBeNull();
+    expect(eventOf({ kind: "unknown" })).toEqual(["unknown", 0x77, 1]);
+  });
+
+  it("ragnaros-bytes: lo que el driver no lee va atenuado y sin valor", async () => {
+    const { cells, FIRST_TOUCH } = await import("@/tenants/vt/figures/RagnarosBytes");
+    const texts = (t: Parameters<typeof cells>[0]) => cells(t).map((c) => c.text).join(" ");
+    const dim = (t: Parameters<typeof cells>[0]) => cells(t).flatMap((c, i) => (c.dim ? [i] : []));
+    // el cuadro inicial es la primera fila de la tabla del artículo
+    expect(FIRST_TOUCH).toEqual({ kind: "key", i: 0, down: true });
+    expect(texts(FIRST_TOUCH)).toBe("41 43 4B ·· ·· ·· ·· ·· ·· 01 01");
+    expect(texts({ kind: "key", i: 9, down: false })).toBe("41 43 4B ·· ·· ·· ·· ·· ·· 0A 00");
+    expect(dim(FIRST_TOUCH)).toEqual([3, 4, 5, 6, 7, 8]);
+    // en un giro y al deslizar, parse_input no usa el byte 10: la figura no le pone valor
+    expect(texts({ kind: "knob", i: 0, dir: 1 })).toBe("41 43 4B ·· ·· ·· ·· ·· ·· A1 ··");
+    expect(texts({ kind: "swipe", dir: -1 })).toBe("41 43 4B ·· ·· ·· ·· ·· ·· 38 ··");
+    expect(dim({ kind: "knob", i: 3, dir: -1 })).toEqual([3, 4, 5, 6, 7, 8, 10]);
+    expect(texts({ kind: "panel", i: 2, down: true })).toBe("41 43 4B ·· ·· ·· ·· ·· ·· 42 01");
+    expect(texts({ kind: "unknown" })).toBe("41 43 4B ·· ·· ·· ·· ·· ·· 77 01");
+    // sin «ACK»: los once ceros del test; el driver corta en los tres primeros
+    const noAck = cells({ kind: "noAck" });
+    expect(noAck.map((c) => c.text)).toEqual(Array(11).fill("00"));
+    expect(noAck.flatMap((c, i) => (c.bad ? [i] : []))).toEqual([0, 1, 2]);
+    expect(noAck.flatMap((c, i) => (c.dim ? [i] : []))).toEqual([3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(cells(FIRST_TOUCH).some((c) => c.bad)).toBe(false);
+  });
+
+  it("ragnaros-quirk: usbhid tiene las interfaces solo al principio, y usbfs aparece cuando el daemon las reclama", async () => {
+    const { stateAt, STEPS } = await import("@/tenants/vt/figures/RagnarosQuirk");
+    const steps = Array.from({ length: STEPS }, (_, i) => stateAt(i));
+    expect(STEPS).toBe(4);
+    expect(steps.map((s) => s.driver)).toEqual(["usbhid", "none", "none", "usbfs"]);
+    expect(steps.map((s) => s.kernelHolds)).toEqual([true, false, false, false]);
+    expect(steps.map((s) => s.quirk)).toEqual([false, true, true, true]);
+    expect(steps.map((s) => s.udev)).toEqual([false, false, true, true]);
+    expect(steps.map((s) => s.userCanOpen)).toEqual([false, false, true, true]);
+    expect(steps.map((s) => s.claimed)).toEqual([false, false, false, true]);
+    // fuera de rango se queda en el primero o en el último
+    expect([stateAt(-1), stateAt(9)]).toEqual([steps[0], steps[3]]);
+  });
+
+  it("ragnaros-quirk: las dos líneas son las de udev/ del repo y los endpoints, los del artículo", async () => {
+    const { copy } = await import("@/tenants/vt/messages");
+    const m = copy.figures.ragnarosQuirk;
+    expect(m.conf.quirk.line).toBe("options usbhid quirks=0x0200:0x3001:0x00000004");
+    expect(m.conf.udev.line).toBe('SUBSYSTEM=="usb", ATTR{idVendor}=="0200", ATTR{idProduct}=="3001", GROUP="plugdev", MODE="0660", TAG+="uaccess"');
+    expect(m.deck.id).toBe("0200:3001");
+    expect(m.endpoints.map((e) => e.addr)).toEqual(["0x03", "0x82"]);
+    expect(m.endpoints[0].line).toMatch(/salida · interrupt · 1024 bytes/);
+    expect(m.endpoints[1].line).toMatch(/entrada · interrupt · 512 bytes/);
+    expect(m.steps).toHaveLength(4);
+    expect(m.steps[1]).toMatch(/reiniciar/);
+    expect(m.steps[3]).toMatch(/libusb.*<code>usbfs<\/code>/);
+  });
+
+  it("ragnaros-quirk: los rótulos entran en sus cajas", async () => {
+    const { QUIRK_GEO } = await import("@/tenants/vt/figures/RagnarosQuirk");
+    const { copy } = await import("@/tenants/vt/messages");
+    const m = copy.figures.ragnarosQuirk;
+    // sans de 12 px a 6,2 por carácter y mono de 11 px a 7 (lo medido en el navegador)
+    const sans = (s: string) => s.length * 6.2;
+    const mono = (s: string) => s.length * 7;
+    for (const G of Object.values(QUIRK_GEO)) {
+      for (const e of m.endpoints) {
+        expect(50 + sans(e.line)).toBeLessThanOrEqual(G.if0.w - 12);
+        expect(50 + sans(e.use)).toBeLessThanOrEqual(G.if0.w - 12);
+      }
+      for (const [i, title] of m.interfaces.entries()) {
+        const box = i === 0 ? G.if0 : G.if1;
+        for (const d of Object.values(m.drivers)) expect(12 + sans(title) + 16 + sans(m.driver) + 6 + mono(d) + 12).toBeLessThanOrEqual(box.w);
+      }
+      expect(mono(m.kernel.tag)).toBeLessThanOrEqual(G.tag.w - 8);
+      if (!G.narrow) {
+        // en la ancha, cada renglón del programa va solo en una caja de 138
+        for (const line of [m.program.title, m.program.sub, m.program.access]) expect(12 + sans(line)).toBeLessThanOrEqual(G.program.w - 8);
+        for (const v of [m.program.root, m.program.user]) expect(12 + mono(v)).toBeLessThanOrEqual(G.program.w - 8);
+        expect(12 + sans(m.kernel.sub)).toBeLessThanOrEqual(G.kernel.w - 8);
+      }
+    }
+  });
+
+  it("los textos con marcas no anidan una marca adentro de otra, y no hay marcas sin cerrar", async () => {
+    const { copy } = await import("@/tenants/vt/messages");
+    const f = copy.figures;
+    const p = f.ragnarosPaquetes.steps;
+    const r = f.ragnarosBytes.results;
+    const texts = [
+      ...[p.bat, p.first, p.middle, p.last(477), p.stp],
+      f.ragnarosSlots.results.picked(7, f.ragnarosSlots.rows.bottom, 7, "08", 8),
+      f.ragnarosSlots.results.painting(7, 7, f.ragnarosSlots.rows.bottom),
+      f.ragnarosSlots.results.flipped,
+      f.ragnarosBytes.hint,
+      ...[r.keyDown(0), r.keyUp(0), r.knob(0, f.ragnarosBytes.sides.right), r.knobDown(0), r.knobUp(0)],
+      ...[r.panelDown(0), r.panelUp(0), r.swipe(f.ragnarosBytes.sides.left), r.noAck, r.unknown],
+      ...f.ragnarosQuirk.steps,
+    ];
+    expect(texts.length).toBeGreaterThan(20);
+    for (const t of texts) {
+      expect(t).not.toMatch(/<(bad|code|key|you)>[^<]*<(?!\/\1>)/);
+      expect((t.match(/<code>/g) ?? []).length).toBe((t.match(/<\/code>/g) ?? []).length);
+      expect(t).not.toMatch(/undefined|NaN/);
+    }
+  });
+});

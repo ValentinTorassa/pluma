@@ -21,6 +21,10 @@ import { MiniRotate } from "../figures/MiniRotate";
 import { MiniScanner } from "../figures/MiniScanner";
 import { OauthCinco } from "../figures/OauthCinco";
 import type { FigureProps } from "../figures/parts";
+import { RagnarosBytes } from "../figures/RagnarosBytes";
+import { RagnarosPaquetes } from "../figures/RagnarosPaquetes";
+import { RagnarosQuirk } from "../figures/RagnarosQuirk";
+import { RagnarosSlots } from "../figures/RagnarosSlots";
 import { FIGURES, isFigureName, type FigureName } from "../figures/registry";
 import { Respawn } from "../figures/Respawn";
 import { Request502 } from "../figures/Request502";
@@ -75,6 +79,10 @@ const COMPONENTS: Record<FigureName, ComponentType<FigureProps>> = {
   "oauth-cinco": OauthCinco,
   "standby-plan": StandbyPlan,
   "standby-replace": StandbyReplace,
+  "ragnaros-paquetes": RagnarosPaquetes,
+  "ragnaros-slots": RagnarosSlots,
+  "ragnaros-bytes": RagnarosBytes,
+  "ragnaros-quirk": RagnarosQuirk,
 };
 
 /** Versiones chicas para "Lo último" del home */

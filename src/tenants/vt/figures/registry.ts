@@ -178,6 +178,26 @@ const DEFINITIONS = {
     wide: true,
     caption: "Salidas de Terraform abreviadas e ilustrativas; las AMI y los identificadores son de ejemplo.",
   },
+  "ragnaros-paquetes": {
+    label: "Una imagen de tecla sale de tu programa hacia el deck por el endpoint 0x03 en cinco paquetes de 1024 bytes, de a uno. El ejemplo es un ícono de 112×112 que en JPEG pesa 2525 bytes, en la tecla 6. El primer paquete es 43 52 54 00 00 42 41 54 00 00 09 DD 07 y 1011 ceros. Son CRT y dos ceros, BAT y dos ceros, el largo 2525 en dos bytes y el slot 6 más uno. Siguen tres paquetes con el JPEG. El primero trae 1024 bytes y empieza con FF D8, el segundo trae otros 1024 y el tercero, los últimos 477 con 547 ceros. El quinto paquete es 43 52 54 00 00 53 54 50 y 1016 ceros. Es STP, y recién ahí se prende la tecla. Se puede elegir otra de las diez teclas del dibujo. Cambia solo el último byte del primer paquete, que es el slot de esa tecla más uno.",
+    wide: true,
+    caption: "Armado con el código del driver, no capturado del cable.",
+  },
+  "ragnaros-slots": {
+    label: "El dibujo del deck con sus diez teclas, numeradas de 0 a 4 en la fila de arriba y de 5 a 9 en la de abajo. Sobre cada tecla está el número del slot que muestra. Los slots 10 a 14 quedan en la fila de arriba y los 5 a 9, en la de abajo. Arriba del deck hay una fila con los diez slots en orden y el byte que va en el paquete para cada uno, que es el slot más uno, de 06 para el slot 5 a 0F para el slot 14. Al pintar se manda un número a cada slot, del 5 al 14, y aparece primero en la fila de abajo y después en la de arriba. Se elige una tecla para ver su slot y su byte. Un selector muestra la imagen girada 180°, como la manda el driver, o sin girar, y entonces los números quedan cabeza abajo.",
+    wide: true,
+    caption: "Armado con la tabla KEY_TO_SLOT del driver. Los colores son de la figura.",
+  },
+  "ragnaros-bytes": {
+    label: "El dibujo del deck, con sus diez teclas, la tira táctil de cuatro paneles y las cuatro perillas. Al tocar algo sale un reporte por el endpoint 0x82, y al lado se ven sus primeros 11 bytes y el evento en que el driver lo convierte. El reporte empieza con 41 43 4B, que es ACK. Los bytes 3 a 8 van atenuados porque el driver no los lee. El byte 9 dice qué se tocó y el byte 10, el estado. Una tecla manda su número más uno, de 01 a 0A, con 01 al apretar y 00 al soltar. La tecla 0 apretada da (\"key\", 0, True). Girar una perilla tiene un código por sentido, A1 y A0 en la perilla 0, 51 y 50 en la 1, 91 y 90 en la 2 y 71 y 70 en la 3, y ahí el byte 10 no se mira. Apretar una perilla manda 37, 35, 33 o 36. Tocar la tira manda de 40 a 43 según el panel, y deslizarla manda 38 a la izquierda y 39 a la derecha. Hay dos reportes más. Once bytes en cero, que no empiezan con ACK, dan None. El código 77 da (\"unknown\", 0x77, 1).",
+    wide: true,
+    caption: "Armado con la tabla de inputmap.py, no capturado.",
+  },
+  "ragnaros-quirk": {
+    label: "Quién tiene el aparato, en cuatro pasos. El deck, 0200:3001, tiene dos interfaces. La interfaz 0 tiene el endpoint 0x03, de salida, interrupt, de 1024 bytes, para comandos e imágenes, y el endpoint 0x82, de entrada, interrupt, de 512 bytes, para teclas, perillas y tira. Recién enchufado, usbhid, el driver HID genérico del kernel, es el driver de las dos interfaces. Con la línea options usbhid quirks=0x0200:0x3001:0x00000004, usbhid ignora el aparato desde que carga y las interfaces quedan sin driver. Con la regla de udev, que termina en TAG+=\"uaccess\", el usuario de la sesión lo puede abrir sin root. Al final el daemon reclama las dos interfaces con libusb, el driver pasa a ser usbfs y los dos endpoints quedan conectados con el programa.",
+    wide: true,
+    caption: "Armado con los archivos de udev/ del driver y el reporte de ragnaros diagnose.",
+  },
 } as const satisfies Record<string, FigureDefinition>;
 
 export type FigureName = keyof typeof DEFINITIONS;

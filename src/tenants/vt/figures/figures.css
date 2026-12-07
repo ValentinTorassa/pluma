@@ -891,3 +891,122 @@
 @keyframes sb-in {
   from { opacity: 0; }
 }
+
+/* El driver del deck USB: los paquetes de una tecla, el mapa de slots, el reporte de entrada y quién tiene el aparato. Bytes del código del driver, no de una captura. */
+@layer components {
+  /* el deck: teclas dibujadas a mano que se eligen o se aprietan */
+  .rg-cap { fill: var(--fig-node); }
+  .rg-capink { fill: none; stroke: var(--color-ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  :is(.rg-key, .rg-panel, .rg-knob, .rg-turn) { cursor: pointer; outline: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  :is(.rg-key, .rg-panel, .rg-knob):focus-visible :is(.rg-capink, .rg-cap) { stroke: var(--color-accent); stroke-width: 3; }
+  :is(.rg-key, .rg-panel, .rg-knob):is(.lit, .down) .rg-cap { fill: var(--color-ink); }
+  svg.ink .rg-val { font-family: var(--font-mono); font-size: 11px; fill: var(--color-ink); }
+  svg.ink .rg-keyn { font-family: var(--font-mono); font-size: 13px; fill: var(--color-ink-2); }
+
+  /* ragnaros-paquetes: los cinco paquetes, el que viaja y la tecla que se prende con STP */
+  .rg-pkt rect { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.25; }
+  .rg-pkt.on rect { fill: var(--color-ink); stroke: var(--color-ink); }
+  .rg-pkt.cur rect { stroke: var(--color-ink); stroke-width: 2; }
+  svg.ink .rg-pktn { font-family: var(--font-mono); font-size: 12px; fill: var(--color-ink-2); }
+  svg.ink .rg-pkt.on .rg-pktn { fill: var(--fig-node); }
+  .rg-pkt.cur .s-tick { fill: var(--color-ink) !important; font-weight: 500; }
+  .rg-icon path { fill: none; stroke: var(--fig-node); stroke-width: 3; stroke-linecap: round; }
+  .rg-out { margin-top: 9px; padding: 14px 18px 12px; border: 1px solid var(--color-rule-2); border-radius: 6px; background: var(--fig-paper); text-align: left; }
+  .rg-out code { background: none; padding: 0; border-radius: 0; font: 12px/1.55 var(--font-mono); color: var(--color-ink); }
+  .rg-kicker { margin: 0 0 8px; font: 11px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-3); }
+  .rg-bytes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 14px; margin: 0; min-height: 42px; animation: rg-in 0.45s var(--fig-ease-out); }
+  .rg-grp { display: inline-flex; flex-direction: column; gap: 3px; padding-top: 5px; border-top: 1.5px solid var(--color-ink-3); }
+  .rg-grp code { white-space: nowrap; font-size: 13px; }
+  .rg-grp small { font: 11.5px/1.3 var(--font-sans); color: var(--color-ink-3); }
+  .rg-grp[data-id="slot"] { border-top-color: var(--color-accent); }
+  .rg-grp[data-id="slot"] code { font-weight: 600; color: var(--color-accent); }
+  .rg-grp[data-id="slot"] small { color: var(--color-ink); }
+  .rg-grp[data-id="stp"] code { font-weight: 600; }
+  .rg-grp:is([data-id="image"], [data-id="zeros"]) { border-top-style: dashed; border-top-color: var(--color-rule-2); }
+  .rg-grp:is([data-id="image"], [data-id="zeros"]) code { color: var(--color-ink-3); }
+
+  /* ragnaros-slots: la fila de slots con su byte, y el número que aparece en cada tecla */
+  .rg-cell rect { fill: var(--fig-node); stroke: var(--color-rule-2); stroke-width: 1.25; }
+  .rg-cell.on rect { stroke: var(--color-ink-3); }
+  .rg-cell.cur rect { stroke: var(--color-ink); stroke-width: 2; }
+  svg.ink .rg-hex { font-family: var(--font-mono); font-size: 12px; fill: var(--color-ink-3); }
+  svg.ink .rg-cell.on .rg-hex { fill: var(--color-ink); }
+  .rg-tint { fill: hsl(calc(var(--rg-h) * 1deg) 62% 52%); fill-opacity: 0.24; stroke: none; }
+  svg.ink .rg-num text { font-family: var(--font-mono); font-size: 22px; font-weight: 600; fill: var(--color-ink); }
+  .rg-num path { fill: none; stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; }
+  [data-figure="ragnaros-slots"] .rg-key .s-tick { font-size: 9.5px !important; letter-spacing: 0; }
+
+  /* ragnaros-bytes: el deck que se toca, a la izquierda, y el reporte, a la derecha */
+  .rg-io { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr); gap: 9px; align-items: stretch; }
+  .rg-io .rg-out { margin-top: 0; }
+  .rg-panel { touch-action: pan-y; }
+  svg.ink .rg-key.down .rg-keyn, svg.ink .rg-panel.down .s-tick { fill: var(--fig-node) !important; }
+  .rg-mark { fill: none; stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; }
+  .rg-knob.down .rg-mark { stroke: var(--fig-node); }
+  .rg-turn rect { fill: var(--fig-node); stroke: var(--color-rule-2); stroke-width: 1.25; }
+  .rg-turn path { fill: none; stroke: var(--color-ink-2); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .rg-turn:hover rect { stroke: var(--color-ink-3); }
+  .rg-turn:active rect { fill: var(--color-rule); }
+  /* el reporte que acaba de salir: un punto por el cable, una vez */
+  svg.ink .rg-run { opacity: 0; animation: rg-run 0.6s var(--fig-ease) both; }
+  .rg-report { display: flex; flex-direction: column; }
+  .rg-cells { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; margin: 0 0 10px; }
+  .rg-b { display: grid; justify-items: center; gap: 2px; padding: 5px 0 3px; border: 1px solid var(--color-rule-2); border-radius: 4px; background: var(--fig-node); }
+  .rg-b code { font-size: 12px; line-height: 1.3; }
+  .rg-b small { font: 9.5px/1.2 var(--font-mono); color: var(--color-ink-3); }
+  .rg-b[data-dim="true"] { background: none; border-style: dashed; }
+  .rg-b[data-dim="true"] code { color: var(--color-ink-3); }
+  .rg-b[data-bad="true"] { border-color: var(--color-key); }
+  .rg-b[data-bad="true"] code { color: var(--color-key); font-weight: 600; }
+  .rg-b:is([data-part="code"], [data-part="state"]):not([data-dim="true"]) { border-color: var(--color-ink); }
+  .rg-b:is([data-part="code"], [data-part="state"]):not([data-dim="true"]) code { font-weight: 600; }
+  .rg-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; margin: 0 0 14px; padding: 0; list-style: none; font: 12px/1.45 var(--font-sans); color: var(--color-ink-2); }
+  .rg-legend span { display: inline-block; min-width: 4.6em; font-family: var(--font-mono); font-size: 11px; color: var(--color-ink-3); }
+  .rg-event { margin: auto 0 0; padding-top: 0; }
+  .rg-report .rg-kicker + .rg-event { margin-top: 0; }
+  .rg-event code { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+  .rg-legend + .rg-kicker { padding-top: 10px; border-top: 1px solid var(--color-rule); }
+
+  /* ragnaros-quirk: quién tiene las interfaces en cada paso */
+  .rg-tag { fill: none; stroke: var(--color-rule-2); stroke-width: 1.25; stroke-dasharray: 5 4; }
+  .rg-tag.on { fill: var(--color-ink); stroke: var(--color-ink); stroke-dasharray: none; }
+  svg.ink .rg-tagt { font-family: var(--font-mono); font-size: 11.5px; fill: var(--color-ink-3); }
+  svg.ink .rg-tagt.on { fill: var(--fig-node); font-weight: 500; }
+  svg.ink .rg-drv { font-weight: 600; }
+  svg.ink .rg-drv.none { fill: var(--color-ink-3); font-family: var(--font-sans); font-weight: 400; font-size: 12px; }
+  svg.ink .rg-drv.usbfs, svg.ink .rg-acc.ok { fill: var(--color-safe); font-weight: 600; }
+  svg.ink .rg-acc.no { fill: var(--color-ink-3); }
+  svg.ink .rg-use { font-size: 11.5px; fill: var(--color-ink-2); }
+  /* los paquetes que corren por un endpoint ya reclamado: tres pasadas y se apagan */
+  svg.ink .rg-flow { opacity: 0; animation: rg-flow 1.3s var(--fig-ease) 3 both; }
+  .rg-conf code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; transition: color 0.4s ease; }
+  .rg-conf .rg-kicker { margin-bottom: 4px; }
+  .rg-conf .rg-kicker span { text-transform: none; letter-spacing: 0; }
+  .rg-conf[data-on="false"] code { color: var(--color-ink-3); }
+  .rg-conf + .rg-conf { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--color-rule); }
+
+  @container vt-fig (width < 600px) {
+    .rg-out { padding: 12px 12px 10px; }
+    .rg-io { grid-template-columns: minmax(0, 1fr); }
+    .rg-grp code { font-size: 12px; }
+    .rg-conf code { font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rg-bytes, svg.ink .rg-run, svg.ink .rg-flow { animation: none; }
+    .rg-conf code { transition: none; }
+  }
+}
+
+@keyframes rg-in {
+  from { opacity: 0; }
+}
+@keyframes rg-run {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15%, 80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--rg-dx), 0); }
+}
+@keyframes rg-flow {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15%, 80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--rg-dx), var(--rg-dy)); }
+}
