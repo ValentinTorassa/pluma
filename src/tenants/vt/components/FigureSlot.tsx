@@ -43,6 +43,11 @@ import { WebhookOrder } from "../figures/WebhookOrder";
 import { WebhookRace } from "../figures/WebhookRace";
 import { WebhookRecon } from "../figures/WebhookRecon";
 import { WebhookRetry } from "../figures/WebhookRetry";
+// «Tu monitor no puede vivir en el servidor que vigila»
+import { AvisaMapa } from "../figures/AvisaMapa";
+import { AvisaRecorrido } from "../figures/AvisaRecorrido";
+import { AvisaRespuestas } from "../figures/AvisaRespuestas";
+import { AvisaTablero } from "../figures/AvisaTablero";
 
 type Variant = "article" | "inline" | "mini";
 
@@ -83,6 +88,11 @@ const COMPONENTS: Record<FigureName, ComponentType<FigureProps>> = {
   "ragnaros-slots": RagnarosSlots,
   "ragnaros-bytes": RagnarosBytes,
   "ragnaros-quirk": RagnarosQuirk,
+  // «Tu monitor no puede vivir en el servidor que vigila»
+  "avisa-recorrido": AvisaRecorrido,
+  "avisa-respuestas": AvisaRespuestas,
+  "avisa-mapa": AvisaMapa,
+  "avisa-tablero": AvisaTablero,
 };
 
 /** Versiones chicas para "Lo último" del home */

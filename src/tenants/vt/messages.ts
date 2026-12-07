@@ -2104,5 +2104,171 @@ export const copy = {
         "El daemon reclama las dos interfaces con libusb y el driver pasa a ser <code>usbfs</code>. Por <code>0x03</code> salen comandos e imágenes y por <code>0x82</code> vuelven teclas, perillas y tira.",
       ],
     },
+    /* «Tu monitor no puede vivir en el servidor que vigila»: las cuatro figuras avisa-*. Nombres, hora y mensajes del ejemplo de homelab-blueprint. */
+    avisaRecorrido: {
+      outcome: "Cómo sale el backup",
+      outcomeLabel: "El backup:",
+      outcomes: { falla: "falla", bien: "sale bien" },
+      lanes: { cron: "cron", wrapper: "run-and-report.sh", backup: "backup_snapshot.sh", gatus: "Gatus", relay: "relay", vos: "vos" },
+      /** Rótulo corto de cada tramo, sobre su flecha */
+      hops: {
+        falla: ["02:30, backup-app-a", "lo corre y guarda stderr", "exit 1: DUMP_CMD failed", "success=false", "sale con 1", "alerta de falla", "mensaje"],
+        bien: ["02:30, backup-app-a", "lo corre y guarda stderr", "exit 0", "success=true", "sale con 0", "sin alerta", "sin mensaje"],
+      },
+      received: { title: "Lo que recibe Gatus", pending: "todavía nada" },
+      chat: { title: "Lo que llega al chat", pending: "todavía nada", none: "Nada. El backup salió bien y no hay alerta." },
+      steps: {
+        falla: [
+          "A las 02:30 cron corre la línea del backup. Lo que arranca es <code>run-and-report.sh</code>, con la clave <code>backup-app-a</code>.",
+          "El script corre <code>backup_snapshot.sh</code> y se guarda su salida de error.",
+          "Falla el volcado de la base. El backup termina con <bad>exit 1</bad> y deja <code>DUMP_CMD failed</code> en la salida de error.",
+          "El script le manda el resultado a Gatus. Va <code>success=false</code> y el final de ese error.",
+          "Después termina con el mismo código que el backup. Cron y el log ven la falla de siempre.",
+          "Gatus pone el trabajo en rojo y manda la alerta al relay.",
+          "El relay la reenvía al chat. Te llega el nombre del trabajo y el error.",
+        ],
+        bien: [
+          "A las 02:30 cron corre la línea del backup. Lo que arranca es <code>run-and-report.sh</code>, con la clave <code>backup-app-a</code>.",
+          "El script corre <code>backup_snapshot.sh</code> y se guarda su salida de error.",
+          "El backup termina bien, con <code>exit 0</code>.",
+          "El script avisa igual. A Gatus le llega <code>success=true</code>.",
+          "Después termina con el mismo código que el backup, que es 0.",
+          "Gatus anota que el trabajo corrió. No hay alerta.",
+          "Al chat no llega nada.",
+        ],
+      },
+      play: "Ver los siete",
+      again: "Otra vez",
+    },
+    avisaRespuestas: {
+      reply: "Qué contesta el monitor",
+      replyLabel: "El monitor contesta:",
+      replies: { ok: "2xx", "404": "404", auth: "401 o 403", none: "nada" },
+      /** Lo que se lee sobre la flecha de vuelta */
+      codes: { ok: "2xx", "404": "404", auth: "401 o 403", none: "sin respuesta" },
+      job: { title: "el trabajo", sub: "avisa cómo le fue" },
+      push: "aviso",
+      monitor: { title: "Gatus", sub: "el tablero", down: "no contesta" },
+      /** Cómo se ve el trabajo en el tablero */
+      row: { fresh: "en verde", stale: "sin avisos", missing: "no figura" },
+      log: "En el log del servidor",
+      exits: "El trabajo termina con su propio código. El script que avisa termina siempre con 0.",
+      results: {
+        ok: "El aviso llega. El trabajo figura en verde y el plazo queda cubierto.",
+        "404": "El monitor no conoce esa clave. <bad>El trabajo no figura</bad> y no hay nada que se pueda poner rojo. Lo frena antes el chequeo de CI.",
+        auth: "El monitor rechaza el token. El trabajo figura y no recibe nada. Se pone rojo cuando vence el plazo.",
+        none: "El monitor no contesta y no hay tablero que mirar. Cuando vuelve, el plazo vencido marca el trabajo.",
+      },
+    },
+    avisaMapa: {
+      house: "RED DE CASA",
+      outside: "AFUERA",
+      boxes: {
+        servidor: { title: "servidor", sub: "servicios y trabajos" },
+        monitor: { title: "monitor", sub: "Gatus, en otro hardware" },
+        relay: { title: "relay", sub: "función serverless" },
+      },
+      you: { title: "vos", sub: "el chat" },
+      power: "internet y luz",
+      edges: { resultados: "resultados (push)", chequeos: "chequeos (pull)", alertas: "alertas", latido: "latido", mensaje: "mensaje" },
+      pick: "Qué sacás del mapa",
+      pickLabel: "Sacás:",
+      pieces: { nada: "nada", servidor: "el servidor", monitor: "el monitor", casa: "internet o la luz", relay: "el relay" },
+      /** aria-label de lo que se puede tocar en el dibujo */
+      hit: (name: string, gone: boolean) => (gone ? `${name}, sacado. Tocá para volver a ponerlo.` : `Sacar ${name}`),
+      who: "Quién se entera",
+      blind: "Qué queda sin vigilar",
+      all: "Con todo en su lugar, cada flecha es alguien mirando a alguien.",
+      results: {
+        servidor: {
+          who: "El monitor. Sus chequeos fallan y la alerta sale por el relay.",
+          blind: "Nada. Los trabajos que no corran vencen su plazo.",
+        },
+        monitor: {
+          who: "El relay. Dejaron de llegar los latidos.",
+          blind: "El servidor y sus trabajos, hasta que el monitor vuelva. Sus avisos quedan en un log.",
+        },
+        casa: {
+          who: "El relay. Dejaron de llegar los latidos.",
+          blind: "Todo lo de adentro. No queda nada que pueda avisar.",
+        },
+        relay: {
+          who: "Nadie. El repo no publica quién vigila al relay.",
+          blind: "El aviso. El repo lo anota como costo: una dependencia externa.",
+        },
+      },
+    },
+    avisaTablero: {
+      pick: "Qué se rompe",
+      pickLabel: "Qué se rompe:",
+      breaks: {
+        falla: "falla el backup",
+        nocorre: "no corre el backup",
+        servidor: "se apaga el servidor",
+        monitor: "se apaga el monitor",
+        casa: "se corta internet o la luz",
+      },
+      groups: { inside: "EN EL MONITOR", outside: "AFUERA DE CASA" },
+      lamps: { aviso: "Aviso del trabajo", plazo: "Plazo del trabajo", chequeos: "Chequeos del monitor", latido: "Latido al relay" },
+      /** Quién mira en cada caso */
+      homes: { aviso: "en cada corrida", plazo: "30 horas", chequeos: "cada 2 minutos", latido: "lo mira el relay" },
+      /** Lo que dice cada luz. Dos renglones en la figura ancha, uno en la angosta. */
+      say: {
+        quiet: ["sin novedad"],
+        silent: ["nadie avisó"],
+        down: ["vive en el monitor"],
+        blind: ["no tiene cómo avisar"],
+        aviso: ["rojo esa noche,", "con el motivo"],
+        plazo: ["no update received"],
+        probing: (n: number) => [`${n} de 3 fallados`],
+        chequeos: ["tres chequeos", "seguidos fallados"],
+        warn: ["aviso"],
+        crit: ["crítico"],
+        ok: ["una sola recuperación"],
+      },
+      when: {
+        title: "Cuándo te enterás",
+        notYet: "Todavía no se enteró nadie.",
+        seen: {
+          falla: "Esa misma noche, con el motivo.",
+          nocorre: "Cuando vence el plazo de 30 horas sin avisos.",
+          servidor: "Al tercer chequeo fallado. Hay uno cada dos minutos.",
+          monitor: "En minutos. El repo no publica los umbrales del relay.",
+          casa: "En minutos. El repo no publica los umbrales del relay.",
+        },
+      },
+      moments: {
+        falla: [
+          "Antes de romper nada. Todo anda y ninguna luz tiene algo para decir.",
+          "Son las 02:30 y el backup falla. Lo cuenta su propio aviso. El trabajo queda <bad>rojo esa noche</bad>, con el motivo.",
+        ],
+        nocorre: [
+          "Antes de romper nada. Todo anda y ninguna luz tiene algo para decir.",
+          "Son las 02:30 y el backup no corre. La máquina estaba apagada, borraron la línea de cron o deshabilitaron el timer. Nadie avisa y las luces siguen igual.",
+          "Vence el plazo de 30 horas sin avisos. Gatus pone el trabajo en <bad>rojo</bad>, con <code>no update received</code>.",
+        ],
+        servidor: [
+          "Antes de romper nada. Todo anda y ninguna luz tiene algo para decir.",
+          "Se apaga el servidor. El monitor lo chequea cada dos minutos y el primer chequeo falla.",
+          "Dos minutos después falla el segundo.",
+          "Falla el tercero seguido y <bad>sale la alerta</bad>.",
+          "Si a las 02:30 sigue apagado, el backup no corre. Cuando vence su plazo, esa luz también se prende.",
+        ],
+        monitor: [
+          "Antes de romper nada. Todo anda y ninguna luz tiene algo para decir.",
+          "Se apaga el monitor. Las tres primeras luces viven ahí y se apagan con él.",
+          "Al relay dejan de llegarle los latidos y manda un <bad>aviso</bad>.",
+          "Siguen sin llegar. Manda uno <bad>crítico</bad>.",
+          "Vuelve el monitor y llega un latido. El relay manda una sola recuperación.",
+        ],
+        casa: [
+          "Antes de romper nada. Todo anda y ninguna luz tiene algo para decir.",
+          "Se corta internet o la luz. Adentro no queda nada que pueda avisar.",
+          "Al relay dejan de llegarle los latidos y manda un <bad>aviso</bad>.",
+          "Siguen sin llegar. Manda uno <bad>crítico</bad>.",
+          "Vuelve la conexión y llega un latido. El relay manda una sola recuperación.",
+        ],
+      },
+    },
   },
 };

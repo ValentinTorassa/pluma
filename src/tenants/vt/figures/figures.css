@@ -1010,3 +1010,147 @@
   15%, 80% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--rg-dx), var(--rg-dy)); }
 }
+
+/* «Tu monitor no puede vivir en el servidor que vigila»: el recorrido de una falla, las respuestas del monitor, el mapa de quién vigila a quién y el tablero. Nombres y mensajes del ejemplo del repo, no de un servidor real. */
+@layer components {
+  [data-figure^="avisa-"] .st-label b.fig-bad { color: var(--color-key); }
+  /* dos renglones siempre: lo que sigue a la figura no salta al cambiar de respuesta */
+  [data-figure="avisa-respuestas"] .fig-result { min-height: 3em; }
+  svg.ink .av-val { font-family: var(--font-mono); font-size: 11px; fill: var(--color-ink); }
+  .av-shaft, .av-tip { fill: none; stroke: var(--color-ink); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  /* un rótulo puede pisar una línea de vida: lleva un borde del color del papel */
+  svg.ink .av-halo { paint-order: stroke; stroke: var(--fig-paper); stroke-width: 6px; stroke-linejoin: round; }
+  /* el punto que viaja por una flecha, una vez, cuando el lector toca algo */
+  svg.ink .av-dot { fill: var(--color-ink); opacity: 0; animation: av-go 0.9s var(--fig-ease) both; }
+  svg.ink .av-dot.bad { fill: var(--color-key); }
+  svg.ink .av-dot.ok { fill: var(--color-safe); }
+  svg.ink .av-dot.bounce { animation: av-bounce 1.5s var(--fig-ease) both; }
+  svg.ink .av-dot.lost { animation: av-lost 0.9s var(--fig-ease) both; }
+
+  /* avisa-recorrido: siete flechas entre seis líneas de vida */
+  .av-hop.back .av-shaft { stroke-dasharray: 5 5; }
+  .av-hop.bad :is(.av-shaft, .av-tip) { stroke: var(--color-key); }
+  .av-hop.ok :is(.av-shaft, .av-tip) { stroke: var(--color-safe); }
+  .av-hop.muted :is(.av-shaft, .av-tip) { stroke: var(--color-ink-3); }
+  .av-hop.muted .av-shaft { stroke-dasharray: 2 5; }
+  .av-hop.cur :is(.av-shaft, .av-tip) { stroke-width: 2.5; }
+  .av-hop.next :is(.av-shaft, .av-tip) { opacity: 0.2; }
+  svg.ink .av-hoplab { font-size: 12px; fill: var(--color-ink-3); }
+  svg.ink .av-hoplab.mono, svg.ink .av-now.mono { font-family: var(--font-mono); font-size: 11px; }
+  svg.ink .av-hop.next .av-hoplab { opacity: 0; }
+  svg.ink .av-hop.cur .av-hoplab { fill: var(--color-ink); font-weight: 500; }
+  svg.ink .av-hop.cur.bad .av-hoplab, svg.ink .av-now.bad { fill: var(--color-key); }
+  svg.ink .av-hop.cur.ok .av-hoplab, svg.ink .av-now.ok { fill: var(--color-safe); }
+  svg.ink .av-hop.cur.muted .av-hoplab, svg.ink .av-now.muted { fill: var(--color-ink-3); font-weight: 400; }
+  svg.ink .av-hop.cur .av-n { fill: var(--color-ink) !important; font-weight: 600; }
+  svg.ink .av-hop.next .av-n { opacity: 0.5; }
+  svg.ink .av-now { font-size: 12.5px; font-weight: 500; fill: var(--color-ink); }
+
+  /* los paneles de texto debajo del dibujo */
+  .av-out { margin-top: 9px; padding: 14px 18px 12px; border: 1px solid var(--color-rule-2); border-radius: 6px; background: var(--fig-paper); text-align: left; font-size: 14px; line-height: 1.5; color: var(--color-ink-2); }
+  .av-out p { margin: 0; }
+  .av-out code { display: block; background: none; padding: 0; border-radius: 0; font: 12px/1.55 var(--font-mono); color: var(--color-ink); white-space: pre-wrap; overflow-wrap: anywhere; transition: color 0.4s ease; }
+  .av-out .av-kicker { margin: 0 0 6px; font: 11px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-3); }
+  .av-kicker span { text-transform: none; letter-spacing: 0; }
+  .av-two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0 22px; }
+  .av-two.av-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 7.9em; align-items: start; }
+  .av-two .av-block + .av-block { padding-left: 22px; border-left: 1px solid var(--color-rule); }
+  .av-all { grid-column: 1 / -1; align-self: center; }
+  .av-block[data-on="false"] :is(code, b, .av-state) { color: var(--color-ink-3); }
+  .av-card { padding: 8px 12px; border-left: 2px solid var(--color-ink-3); background: var(--fig-node); transition: border-color 0.4s ease; }
+  .av-card b { font-weight: 600; color: var(--color-ink); transition: color 0.4s ease; }
+  .av-state { margin-left: 10px; font: 600 11px/1.4 var(--font-mono); letter-spacing: 0.06em; color: var(--color-key); transition: color 0.4s ease; }
+  .av-block[data-on="true"] .av-card { border-left-color: var(--color-key); }
+  /* cuando el backup sale bien no hay tarjeta: el texto ocupa su lugar para que el panel no cambie de alto */
+  .av-nocard { display: flex; align-items: center; min-height: 58px; }
+  .av-log code { min-height: 3.1em; }
+  .av-fixed { margin-top: 10px !important; padding-top: 9px; border-top: 1px solid var(--color-rule); font-size: 13px; color: var(--color-ink-3); }
+  .av-when p:last-child { color: var(--color-ink-3); transition: color 0.4s ease; }
+  .av-when[data-on="true"] p:last-child { color: var(--color-ink); font-weight: 500; }
+
+  /* avisa-respuestas: la fila del trabajo en el tablero y la flecha que se corta */
+  .av-cut { opacity: 0; }
+  .av-edge.dead .av-cut { opacity: 1; }
+  .av-edge.dead .av-shaft { stroke: var(--color-ink-3); stroke-width: 1.25; stroke-dasharray: 4 5; }
+  .av-edge.dead .av-tip { opacity: 0; }
+  svg.ink .av-code { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+  svg.ink .av-code.ok { fill: var(--color-safe); }
+  svg.ink .av-code.bad { fill: var(--color-key); }
+  .av-ghost { fill: none; stroke: var(--color-rule-2); stroke-width: 1.25; stroke-dasharray: 5 4; opacity: 0; }
+  .av-box.gone .av-ghost, .av-lamp.down .av-ghost { opacity: 1; }
+  .av-box.gone .av-solid, .av-lamp.down .av-solid { opacity: 0; }
+  svg.ink .av-box.gone :is(.s-title, .s-lab) { fill: var(--color-ink-3) !important; }
+  .av-row rect { fill: var(--fig-paper); stroke: var(--color-rule-2); stroke-width: 1.25; }
+  .av-row circle { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.5; }
+  svg.ink .av-rowstate { font-size: 12px; fill: var(--color-ink-3); }
+  .av-row.fresh circle { fill: var(--color-safe); stroke: var(--color-safe); }
+  svg.ink .av-row.fresh .av-rowstate { fill: var(--color-safe); font-weight: 600; }
+  .av-row.missing rect { fill: none; stroke-dasharray: 5 4; }
+  .av-row.missing circle { opacity: 0; }
+  svg.ink .av-row.missing .av-val { fill: var(--color-ink-3); }
+  svg.ink .av-row.missing .av-rowstate { fill: var(--color-key); font-weight: 600; }
+
+  /* avisa-mapa: la casa, las cajas que se sacan y las flechas que mueren o llevan la noticia */
+  .av-house { fill: color-mix(in srgb, var(--fig-node) 55%, transparent); stroke: var(--color-rule-2); stroke-width: 1.25; }
+  .av-house.cut { fill: none; stroke-dasharray: 5 4; }
+  .av-inside.dim { opacity: 0.35; }
+  .av-hit { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+  .av-hit:focus-visible :is(.s-ink, .av-ghost, .av-tag) { stroke: var(--color-accent); stroke-width: 3; }
+  .av-tag { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.25; }
+  .av-hit.gone .av-tag { fill: none; stroke: var(--color-rule-2); stroke-dasharray: 5 4; }
+  svg.ink .av-tagt { fill: var(--color-ink-2) !important; }
+  svg.ink .av-hit.gone .av-tagt { text-decoration: line-through; fill: var(--color-ink-3) !important; }
+  .av-edge.news :is(.av-shaft, .av-tip) { stroke-width: 2.75; }
+  svg.ink .av-edge.news .av-edgelab { fill: var(--color-ink) !important; font-weight: 600; }
+  .av-you { fill: var(--fig-node); stroke: var(--color-ink); stroke-width: 1.75; }
+
+  /* avisa-tablero: cuatro luces */
+  .av-bulb { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.5; }
+  .av-lamp.red .av-bulb { fill: var(--color-key); stroke: var(--color-key); }
+  .av-lamp.warn .av-bulb { fill: var(--color-key-soft); stroke: var(--color-key); stroke-width: 2.5; }
+  .av-lamp.ok .av-bulb { fill: var(--color-safe); stroke: var(--color-safe); }
+  .av-lamp:is(.down, .blind) .av-bulb { fill: none; stroke: var(--color-rule-2); stroke-dasharray: 4 4; }
+  .av-cross { opacity: 0; }
+  .av-lamp.down .av-cross { opacity: 1; }
+  svg.ink .av-lamp:is(.down, .blind) :is(.s-title, .s-lab) { fill: var(--color-ink-3) !important; }
+  svg.ink .av-say { font-size: 12px; fill: var(--color-ink-3); }
+  svg.ink .av-say.mono { font-family: var(--font-mono); font-size: 11px; }
+  svg.ink .av-lamp:is(.red, .warn) .av-say { fill: var(--color-key); font-weight: 600; }
+  svg.ink .av-lamp.ok .av-say { fill: var(--color-safe); font-weight: 600; }
+  .av-pip { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.25; }
+  .av-pip.on { fill: var(--color-key); stroke: var(--color-key); }
+
+  @container vt-fig (width < 600px) {
+    .av-out { padding: 12px 12px 10px; }
+    .av-out code { font-size: 11px; }
+    .av-two, .av-two.av-even { grid-template-columns: minmax(0, 1fr); }
+    .av-two .av-block + .av-block { margin-top: 12px; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--color-rule); }
+    .av-two.av-even { min-height: 12.5em; }
+    .av-log code { min-height: 4.7em; }
+    [data-figure="avisa-respuestas"] .fig-result { min-height: 4.5em; }
+    /* dos renglones siempre: las flechas del stepper no se mueven al avanzar */
+    .av-when p:last-child { min-height: 3em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    svg.ink .av-dot, svg.ink .av-dot.bounce, svg.ink .av-dot.lost { animation: none; }
+    .av-out code, .av-card, .av-card b, .av-state, .av-when p:last-child { transition: none; }
+  }
+}
+
+@keyframes av-go {
+  0% { opacity: 0; transform: translate(0, 0); }
+  12%, 82% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--av-dx), var(--av-dy)); }
+}
+@keyframes av-bounce {
+  0% { opacity: 0; transform: translate(0, 0); }
+  8%, 90% { opacity: 1; }
+  44% { transform: translate(var(--av-dx), var(--av-dy)); }
+  56% { transform: translate(var(--av-mx), var(--av-my)); }
+  100% { opacity: 0; transform: translate(var(--av-ex), var(--av-ey)); }
+}
+@keyframes av-lost {
+  0% { opacity: 0; transform: translate(0, 0); }
+  12%, 60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--av-dx), var(--av-dy)); }
+}
