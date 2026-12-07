@@ -2104,5 +2104,173 @@ export const copy = {
         "El daemon reclama las dos interfaces con libusb y el driver pasa a ser <code>usbfs</code>. Por <code>0x03</code> salen comandos e imágenes y por <code>0x82</code> vuelven teclas, perillas y tira.",
       ],
     },
+    // Cómo llega un arreglo de seguridad a Debian (pydicom, CVE-2026-32711): la ruta que sale de la carpeta, las estaciones del parche, el debdiff línea por línea y qué te da cada sistema.
+    pydicomRuta: {
+      routes: "Rutas de los tests del parche",
+      routesLabel: "Ruta:",
+      boundary: "la carpeta del DICOMDIR",
+      ghost: "no existe",
+      linkTo: (target: string) => `→ ${target}`,
+      out: {
+        route: "Ruta en el DICOMDIR",
+        resolves: "Resuelve a",
+        viaLink: "por el enlace",
+        inside: "dentro de la carpeta",
+        outside: "fuera de la carpeta",
+        before: "Antes del parche",
+        after: "Con el parche",
+        exists: "¿existe?",
+        absolute: "¿es absoluta?",
+        within: "¿queda dentro de la carpeta?",
+        yes: "sí",
+        no: "no",
+        notAsked: "no llega a preguntarlo",
+        used: "la usa",
+        skipped: "avisa y la saltea",
+        rejected: "la frena",
+        ifExisted: "En la prueba ese archivo no existe. Si existiera, la usaría.",
+      },
+      results: {
+        "Pat1/St1/Im1":
+          "<code>Pat1/St1/Im1</code> baja dos carpetas y termina en un archivo del conjunto. Antes y después del parche, pydicom la usa.",
+        "/secret.txt":
+          "<code>/secret.txt</code> empieza en la raíz y no pasa por la carpeta. El código viejo solo miraba que el archivo existiera, y <bad>la usaba</bad>. El parche la frena en la primera pregunta.",
+        "../goback.txt":
+          "<code>../goback.txt</code> sube un nivel y <bad>queda fuera de la carpeta</bad>. El código viejo la salteaba solo porque ese archivo no existe. El parche la frena por dónde queda.",
+        "Pat1/St1/Im2":
+          "<code>Pat1/St1/Im2</code> parece un archivo del conjunto, pero es un enlace a <code>/secret.txt</code>. El código viejo <bad>la usaba</bad>. El parche resuelve el enlace antes de mirar dónde queda.",
+        "Pat1/St2/secret.txt":
+          "<code>Pat1/St2</code> es un enlace a la raíz, así que la ruta termina en <code>/secret.txt</code>. El código viejo <bad>la usaba</bad>. El parche la frena porque, resuelta, queda afuera.",
+      },
+    },
+    pydicomEstaciones: {
+      when: "Fecha",
+      output: (date: string, day: number) => `${date} · día ${day}`,
+      valueText: (date: string, day: number) => `${date}, día ${day}`,
+      play: "Recorrer",
+      again: "Recorrer de nuevo",
+      days: (n: number) => (n === 1 ? "1 día" : `${n} días`),
+      dayN: (n: number) => `día ${n}`,
+      inferred: "fecha deducida",
+      noDate: "sin fecha",
+      pending: (read: string) => `sin fecha al ${read}`,
+      point: (version: string, date: string) => [`${version} previsto:`, date, "puede cambiar"],
+      pointLine: (version: string, date: string) => `${version} previsto para el ${date}, puede cambiar`,
+      branchesTitle: "qué pydicom instala cada rama de Debian ese día",
+      branches: { unstable: "unstable", testing: "testing", stable: "estable (Debian 13)" },
+      states: { vulnerable: "vulnerable", fixed: "arreglado" },
+      stations: {
+        pydicom3: { short: "pydicom 3.0.2", name: "pydicom 3.0.2" },
+        pydicom2: { short: "pydicom 2.4.5", name: "pydicom 2.4.5" },
+        unstable: { short: "unstable", name: "Debian unstable" },
+        testing: { short: "testing", name: "Debian testing" },
+        parche: { short: "parche de Debian 13", name: "Parche para Debian 13" },
+        pedido: { short: "pedido a release", name: "Pedido al equipo de release" },
+        merge: { short: "empaquetado", name: "Merge del empaquetado" },
+        cola: { short: "cola de la estable", name: "Cola de la estable (stable-new)" },
+        proposed: { short: "proposed-updates", name: "proposed-updates" },
+        point: { short: "point release", name: "Point release" },
+        apt: { short: "tu apt upgrade", name: "Tu apt upgrade" },
+      },
+      results: {
+        pydicom3: "pydicom publica la 3.0.2 con el arreglo. El commit lo firma Darcy Mason. En Debian todavía no cambió nada.",
+        pydicom2: "Al día siguiente sale la 2.4.5, con el mismo arreglo para la serie 2.4. Las tres ramas de Debian siguen en una 2.4.3.",
+        unstable:
+          "La <code>3.0.2-1</code> entra a <code>unstable</code>, con el changelog firmado por Karsten Schöke. Es la primera versión de Debian con el arreglo.",
+        testing: "La <code>3.0.2-3</code> pasa a <code>testing</code> por la migración automática. La estable sigue con la <code>2.4.3-2</code>.",
+        parche: "El parche para Debian 13 es de Karsten Schöke y lleva esta fecha. Es el arreglo de la serie 2.4 puesto sobre la 2.4.3 de la estable.",
+        pedido: "Karsten Schöke abre el pedido al equipo de release, que es el que decide qué entra a la estable.",
+        merge:
+          "Andreas Tille mergea los cambios de empaquetado y las pruebas en la rama de Debian 13 del equipo Debian Med. Yo le había escrito al equipo el 10/11.",
+        cola: "El paquete con el parche está en <code>stable-new</code>, la cola de la estable. La fecha está deducida de la del debdiff que publica el equipo de release.",
+      },
+      today: (read: string, stable: string) =>
+        `Al ${read} el paquete sigue en la cola y la página del equipo de release lo lista sin decisión. Debian 13 instala la <code>${stable}</code>, <bad>vulnerable</bad>. Las tres estaciones que faltan no tienen fecha.`,
+    },
+    pydicomDebdiff: {
+      title: (pkg: string, read: string, total: number) => `pydicom ${pkg}, en la cola al ${read}. ${total} líneas agregadas, un cuadrito por línea`,
+      titleLines: (pkg: string, read: string, total: number) => [`pydicom ${pkg}, en la cola al ${read}`, `${total} líneas agregadas, un cuadrito por línea`],
+      files: "Archivo del debdiff",
+      filesLabel: "Archivo:",
+      names: { changelog: "changelog", control: "control", gbp: "gbp.conf", patch: "el parche", series: "series" },
+      lines: (n: number) => (n === 1 ? "1 línea" : `${n} líneas`),
+      mine: (n: number) => `lo mío: ${n} líneas`,
+      mineNarrow: (n: number) => `lo mío: ${n} líneas, las llenas`,
+      fix: (n: number) => `el arreglo de pydicom, que llevó Karsten Schöke: ${n} líneas`,
+      partsLabel: "El archivo del parche, por dentro",
+      parts: { header: "cabecera", codify: "codify.py", fileset: "fileset.py", conftest: "conftest.py", tests: "test_fileset.py" },
+      results: {
+        changelog: "El changelog dice quién hizo qué. El arreglo va a nombre de Karsten Schöke. A mi nombre van tres cambios de empaquetado.",
+        control: (before: number, after: number) =>
+          `La librería que usan los tests nuevos, pedida solo cuando el build corre los tests. Con el parche, los tests que pasan suben de ${before} a ${after}.`,
+        gbp: "Tres líneas para que el paquete se arme desde la rama <code>debian/trixie</code>, la de Debian 13.",
+        patch: (lines: number, total: number) =>
+          `El archivo del parche lleva ${lines} de las ${total} líneas. Es el arreglo de pydicom para la serie 2.4, con sus tests, y lo llevó a Debian 13 Karsten Schöke. Lo mío ahí son las tres líneas que dicen de dónde sale.`,
+        series: "La línea que activa el parche. Sin ella, el archivo está en el paquete y no se aplica.",
+      },
+    },
+    pydicomVersiones: {
+      cases: "De dónde sale tu pydicom",
+      casesLabel: "Tenés:",
+      names: {
+        bookworm: "Debian 12",
+        trixie: "Debian 13",
+        "trixie-update": "Debian 13 con la actualización",
+        forky: "Debian testing",
+        jammy: "Ubuntu 22.04",
+        noble: "Ubuntu 24.04",
+        pip: "pip",
+      },
+      titles: {
+        bookworm: "Debian 12 (bookworm)",
+        trixie: "Debian 13 (trixie)",
+        "trixie-update": "Debian 13 (trixie) con la actualización",
+        forky: "Debian testing (forky)",
+        jammy: "Ubuntu 22.04 (jammy)",
+        noble: "Ubuntu 24.04 (noble)",
+        pip: "Instalado con pip",
+      },
+      asOf: (read: string) => `al ${read}`,
+      notYet: (read: string) => `todavía no pasó al ${read}`,
+      ruler: "versiones de pydicom (no están todas)",
+      withFix: "con arreglo",
+      withoutFix: "sin arreglo",
+      marker: "apt te da",
+      markerPip: "con pip tenés la que instalaste",
+      rows: { repo: "El repositorio te da", tracker: "El tracker dice", upgradeToday: "hoy", upgradeThen: "ese día" },
+      tracker: {
+        noDsa: "no-dsa: sin aviso de seguridad propio",
+        fixedSince: (pkg: string) => `desde la ${pkg}`,
+        needed: "falta el arreglo",
+        would: "diría",
+        pip: "mira los paquetes de la distro, no lo de pip",
+      },
+      upgrade: {
+        nothing: "no trae el arreglo",
+        queued: (pkg: string) => `no trae el arreglo. La ${pkg} sigue en la cola`,
+        have: "ya lo tenés",
+        brings: (pkg: string) => `te instala la ${pkg}`,
+        pip: "no toca lo que instalaste con pip",
+      },
+      repoPip: "apt no interviene",
+      versionSame: "el mismo número que la vulnerable",
+      versionPip: (fixed: string) => `la que instalaste. Con arreglo: ${fixed}`,
+      results: {
+        bookworm: (pkg: string, read: string) =>
+          `Debian 12 te da la <code>${pkg}</code>. Al ${read} el tracker la marca <bad>vulnerable</bad> y <code>no-dsa</code>, o sea, sin aviso de seguridad propio.`,
+        trixie: (pkg: string, read: string) =>
+          `Debian 13 te da la <code>${pkg}</code>. Al ${read} el tracker la marca <bad>vulnerable</bad>. <code>apt upgrade</code> no cambia nada, porque la actualización sigue en la cola.`,
+        "trixie-update": (pkg: string, version: string) =>
+          `Todavía no pasó. Si la actualización llega, apt te da la <code>${pkg}</code>, con el parche adentro, y <code>pydicom.__version__</code> sigue diciendo ${version}. El número de pydicom solo no te dice si estás cubierto.`,
+        forky: (pkg: string, since: string) =>
+          `Debian testing te da la <code>${pkg}</code>. El arreglo está desde la <code>${since}</code>, así que ya lo tenés.`,
+        jammy: (pkg: string, read: string) =>
+          `Ubuntu 22.04 te da la <code>${pkg}</code>. Al ${read} la página del CVE dice <code>needed</code>, o sea que <bad>falta el arreglo</bad>.`,
+        noble: (pkg: string, read: string) =>
+          `Ubuntu 24.04 te da la <code>${pkg}</code>. Al ${read} la página del CVE dice <code>needed</code>, o sea que <bad>falta el arreglo</bad>.`,
+        pip: (fixed: string) =>
+          `Con pip, apt no interviene. Tenés la versión que instalaste y <code>apt upgrade</code> no la cambia. Traen el arreglo la ${fixed}.`,
+      },
+    },
   },
 };
