@@ -43,6 +43,11 @@ import { WebhookOrder } from "../figures/WebhookOrder";
 import { WebhookRace } from "../figures/WebhookRace";
 import { WebhookRecon } from "../figures/WebhookRecon";
 import { WebhookRetry } from "../figures/WebhookRetry";
+// «Cambié el sistema operativo de una placa sin estar ahí»
+import { PlacaCargadores } from "../figures/PlacaCargadores";
+import { PlacaDisco } from "../figures/PlacaDisco";
+import { PlacaGuardia } from "../figures/PlacaGuardia";
+import { PlacaIntento } from "../figures/PlacaIntento";
 
 type Variant = "article" | "inline" | "mini";
 
@@ -83,6 +88,11 @@ const COMPONENTS: Record<FigureName, ComponentType<FigureProps>> = {
   "ragnaros-slots": RagnarosSlots,
   "ragnaros-bytes": RagnarosBytes,
   "ragnaros-quirk": RagnarosQuirk,
+  // «Cambié el sistema operativo de una placa sin estar ahí»
+  "placa-intento": PlacaIntento,
+  "placa-guardia": PlacaGuardia,
+  "placa-cargadores": PlacaCargadores,
+  "placa-disco": PlacaDisco,
 };
 
 /** Versiones chicas para "Lo último" del home */

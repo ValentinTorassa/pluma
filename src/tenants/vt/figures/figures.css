@@ -1010,3 +1010,87 @@
   15%, 80% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--rg-dx), var(--rg-dy)); }
 }
+
+/* «Cambié el sistema operativo de una placa sin estar ahí»: el arranque de prueba, los quince minutos, los cargadores y el disco. Datos de los scripts de la instalación. */
+@layer components {
+  /* piezas comunes: monoespaciado adentro de los dibujos, notas, y el bloque de líneas de abajo */
+  svg.ink .pl-mono { font-family: var(--font-mono); font-size: 11.5px; fill: var(--color-ink); }
+  svg.ink .pl-mono.dim { fill: var(--color-ink-3); }
+  svg.ink .pl-mono.strong { font-weight: 600; }
+  svg.ink .pl-mono.small { font-size: 10.5px; }
+  svg.ink .pl-val { font-size: 12.5px; font-weight: 500; fill: var(--color-ink); }
+  svg.ink .pl-note { font-size: 12px; fill: var(--color-ink-2); }
+  svg.ink .pl-note.dim { fill: var(--color-ink-3); }
+  svg.ink .pl-note.bad { fill: var(--color-key); font-weight: 500; }
+  svg.ink .pl-note.ok { fill: var(--color-safe); font-weight: 500; }
+  .pl-tip { stroke: var(--color-ink-3); stroke-width: 1.25; fill: none; stroke-linecap: round; }
+  .pl-gap { fill: var(--fig-paper); }
+  .pl-out { margin-top: 9px; padding: 14px 18px 12px; border: 1px solid var(--color-rule-2); border-radius: 6px; background: var(--fig-paper); text-align: left; }
+  .pl-out code { display: block; background: none; padding: 0; border-radius: 0; font: 12px/1.55 var(--font-mono); color: var(--color-ink); white-space: pre-wrap; overflow-wrap: anywhere; transition: color 0.4s ease; }
+  .pl-kicker { margin: 0 0 6px; font: 11px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-3); }
+  .pl-kicker span { text-transform: none; letter-spacing: 0; }
+
+  /* placa-intento: la variable que cambia, dónde está la placa y la espera que corre */
+  .pl-hl { fill: var(--color-accent-soft); opacity: 0; }
+  .pl-hl.on { opacity: 1; }
+  .pl-here { fill: var(--color-ink); }
+  svg.ink .pl-heret { font-size: 11.5px; font-weight: 500; fill: var(--fig-node); }
+  .pl-track { fill: var(--color-rule-2); }
+  svg.ink .pl-count { fill: var(--color-ink); transform-box: fill-box; transform-origin: left center; animation: pl-count linear both; }
+
+  /* placa-guardia: lo que el timer lleva contado, el minuto quince y el archivo de confirmación */
+  .pl-span { stroke: var(--color-ink-3); stroke-width: 9; stroke-linecap: butt; fill: none; opacity: 0.3; }
+  .pl-fire { fill: var(--fig-node); stroke: var(--color-ink); stroke-width: 2; }
+  .pl-fire.on { fill: var(--color-ink); }
+  .pl-off { stroke: var(--color-ink); stroke-width: 1.5; stroke-linecap: round; fill: none; }
+  .pl-done { fill: var(--fig-node); stroke: var(--color-ink); stroke-width: 2; }
+  .pl-done.on { fill: var(--color-safe); stroke: var(--color-safe); }
+  .pl-file { fill: none; stroke: var(--color-ink-3); stroke-width: 1.25; stroke-dasharray: 2.5 2.5; stroke-linejoin: round; }
+  .pl-file.on { fill: var(--color-safe-soft); stroke: var(--color-safe); stroke-dasharray: none; stroke-width: 1.5; }
+  .pl-two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 4px 28px; }
+  .pl-conf[data-state="desactivado"] code { color: var(--color-ink-3); text-decoration: line-through; }
+  .pl-conf[data-state="pendiente"] code { color: var(--color-ink-3); }
+  .pl-conf code[data-hot="true"] { font-weight: 600; }
+
+  /* placa-cargadores: casillas del firmware y carpetas, en tinta cuando el arranque pasa por ellas */
+  .pl-cell { fill: var(--fig-node); stroke: var(--color-rule-2); stroke-width: 1.25; }
+  .pl-cell.on { stroke: var(--color-ink); stroke-width: 1.75; }
+  .pl-cell.ghost { fill: none; stroke-dasharray: 5 4; }
+
+  /* placa-disco: el contorno es la tabla, el relleno es el sistema de archivos, el rayado es ZimaOS */
+  .pl-disk { fill: var(--fig-node); stroke: var(--color-rule-2); stroke-width: 1; }
+  .pl-part { fill: none; stroke: var(--color-ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .pl-fs { fill: var(--color-ink); fill-opacity: 0.16; }
+  .pl-zone { fill: none; stroke: var(--color-ink-3); stroke-width: 1; }
+  .pl-hatch { fill: none; stroke: var(--color-ink-3); stroke-width: 1; opacity: 0.7; }
+  svg.ink .pl-over { font-size: 12px; fill: var(--color-ink-2); paint-order: stroke; stroke: var(--fig-node); stroke-width: 5px; stroke-linejoin: round; }
+  svg.ink .pl-n { font-family: var(--font-mono); font-size: 13px; font-weight: 600; fill: var(--color-ink); }
+  .pl-ring { fill: none; stroke: var(--color-ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .pl-parts, .pl-legend { margin: 0; padding: 0; list-style: none; }
+  .pl-parts li { display: grid; grid-template-columns: 3.2em 11em 7em minmax(0, 1fr); gap: 0 12px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--color-rule); font: 13px/1.45 var(--font-sans); color: var(--color-ink-2); }
+  .pl-parts b { font: 600 12px/1.45 var(--font-mono); color: var(--color-ink); white-space: nowrap; }
+  .pl-parts li[data-span="true"] b { grid-column: 1 / 3; }
+  .pl-parts .size { font-variant-numeric: tabular-nums; color: var(--color-ink); }
+  .pl-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--color-rule); font: 12px/1.45 var(--font-sans); color: var(--color-ink-3); }
+  .pl-legend li { display: inline-flex; align-items: center; gap: 7px; }
+  .fig-canvas .pl-legend svg { display: inline-block; width: 22px; height: 12px; flex: none; background: none; border: 0; border-radius: 0; overflow: visible; }
+
+  @container vt-fig (width < 600px) {
+    .pl-out { padding: 12px 12px 10px; }
+    .pl-out code { font-size: 11px; }
+    /* el rótulo o la línea ocupan dos renglones en casi todos los momentos: que el bloque no salte */
+    .pl-log { min-height: 80px; }
+    .pl-two { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .pl-two .pl-conf + .pl-conf { padding-top: 10px; border-top: 1px solid var(--color-rule); }
+    .pl-parts li { grid-template-columns: 2.6em minmax(0, 1fr) auto; }
+    .pl-parts .note { grid-column: 2 / -1; color: var(--color-ink-3); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    svg.ink .pl-count { animation: none; }
+    .pl-out code { transition: none; }
+  }
+}
+
+@keyframes pl-count {
+  from { transform: scaleX(0); }
+}

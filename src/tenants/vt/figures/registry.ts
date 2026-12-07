@@ -198,6 +198,27 @@ const DEFINITIONS = {
     wide: true,
     caption: "Armado con los archivos de udev/ del driver y el reporte de ragnaros diagnose.",
   },
+  // «Cambié el sistema operativo de una placa sin estar ahí»: datos de los scripts de la instalación
+  "placa-intento": {
+    label: "Tres piezas: el entorno de GRUB, con ORDER=\"B A\", B_OK=1 y B_TRY=2; el GRUB de ZimaOS, que elige qué slot arranca; y los dos slots, el A con ZimaOS y el B con Arch a prueba. Antes de reiniciar la placa está en el slot A. En el primer arranque GRUB elige B y guarda B_TRY=3. Si Arch arranca y confirmás por SSH, B_TRY vuelve a 0 y la placa queda en Arch; en el arranque siguiente GRUB guarda B_TRY=1 y un servicio lo vuelve a 0. Si hay un kernel panic, con panic=10 la placa reinicia a los diez segundos. Si Arch cae al shell de emergencia, reinicia en lugar de esperar un teclado. Si la red no levanta y nadie confirma, a los quince minutos un timer la reinicia. En esos tres casos, en el segundo arranque GRUB ya no intenta B y la placa queda en ZimaOS.",
+    wide: true,
+    caption: "Armado con los scripts de la instalación y sus comentarios. No es una captura de la placa, y las esperas van aceleradas.",
+  },
+  "placa-guardia": {
+    label: "Una línea de tiempo de 0:00 a 15:00, que es un arranque de Arch a prueba. boot-guard.timer tiene OnBootSec=15min y boot-guard.service solo corre si no existe /var/lib/boot-guard/confirmed. Si confirmás por SSH antes de los quince minutos, el archivo se crea, el timer queda desactivado con systemctl disable --now, B_TRY pasa de 3 a 0 y a los quince minutos no pasa nada: la placa sigue en Arch. Si nadie confirma, por ejemplo porque Arch levantó sin red y no llegás a la placa, a los quince minutos el servicio corre systemctl reboot. GRUB ya contó ese arranque, así que la placa vuelve a ZimaOS.",
+    wide: true,
+    caption: "Armado con las dos unidades de systemd y el script de confirmación. El reloj va acelerado.",
+  },
+  "placa-cargadores": {
+    label: "Tres columnas: el firmware UEFI, con BootNext y BootOrder; la partición de arranque de 32 MiB, con las carpetas EFI/arch y EFI/BOOT; y la partición 5, donde está Arch. Son cinco pasos. Antes, el firmware arranca por EFI/BOOT, donde está el GRUB de ZimaOS, y su entrada Slot B carga Arch. Después el GRUB de Arch se instala al lado, en EFI/arch, con grub-install --no-nvram, y una entrada nueva, Arch Linux, queda en BootNext; el arranque todavía no cambió. El arranque siguiente va por BootNext, EFI/arch y el GRUB de Arch, y BootNext se vacía. Sin hacer nada más, el arranque de después volvía a BootOrder, al GRUB de ZimaOS y al slot B. Después del borrado, BootOrder tiene dos entradas: Arch Linux y UEFI OS, que es la del firmware para la ruta de respaldo EFI/BOOT, donde ahora también está el GRUB de Arch. Los dos caminos terminan en Arch.",
+    wide: true,
+    caption: "Armado con el script que instala el GRUB de Arch y con el estado final. No es una salida de efibootmgr.",
+  },
+  "placa-disco": {
+    label: "Una barra que es la eMMC de 29,1 GiB, en cuatro pasos. Cada partición tiene un contorno, que es su entrada en la tabla, y un relleno, que es el sistema de archivos. Antes: la partición 1, de arranque, de 32 MiB; la partición 5, que era el slot B, con Arch adentro; y alrededor las seis particiones de ZimaOS, rayadas y sin medida. Con la tabla nueva las seis se van, la 5 se borra y se crea de nuevo con el mismo sector de inicio y el mismo identificador hasta el final del disco, y adelante aparece la 2, vacía; el sistema de archivos de la 5 sigue del tamaño de antes. Después, resize2fs agranda la raíz con el sistema andando y la 2 pasa a ser /srv. Quedan 32 MiB en /efi, 6 GiB en /srv y 23 GiB en la raíz. La numeración quedó 1, 2 y 5 porque la raíz se instaló en el slot B, que era la partición 5, y creció sobre las particiones borradas.",
+    wide: true,
+    caption: "Tamaños finales tomados de la tabla del disco. Del disco de antes solo se sabe dónde empezaban dos particiones, y por eso las de ZimaOS y la 5 de antes van sin medida. La partición 1 no está a escala.",
+  },
 } as const satisfies Record<string, FigureDefinition>;
 
 export type FigureName = keyof typeof DEFINITIONS;
