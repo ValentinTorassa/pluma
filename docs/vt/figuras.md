@@ -24,7 +24,7 @@ Se compararon tres formas antes de elegir, en `~/Documents/VT-Blog-Design/scanne
 - **Sí:** cuando algo **cambia de estado** y verlo cambiar lo explica mejor que un párrafo (commits que se suman, una ventana de tiempo, un orden de pasos, bits que se prenden).
 - **No:** si la información es estática. Para eso hay una tabla, un bloque de código o un `:::aside`.
 - **Una idea por figura.** Si hace falta explicar dos cosas, son dos figuras.
-- **Como mucho tres figuras por artículo.** Entre figura y figura tiene que haber texto.
+- **Como mucho cuatro figuras por artículo.** Entre figura y figura tiene que haber texto.
 - **El texto de alrededor invita a usarla** ("Mové tu marca y mirá qué alcanzó a pasar"), pero el artículo se entiende aunque nadie la toque.
 
 ## Lenguaje visual
