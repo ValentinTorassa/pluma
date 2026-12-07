@@ -1373,3 +1373,123 @@
 @keyframes pl-count {
   from { transform: scaleX(0); }
 }
+
+/* Cómo llega un arreglo de seguridad a Debian (pydicom, CVE-2026-32711): la ruta que sale de la carpeta, las estaciones del parche, el debdiff línea por línea y qué te da cada sistema. Fechas y estados, de figures/pydicom.ts. */
+@layer components {
+  /* lo común: trazo fino a mano, el punto que viaja, líneas de llamada y el panel de abajo */
+  .pd-ink { fill: none; stroke: var(--color-ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .pd-ring { fill: none; stroke: var(--color-ink); stroke-width: 1.25; }
+  .pd-lead { fill: none; stroke: var(--color-ink-3); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+  :is([data-figure="pydicom-ruta"], [data-figure="pydicom-debdiff"]) .seg button { font-family: var(--font-mono); font-size: 13px; }
+  /* una versión de paquete (2.4.3-2) no se parte en el guion */
+  :is([data-figure="pydicom-estaciones"], [data-figure="pydicom-versiones"]) .fig-result code { white-space: nowrap; }
+  .pd-out { margin-top: 9px; padding: 14px 18px 12px; border: 1px solid var(--color-rule-2); border-radius: 6px; background: var(--fig-paper); text-align: left; font-size: 14px; line-height: 1.5; color: var(--color-ink-2); }
+  .pd-out code { background: none; padding: 0; border-radius: 0; font: 12.5px/1.5 var(--font-mono); color: var(--color-ink); overflow-wrap: anywhere; }
+  .pd-kicker, .pd-out dt { margin: 0 0 6px; font: 11px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-3); }
+  .pd-kicker span { text-transform: none; letter-spacing: 0; color: var(--color-ink-2); }
+  .pd-out dl, .pd-out dd, .pd-out p, .pd-out ul { margin: 0; padding: 0; }
+
+  /* pydicom-ruta: el árbol, el borde de la carpeta y la ruta elegida */
+  .pd-bound { fill: var(--fig-node); fill-opacity: 0.45; stroke: var(--color-ink-3); stroke-width: 1.5; stroke-dasharray: 7 5; }
+  .pd-bound.out { stroke: var(--color-key); }
+  svg.ink .pd-boundt { font-size: 12px; fill: var(--color-ink-3); }
+  svg.ink .pd-boundt.out { fill: var(--color-key); }
+  .pd-edge { fill: none; stroke: var(--color-ink-3); stroke-width: 1.25; stroke-linejoin: round; }
+  .pd-route path { fill: none; stroke: var(--color-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .pd-route path.pd-jump { stroke-dasharray: 2 7; }
+  .pd-route.out path { stroke: var(--color-key); }
+  .pd-node.link .pd-ink { stroke: var(--color-ink-2); stroke-dasharray: 4 3; }
+  svg.ink .pd-name { font-family: var(--font-mono); font-size: 12px; fill: var(--color-ink); }
+  svg.ink .pd-node.ghost .pd-name { fill: var(--color-ink-3); }
+  .pd-dest { fill: none; stroke-width: 2; }
+  .pd-dest.ok { stroke: var(--color-safe); }
+  .pd-dest.bad { stroke: var(--color-key); }
+  .pd-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4px 22px; padding-bottom: 10px; border-bottom: 1px solid var(--color-rule); }
+  .pd-facts dd small { display: block; font-size: 12.5px; color: var(--color-ink-3); }
+  .pd-facts dd small[data-tone="bad"] { color: var(--color-key); font-weight: 500; }
+  .pd-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4px 22px; padding-top: 10px; }
+  .pd-q { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 1px 0; }
+  .pd-q b { font-weight: 600; color: var(--color-ink); white-space: nowrap; }
+  .pd-q[data-dim="true"], .pd-q[data-dim="true"] b { color: var(--color-ink-3); font-weight: 400; }
+  .pd-out p.pd-verdict { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--color-rule-2); font-weight: 600; color: var(--color-ink); }
+  .pd-out p.pd-verdict[data-tone="bad"] { color: var(--color-key); }
+  .pd-out p.pd-verdict[data-tone="safe"], .pd-verdict[data-tone="safe"] code { color: var(--color-safe); font-weight: 600; }
+  .pd-out p.pd-note { margin-top: 2px; font-size: 13px; color: var(--color-ink-3); }
+  .pd-note code { font-size: 11.5px; color: var(--color-ink-2); }
+
+  /* pydicom-estaciones: la línea, las estaciones y las tres ramas */
+  svg.ink .pd-stn { font-size: 12px; fill: var(--color-ink-3); }
+  svg.ink .pd-st.on .pd-stn { fill: var(--color-ink); font-weight: 500; }
+  .pd-stop { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.5; }
+  .pd-st.on .pd-stop { fill: var(--color-ink); stroke: var(--color-ink); }
+  .pd-st.pend .pd-stop { fill: var(--fig-paper); stroke-dasharray: 2.5 2.5; }
+  svg.ink .pd-branch { font-size: 13px; fill: var(--color-ink-2); }
+  svg.ink .pd-ver { font-family: var(--font-mono); font-size: 14px; font-weight: 500; fill: var(--color-ink); }
+  .pd-tag { fill: var(--fig-node); stroke-width: 1.25; }
+  .pd-tag.vulnerable { stroke: var(--color-key); }
+  .pd-tag.fixed { stroke: var(--color-safe); }
+  svg.ink .pd-tagt { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; }
+  svg.ink .pd-tagt.vulnerable { fill: var(--color-key); }
+  svg.ink .pd-tagt.fixed { fill: var(--color-safe); }
+  [data-figure="pydicom-estaciones"] .scrub output { min-width: 11.5em; }
+
+  /* pydicom-debdiff: un cuadrito por línea */
+  .pd-file { cursor: pointer; }
+  .pd-hit { fill: transparent; stroke: none; }
+  .pd-mark { stroke-width: 1; }
+  .pd-mark.mine { fill: var(--color-ink); stroke: var(--color-ink); }
+  .pd-mark.fix { fill: var(--fig-node); stroke: var(--color-ink-3); }
+  .pd-mark.rest { fill: none; stroke: var(--color-ink-3); stroke-dasharray: 1.5 1.5; }
+  svg.ink .pd-filen { font-family: var(--font-mono); font-size: 11px; fill: var(--color-ink-3); }
+  svg.ink .pd-file.on .pd-filen { fill: var(--color-ink); font-weight: 600; }
+  svg.ink .pd-note-mine { font-size: 12px; font-weight: 600; fill: var(--color-ink); }
+  .pd-pre { margin: 0; padding: 0; background: none; font: 12px/1.55 var(--font-mono); color: var(--color-ink-2); white-space: pre-wrap; overflow-wrap: anywhere; animation: pd-in 0.45s var(--fig-ease-out) both; }
+  .pd-ln { display: block; min-height: 1.55em; padding-left: 9px; border-left: 2px solid transparent; }
+  .pd-ln[data-mine="true"] { color: var(--color-ink); font-weight: 600; border-left-color: var(--color-ink); }
+  .pd-ln[data-gap="true"] { color: var(--color-ink-3); }
+  .pd-out p.pd-partsk { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--color-rule); }
+  .pd-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1px 28px; list-style: none; }
+  .pd-parts li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; font: 12px/1.6 var(--font-mono); }
+  .pd-parts li span { min-width: 0; overflow-wrap: anywhere; }
+  .pd-parts b { font-weight: 600; color: var(--color-ink); }
+
+  /* pydicom-versiones: la regla de versiones y la etiqueta de lo que te da apt */
+  svg.ink .pd-vern { font-family: var(--font-mono); font-size: 12px; fill: var(--color-ink-2); }
+  svg.ink .pd-tick.ok .pd-vern { fill: var(--color-ink); font-weight: 600; }
+  svg.ink .pd-fixt { font-size: 11.5px; font-weight: 600; fill: var(--color-safe); }
+  .pd-check { fill: none; stroke: var(--color-safe); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pd-stem { fill: none; stroke: var(--color-ink-3); stroke-width: 1.25; }
+  .pd-pin { stroke-width: 2; }
+  .pd-pin.vulnerable { fill: var(--color-key); stroke: var(--color-key); }
+  .pd-pin.fixed { fill: var(--color-safe); stroke: var(--color-safe); }
+  .pd-flag.hyp .pd-ink { stroke-dasharray: 5 4; }
+  svg.ink .pd-pkg { font-family: var(--font-mono); font-size: 14px; font-weight: 600; fill: var(--color-ink); }
+  svg.ink .pd-state { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+  svg.ink .pd-flag.vulnerable .pd-state { fill: var(--color-key); }
+  svg.ink .pd-flag.fixed .pd-state { fill: var(--color-safe); }
+  .pd-card[data-hyp="true"] { border-style: dashed; border-color: var(--color-ink-3); }
+  .pd-rows > div { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 2px 18px; align-items: baseline; padding: 5px 0; border-top: 1px solid var(--color-rule); }
+  .pd-rows dt { margin: 0; font: inherit; letter-spacing: 0; text-transform: none; color: var(--color-ink-2); }
+  .pd-rows dt code { font-size: 12px; color: var(--color-ink-2); }
+  .pd-rows dd { color: var(--color-ink); }
+  .pd-rows dd small { display: block; font-size: 12.5px; color: var(--color-ink-3); }
+  .pd-rows > div[data-tone="bad"] dd > code { color: var(--color-key); font-weight: 600; }
+  .pd-rows > div[data-tone="safe"] dd > code { color: var(--color-safe); font-weight: 600; }
+
+  @container vt-fig (width < 600px) {
+    .pd-out { padding: 12px 12px 10px; }
+    .pd-facts, .pd-cols { grid-template-columns: minmax(0, 1fr); }
+    .pd-cols > div + div { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--color-rule); }
+    /* el código no corta (se desliza de costado); lo demás sí */
+    .pd-pre { font-size: 11px; overflow-x: auto; }
+    .pd-ln[data-code="true"] { white-space: pre; overflow-wrap: normal; }
+    .pd-rows > div { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pd-pre { animation: none; }
+  }
+}
+
+@keyframes pd-in {
+  from { opacity: 0; }
+}

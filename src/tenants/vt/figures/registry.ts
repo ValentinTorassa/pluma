@@ -261,6 +261,27 @@ const DEFINITIONS = {
     wide: true,
     caption: "Tamaños finales tomados de la tabla del disco. Del disco de antes solo se sabe dónde empezaban dos particiones, y por eso las de ZimaOS y la 5 de antes van sin medida. La partición 1 no está a escala.",
   },
+  // Cómo llega un arreglo de seguridad a Debian (pydicom, CVE-2026-32711). Las fechas y los estados salen de figures/pydicom.ts.
+  "pydicom-ruta": {
+    label: "El árbol de carpetas de los tests del parche de pydicom. La carpeta del DICOMDIR es /path/to/fileset y adentro tiene DICOMDIR, Pat1/St1/Im1, que es un archivo, Pat1/St1/Im2, que es un enlace a /secret.txt, y Pat1/St2, que es un enlace a la raíz. Afuera están /secret.txt y /path/to/goback.txt, que no existe. Se elige una de cinco rutas escritas en el DICOMDIR y un punto la recorre hasta donde termina. Pat1/St1/Im1 termina dentro de la carpeta. /secret.txt, ../goback.txt, Pat1/St1/Im2 y Pat1/St2/secret.txt terminan afuera. El código viejo solo miraba si el archivo existía, y usaba las tres que terminan en /secret.txt. Con el parche, las cuatro que terminan afuera dan PermissionError. La absoluta se frena en la primera comprobación. Las otras tres, al resolver la ruta y ver que queda fuera de la carpeta.",
+    wide: true,
+    caption: "Armado con las rutas de los tests del parche. No se ejecutó nada. Los resultados salen de leer el código.",
+  },
+  "pydicom-estaciones": {
+    label: "El recorrido del arreglo de la CVE-2026-32711 en once estaciones, con el día contado desde el 19/03/2026. Día 0, pydicom publica la 3.0.2. Día 1, la 2.4.5. Día 50, el 08/05/2026, la 3.0.2-1 entra a Debian unstable. Día 91, el 18/06/2026, la 3.0.2-3 pasa a testing. Día 181, el 16/09/2026, el parche para Debian 13, de Karsten Schöke. Día 182, su pedido al equipo de release. Día 242, el 16/11/2026, Andreas Tille mergea el empaquetado y las pruebas. Día 250, el 24/11/2026, que es una fecha deducida, el paquete está en la cola de la estable. Al 07/12/2026, día 263, sigue ahí. Las tres últimas estaciones no tienen fecha: proposed-updates, el point release y tu apt upgrade. El próximo point release, el 13.9, está previsto para el 16/01/2027 y puede cambiar. Debajo, tres filas dicen qué pydicom instala cada rama de Debian en la fecha elegida. unstable queda arreglada el 08/05/2026 y testing, el 18/06/2026. La estable, Debian 13, sigue con la 2.4.3-2, vulnerable, en todo el recorrido.",
+    wide: true,
+    caption: "Fechas del tracker de paquetes de Debian, del repositorio de pydicom y del paquete que está en la cola. Leído el 07/12/2026.",
+  },
+  "pydicom-debdiff": {
+    label: "Las 593 líneas que agrega la actualización de pydicom para Debian 13, la 2.4.3-2+deb13u1, que al 07/12/2026 está en la cola. Cada cuadrito es una línea y van agrupadas por archivo: debian/changelog, 14; debian/control, 1; debian/gbp.conf, 3; el archivo del parche, 574; y debian/patches/series, 1. El archivo del parche es el arreglo de pydicom para la serie 2.4, con sus tests, y el changelog lo pone a nombre de Karsten Schöke. A nombre de Valentín Torassa hay siete líneas: la de control, las tres de gbp.conf y tres de la cabecera del parche, que dicen de dónde sale. Al elegir un archivo se ven sus líneas.",
+    wide: true,
+    caption: "Armado con el debdiff que publica el equipo de release de Debian para el paquete en cola. Leído el 07/12/2026.",
+  },
+  "pydicom-versiones": {
+    label: "Una regla con versiones de pydicom, de la 2.2.2 a la 3.0.2. Traen el arreglo la 2.4.5 y la 3.0.2. Una etiqueta muestra qué te instala apt según el sistema, con los estados leídos el 07/12/2026. Debian 12 da la 2.3.1-1, vulnerable. Debian 13 da la 2.4.3-2, vulnerable, y la 2.4.3-2+deb13u1 está en la cola. Debian testing da la 3.0.2-10, que ya trae el arreglo. Ubuntu 22.04 da la 2.2.2-1 y Ubuntu 24.04, la 2.4.3-1, las dos con estado needed. Si la actualización de Debian 13 llega, apt va a dar la 2.4.3-2+deb13u1, con el parche adentro, y pydicom.__version__ va a seguir diciendo 2.4.3, el mismo número que la versión vulnerable. Con pip, apt no interviene y tenés la versión que instalaste.",
+    wide: true,
+    caption: "Estados leídos el 07/12/2026 en el tracker de seguridad de Debian, en la página del CVE de Ubuntu y en Launchpad. Cambian, así que mirá el tuyo.",
+  },
 } as const satisfies Record<string, FigureDefinition>;
 
 export type FigureName = keyof typeof DEFINITIONS;

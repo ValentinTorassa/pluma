@@ -58,6 +58,11 @@ import { PlacaCargadores } from "../figures/PlacaCargadores";
 import { PlacaDisco } from "../figures/PlacaDisco";
 import { PlacaGuardia } from "../figures/PlacaGuardia";
 import { PlacaIntento } from "../figures/PlacaIntento";
+// Cómo llega un arreglo de seguridad a Debian (pydicom)
+import { PydicomDebdiff } from "../figures/PydicomDebdiff";
+import { PydicomEstaciones } from "../figures/PydicomEstaciones";
+import { PydicomRuta } from "../figures/PydicomRuta";
+import { PydicomVersiones } from "../figures/PydicomVersiones";
 
 type Variant = "article" | "inline" | "mini";
 
@@ -113,6 +118,11 @@ const COMPONENTS: Record<FigureName, ComponentType<FigureProps>> = {
   "placa-guardia": PlacaGuardia,
   "placa-cargadores": PlacaCargadores,
   "placa-disco": PlacaDisco,
+  // Cómo llega un arreglo de seguridad a Debian (pydicom)
+  "pydicom-ruta": PydicomRuta,
+  "pydicom-estaciones": PydicomEstaciones,
+  "pydicom-debdiff": PydicomDebdiff,
+  "pydicom-versiones": PydicomVersiones,
 };
 
 /** Versiones chicas para "Lo último" del home */
