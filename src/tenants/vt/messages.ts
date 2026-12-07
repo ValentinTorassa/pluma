@@ -2447,5 +2447,206 @@ export const copy = {
         ],
       },
     },
+    /*
+     * «Cambié el sistema operativo de una placa sin estar ahí»: el arranque de
+     * prueba, los quince minutos para confirmar, los cargadores y el disco.
+     * Variables, unidades, comandos y tamaños de los scripts de la instalación.
+     * Sin direcciones, nombres de máquina, sectores ni identificadores.
+     */
+    placaIntento: {
+      caseLabel: "En el arranque de prueba:",
+      caseAria: "Qué pasa en el arranque de prueba",
+      cases: {
+        confirma: "Arranca y confirmo",
+        panic: "Kernel panic",
+        emergencia: "Shell de emergencia",
+        sinRed: "La red no levanta",
+      },
+      env: { title: "Entorno de GRUB", order: 'ORDER="B A"', ok: "B_OK=1", attempt: (n: number) => `B_TRY=${n}` },
+      link: "lee y guarda",
+      grub: {
+        title: "GRUB de ZimaOS",
+        idle: "todavía sin reiniciar",
+        pick: (n: number, slot: string) => `arranque ${n} · elige ${slot}`,
+      },
+      slotA: { title: "Slot A · ZimaOS", sub: "no se toca" },
+      slotB: { title: "Slot B · Arch", trial: "a prueba", ok: "confirmado", was: "en el arranque 1" },
+      here: "la placa",
+      /** Lo que se lee adentro del slot B en cada momento */
+      notes: {
+        armado: "recién instalado",
+        sshContesta: "SSH contesta",
+        confirmado: "confirmaste por SSH",
+        contado: "arranca otra vez",
+        enCero: "contador en cero",
+        panic: "kernel panic",
+        emergencia: "shell de emergencia",
+        sinRed: "arrancó sin red",
+      },
+      /** La espera que corre en la barra: los diez segundos de panic=10 y los quince minutos del timer */
+      count: { panic: "10 s", sinRed: "15:00" },
+      /** La línea que explica lo que está pasando */
+      log: {
+        armado: {
+          where: "El script deja armado un solo intento",
+          line: 'grub-editenv /mnt/boot/EFI/BOOT/grubenv set ORDER="B A" B_OK=1 B_TRY=2',
+        },
+        sshContesta: { where: "Lo primero que corrés al entrar", line: "touch /var/lib/boot-guard/confirmed" },
+        confirmado: {
+          where: "Y el contador vuelve a cero",
+          line: 'grub-editenv /efi/EFI/BOOT/grubenv set B_TRY=0 B_OK=1 ORDER="B A"',
+        },
+        contado: { where: "GRUB cuenta cada arranque", line: "B_TRY=1" },
+        enCero: {
+          where: "Un servicio, en cada arranque bueno",
+          line: "grub-editenv /efi/EFI/BOOT/grubenv set B_TRY=0 B_OK=1",
+        },
+        panic: { where: "Parámetro del kernel", line: "panic=10" },
+        emergencia: {
+          where: "emergency.service, mientras dura la prueba",
+          line: "ExecStart=/usr/bin/systemctl --force reboot",
+        },
+        sinRed: { where: "boot-guard.service, a los quince minutos", line: "ExecStart=/usr/bin/systemctl reboot" },
+      },
+      result: {
+        armado:
+          "Todavía no reiniciaste. La placa está en ZimaOS y <code>B_TRY=2</code> deja un solo intento para el slot B.",
+        sshContesta: "Arranque 1. GRUB elige B y guarda <code>B_TRY=3</code>. Arch arranca y SSH contesta.",
+        confirmado:
+          "Arranque 1. GRUB eligió B y guardó <code>B_TRY=3</code>. Arch arrancó, SSH contestó y confirmaste. <code>B_TRY</code> vuelve a 0 y la placa quedó en Arch.",
+        contado: "Arranque 2. GRUB vuelve a elegir B y guarda <code>B_TRY=1</code>.",
+        enCero:
+          "Arranque 2. GRUB volvió a elegir B y guardó <code>B_TRY=1</code>. Un servicio lo vuelve a 0 en cada arranque bueno, y la placa sigue en Arch.",
+        panic:
+          "Arranque 1. GRUB elige B y guarda <code>B_TRY=3</code>. El kernel entra en pánico y, con <code>panic=10</code>, reinicia a los diez segundos.",
+        emergencia:
+          "Arranque 1. GRUB elige B y guarda <code>B_TRY=3</code>. Arch cae al shell de emergencia, que esperaría un teclado para siempre. En su lugar, reinicia.",
+        sinRed:
+          "Arranque 1. GRUB elige B y guarda <code>B_TRY=3</code>. Arch arranca, pero sin red nadie puede entrar a confirmar.",
+      },
+      /** El arranque siguiente a un intento fallido */
+      back: {
+        panic:
+          "El kernel entró en pánico y la placa reinició sola a los diez segundos. Arranque 2. Con <code>B_TRY=3</code> GRUB ya no intenta B, y la placa quedó en ZimaOS.",
+        emergencia:
+          "El shell de emergencia reinició en lugar de esperar un teclado. Arranque 2. Con <code>B_TRY=3</code> GRUB ya no intenta B, y la placa quedó en ZimaOS.",
+        sinRed:
+          "Nadie confirmó, y a los quince minutos el timer reinició la placa. Arranque 2. Con <code>B_TRY=3</code> GRUB ya no intenta B, y la placa quedó en ZimaOS.",
+      },
+      reboot: "Reiniciar la placa",
+      rebootAgain: "Reiniciar otra vez",
+      skip: "Saltar la espera",
+      reset: "Armar de nuevo",
+    },
+    placaGuardia: {
+      when: "Confirmás por SSH:",
+      /** El valor del control: 15 es no confirmar nunca */
+      unit: (min: number) => (min >= 15 ? "nunca" : min === 1 ? "al minuto" : `a los ${min} min`),
+      clock: "reloj",
+      timerLabel: "OnBootSec=15min",
+      ticks: ["0:00", "5:00", "10:00", "15:00"],
+      you: "confirmás",
+      fire: "systemctl reboot",
+      off: "ya no corre",
+      me: {
+        title: "Vos, por SSH",
+        wait: "todavía no confirmaste",
+        done: (at: string) => `confirmaste en ${at}`,
+        never: "no llegás a la placa",
+      },
+      ssh: "SSH",
+      board: {
+        prueba: "La placa · Arch, a prueba",
+        arch: "La placa · Arch, confirmado",
+        zimaos: "La placa · reinicia y vuelve a ZimaOS",
+      },
+      file: { name: "confirmed", yes: "existe", no: "no existe" },
+      timer: { name: "boot-guard.timer", armado: "armado", desactivado: "desactivado", cumplido: "se cumplió" },
+      counter: { name: (n: number) => `B_TRY=${n}`, counted: "ya contado", zero: "en cero" },
+      units: {
+        where: "Las dos unidades",
+        lines: ["OnBootSec=15min", "ConditionPathExists=!/var/lib/boot-guard/confirmed", "ExecStart=/usr/bin/systemctl reboot"],
+      },
+      confirm: {
+        where: "Al confirmar",
+        pending: "todavía no",
+        lines: [
+          "touch /var/lib/boot-guard/confirmed",
+          "systemctl disable --now boot-guard.timer",
+          'grub-editenv /efi/EFI/BOOT/grubenv set B_TRY=0 B_OK=1 ORDER="B A"',
+        ],
+      },
+      result: {
+        confirmed: (when: string) =>
+          `Confirmás ${when}. El archivo ya existe, el timer queda desactivado y <code>B_TRY</code> vuelve a 0. A los quince minutos no pasa nada y la placa sigue en Arch.`,
+        never:
+          "Nadie confirma. Si Arch levantó sin red, por ejemplo, no llegás a la placa. A los quince minutos el timer corre <code>systemctl reboot</code>. GRUB ya contó este arranque, así que la placa vuelve a ZimaOS.",
+      },
+      replay: "▶ Ver correr el reloj",
+    },
+    placaCargadores: {
+      firmware: {
+        title: "Firmware UEFI",
+        next: "BootNext",
+        order: "BootOrder",
+        empty: "vacío",
+        zimaos: "lleva al GRUB de ZimaOS",
+        cmd: "efibootmgr --bootnext",
+      },
+      esp: { title: "Partición de arranque", size: "32 MiB" },
+      dirs: { arch: "EFI/arch", boot: "EFI/BOOT", missing: "todavía no existe" },
+      grubs: { zimaos: "GRUB de ZimaOS", arch: "GRUB de Arch", copy: "GRUB de Arch, otra vez" },
+      files: { arch: "grubx64.efi", boot: "BOOTX64.EFI", zimaos: "grub.cfg · grubenv" },
+      cmds: { install: "grub-install --no-nvram", removable: "grub-install --removable" },
+      root: { title: "Partición 5 · Arch", sub: "la raíz" },
+      slotB: "entrada «Slot B»",
+      steps: [
+        "Antes. El firmware arranca por <code>EFI/BOOT</code>, donde está el GRUB de ZimaOS. Su entrada «Slot B» carga Arch.",
+        "El GRUB de Arch se instala al lado, en <code>EFI/arch</code>, sin tocar el otro. Una entrada nueva, «Arch Linux», creada con <code>efibootmgr --create-only</code>, queda en <code>BootNext</code>. Todavía no reiniciaste y el arranque no cambió.",
+        "Un arranque por el GRUB de Arch. <code>BootNext</code> vale una sola vez y se vacía.",
+        "Si no hacías nada más, el arranque siguiente volvía a <code>BootOrder</code>, con el GRUB de ZimaOS y el slot B. No hizo falta. El borrado corrió con la placa arrancada como en el paso anterior.",
+        "Después de borrar. <code>BootOrder</code> empieza por «Arch Linux». Sigue «UEFI OS», la entrada del firmware para la ruta de respaldo <code>EFI/BOOT</code>, que ahora también tiene el GRUB de Arch. Los dos caminos terminan en Arch.",
+      ],
+    },
+    placaDisco: {
+      disk: "eMMC de 29,1 GiB",
+      device: "/dev/mmcblk0",
+      notToScale: "la 1 no está a escala",
+      zimaos: "ZimaOS",
+      arch: "Arch",
+      unknown: "límite sin dato",
+      same: "mismo sector de inicio, mismo identificador",
+      toEnd: "hasta el final del disco",
+      unused: "sin usar todavía",
+      grow: "resize2fs, con el sistema andando",
+      numbers: "números de partición",
+      /** Lo único que el dibujo no rotula encima: qué es cada trazo de una partición */
+      legend: { table: "Contorno: la entrada en la tabla de particiones.", fs: "Relleno: el sistema de archivos." },
+      rowsLabel: "Particiones en este paso",
+      /** Por paso: número, nombre o etiqueta, tamaño y qué es */
+      rows: [
+        [
+          { n: "1", name: "casaos-boot", size: "32 MiB", note: "arranque" },
+          { n: "2, 3, 4, 6, 7, 8", name: "", size: "sin medida", note: "las seis de ZimaOS" },
+          { n: "5", name: "casaos-system1", size: "sin medida", note: "el slot B, con Arch adentro" },
+        ],
+        [
+          { n: "1", name: "ESP", size: "32 MiB", note: "/efi" },
+          { n: "2", name: "srv", size: "6 GiB", note: "nueva y vacía" },
+          { n: "5", name: "arch-root", size: "hasta el final", note: "la raíz todavía ocupa lo de antes" },
+        ],
+        [
+          { n: "1", name: "ESP", size: "32 MiB", note: "/efi" },
+          { n: "2", name: "srv", size: "6 GiB", note: "/srv, ext4" },
+          { n: "5", name: "arch-root", size: "23 GiB", note: "/, ext4" },
+        ],
+      ],
+      steps: [
+        "Antes. Arch ya está en la partición 5, que era el slot B de ZimaOS. Alrededor quedan las seis particiones de ZimaOS.",
+        "La tabla nueva, escrita de una sola vez. Las seis de ZimaOS se van. La 5 se borra y se crea de nuevo, con el mismo sector de inicio y el mismo identificador, hasta el final del disco. Adelante aparece la 2, vacía.",
+        "Después. <code>resize2fs</code> agranda la raíz con el sistema andando y la 2 pasa a ser <code>/srv</code>. Quedaron 32 MiB de arranque, 6 GiB en <code>/srv</code> y 23 GiB de raíz.",
+        "¿Por qué 5? La raíz se instaló en el slot B, que era la partición 5, y creció sobre las particiones borradas. Los números 3, 4, 6, 7 y 8 ya no existen, y la 2 es nueva.",
+      ],
+    },
   },
 };

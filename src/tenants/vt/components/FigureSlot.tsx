@@ -53,6 +53,11 @@ import { AvisaMapa } from "../figures/AvisaMapa";
 import { AvisaRecorrido } from "../figures/AvisaRecorrido";
 import { AvisaRespuestas } from "../figures/AvisaRespuestas";
 import { AvisaTablero } from "../figures/AvisaTablero";
+// «Cambié el sistema operativo de una placa sin estar ahí»
+import { PlacaCargadores } from "../figures/PlacaCargadores";
+import { PlacaDisco } from "../figures/PlacaDisco";
+import { PlacaGuardia } from "../figures/PlacaGuardia";
+import { PlacaIntento } from "../figures/PlacaIntento";
 
 type Variant = "article" | "inline" | "mini";
 
@@ -103,6 +108,11 @@ const COMPONENTS: Record<FigureName, ComponentType<FigureProps>> = {
   "avisa-respuestas": AvisaRespuestas,
   "avisa-mapa": AvisaMapa,
   "avisa-tablero": AvisaTablero,
+  // «Cambié el sistema operativo de una placa sin estar ahí»
+  "placa-intento": PlacaIntento,
+  "placa-guardia": PlacaGuardia,
+  "placa-cargadores": PlacaCargadores,
+  "placa-disco": PlacaDisco,
 };
 
 /** Versiones chicas para "Lo último" del home */
