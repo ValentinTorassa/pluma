@@ -15,6 +15,16 @@ function texts(node: unknown): string[] {
   return [];
 }
 
+/** El texto de un rótulo sin sus etiquetas: se repite hasta que no queda ninguna, para que sacar una no arme otra */
+function sinEtiquetas(s: string): string {
+  let antes: string;
+  do {
+    antes = s;
+    s = s.replace(/<\/?\w+>/g, "");
+  } while (s !== antes);
+  return s;
+}
+
 describe("vt: figuras de «Cambié el sistema operativo de una placa sin estar ahí»", () => {
   const NAMES = ["placa-intento", "placa-guardia", "placa-cargadores", "placa-disco"] as const;
 
@@ -125,7 +135,7 @@ describe("vt: figuras de «Cambié el sistema operativo de una placa sin estar a
     expect(m.log.emergencia.line).toBe("ExecStart=/usr/bin/systemctl --force reboot");
     expect(m.log.sinRed.line).toBe("ExecStart=/usr/bin/systemctl reboot");
     // la figura no escribe la comparación del contador ni dice qué pasa con B_OK al volver a A
-    for (const t of texts(m).map((s) => s.replace(/<\/?\w+>/g, ""))) {
+    for (const t of texts(m).map(sinEtiquetas)) {
       expect(t).not.toMatch(/B_TRY\s*[<>]/);
       expect(t).not.toMatch(/B_OK=0/);
     }
