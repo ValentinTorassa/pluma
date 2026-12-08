@@ -43,8 +43,6 @@ async function HomePage() {
       <div className="home col">
         <HomeHero site={site} />
 
-        {config.features.book && <BookPromo />}
-
         {!latest && (
           <section className="sec">
             <p className="muted">{messages.home.empty}</p>
@@ -92,6 +90,9 @@ async function HomePage() {
             </article>
           </section>
         )}
+
+        {/* Lo último va primero, para que al entrar ya haya un artículo a mano; el libro, justo después */}
+        {config.features.book && <BookPromo />}
 
         {rest.length > 0 && (
           <section className="sec" aria-labelledby="posts-h">

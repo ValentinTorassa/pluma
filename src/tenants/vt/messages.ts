@@ -541,8 +541,11 @@ export const copy = {
       /** Solo con la preventa del impreso (sin e-book para este visitante) */
       eyebrowPresale: "Preventa del libro impreso",
       more: "Qué tiene el libro",
+      /** Con la preventa sola, la línea de la tarjeta: dónde (en negrita) y cómo se entrega */
+      presaleWhere: "Solo en Rosario.",
+      presaleDelivery: "Lo retirás el 16 de diciembre en la Tecnoteca o coordinamos la entrega en la ciudad.",
       /** Con e-book y preventa, los botones dicen cuál es cuál */
-      ebookLabel: "E-book · desde Argentina",
+      ebookLabel: "E-book",
       formatBoth: "E-book en EPUB sin DRM · impreso solo en Rosario, en mano o con envío dentro de la ciudad",
     },
     navBadge: "nuevo",

@@ -3,9 +3,15 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+// La tarjeta de la home usa Link y la tapa; acá alcanza con un <a> y sin imagen
+vi.mock("next/link", async () => {
+  const { createElement: h } = await import("react");
+  return { default: ({ href, children, ...rest }: { href: string; children?: unknown }) => h("a", { href, ...rest }, children as never) };
+});
+vi.mock("@/tenants/vt/components/BookCover", () => ({ BookCover: () => null }));
 
 import { BookPresale } from "@/tenants/vt/components/BookPresale";
-import { BookBuy } from "@/tenants/vt/components/BookBuy";
+import { BookPromoCard } from "@/tenants/vt/components/BookPromo";
 import { presaleSold, resetPresaleSoldCache } from "@/tenants/vt/lib/presale-sold";
 import {
   DEFAULT_PRESALE_STOCK,
@@ -160,19 +166,23 @@ describe("BookPresale", () => {
 
   it("explica las dos modalidades de entrega antes del enlace, en la ficha y en la portada", () => {
     const available = { ...presale, ...availability(20, 0) };
-    for (const card of [
-      createElement(BookPresale, { presale: available }),
-      createElement(BookBuy, { purchase: null, presale: available, compact: true }),
-    ]) {
+    const beforeLink = (card: Parameters<typeof renderToStaticMarkup>[0]) => {
       const html = renderToStaticMarkup(card);
       expect(html).toContain(`href="${MP}"`);
-      const beforeLink = html.slice(0, html.indexOf(`href="${MP}"`));
-      expect(beforeLink).toContain("16 de diciembre");
-      expect(beforeLink).toContain("presentación en la Tecnoteca");
-      expect(beforeLink).toContain("Después del 16");
-      expect(beforeLink).toContain("punto de retiro");
-      expect(beforeLink).toContain("envío a domicilio dentro de Rosario");
-    }
+      return html.slice(0, html.indexOf(`href="${MP}"`));
+    };
+    // /libro: las dos, con detalle
+    const ficha = beforeLink(createElement(BookPresale, { presale: available }));
+    expect(ficha).toContain("16 de diciembre");
+    expect(ficha).toContain("presentación en la Tecnoteca");
+    expect(ficha).toContain("Después del 16");
+    expect(ficha).toContain("punto de retiro");
+    expect(ficha).toContain("envío a domicilio dentro de Rosario");
+    // la home: las dos en una línea
+    const portada = beforeLink(createElement(BookPromoCard, { purchase: null, presale: available }));
+    expect(portada).toContain("Solo en Rosario.");
+    expect(portada).toContain("16 de diciembre en la Tecnoteca");
+    expect(portada).toContain("coordinamos la entrega en la ciudad");
   });
 
   it("muestra precio, solo Rosario y el link, sin decir cuántas quedan", () => {
@@ -187,5 +197,63 @@ describe("BookPresale", () => {
     const html = renderToStaticMarkup(createElement(BookPresale, { presale: { ...presale, ...availability(20, 20) } }));
     expect(html).not.toContain(MP);
     expect(html).toContain("Se agotó la preventa");
+  });
+});
+
+describe("BookPromoCard (la tarjeta de la home)", () => {
+  const MP_EBOOK = "https://mpago.la/ebook";
+  const PAYPAL = "https://www.paypal.com/ncp/payment/ebook";
+  const ars = { url: MP_EBOOK, price: 8_500 };
+  const usd = { url: PAYPAL, price: 5.61 };
+  const open = { url: MP, price: 30_000, ...availability(20, 3) };
+  const html = (purchase: { ars: typeof ars | null; usd: typeof usd | null } | null, presale: typeof open | null) =>
+    renderToStaticMarkup(createElement(BookPromoCard, { purchase, presale })).replace(/\s/g, " ");
+  const buttons = (markup: string) => markup.match(/<a class="bookpromo-buy"[\s\S]*?<\/a>/g) ?? [];
+
+  it("sin nada que vender no se muestra", () => {
+    expect(html(null, null)).toBe("");
+    expect(html(null, { ...open, ...availability(20, 20) })).toBe("");
+  });
+
+  it("solo la preventa: un botón con precio y medio de pago, sin la bajada del libro", () => {
+    const markup = html(null, open);
+    expect(markup).toContain("Preventa del libro impreso");
+    expect(markup).not.toContain("Linux, las abstracciones que fallan");
+    const [buy, ...others] = buttons(markup);
+    expect(others).toHaveLength(0);
+    expect(buy).toContain(`href="${MP}"`);
+    expect(buy).toContain("$ 30.000");
+    expect(buy).toContain("Mercado Pago");
+    // sin etiqueta a la vista, pero el nombre accesible dice qué se compra
+    expect(buy).toContain('<span class="vh">Impreso · </span>');
+    expect(markup).toContain('href="/libro"');
+  });
+
+  it("solo el e-book desde afuera: PayPal y el formato", () => {
+    const markup = html({ ars: null, usd }, null);
+    expect(markup).toContain("Ya salió el libro");
+    expect(markup).toContain("EPUB sin DRM");
+    const [buy, ...others] = buttons(markup);
+    expect(others).toHaveLength(0);
+    expect(buy).toContain(`href="${PAYPAL}"`);
+    expect(buy).toContain("USD 5,61");
+  });
+
+  it("e-book y preventa: un botón por opción, cada uno con su nombre", () => {
+    const markup = html({ ars, usd: null }, open);
+    expect(markup).toContain("impreso solo en Rosario");
+    const list = buttons(markup);
+    expect(list).toHaveLength(2);
+    expect(list[0]).toContain('<span class="bookpromo-label">E-book</span>');
+    expect(list[0]).toContain("$ 8.500");
+    expect(list[1]).toContain('<span class="bookpromo-label">Impreso</span>');
+    expect(list[1]).toContain("$ 30.000");
+  });
+
+  it("agotada la preventa, queda solo el e-book", () => {
+    const markup = html({ ars, usd: null }, { ...open, ...availability(20, 20) });
+    expect(markup).not.toContain(MP);
+    expect(buttons(markup)).toHaveLength(1);
+    expect(markup).toContain("EPUB sin DRM");
   });
 });

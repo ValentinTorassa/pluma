@@ -104,7 +104,7 @@
   .byline .vt-avatar { width: 34px; height: 34px; }
 
   /* ---------- home ---------- */
-  .home { padding-block: 84px 0; }
+  .home { padding-block: 56px 0; }
   .intro { display: grid; gap: 22px; }
   .intro-who { display: flex; align-items: center; gap: 14px; }
   .intro-who p { margin: 0; font-size: 15px; color: var(--color-ink-3); line-height: 1.35; }
@@ -112,6 +112,8 @@
   .intro-text { font-family: var(--font-serif); font-size: clamp(24px, 3.2vw, 30px); line-height: 1.34; letter-spacing: -0.005em; margin: 0; text-wrap: pretty; }
   .intro-text .muted { color: var(--color-ink-3); }
   .sec { margin-top: 96px; }
+  /* Lo último, más cerca de la intro: al entrar ya se ve el artículo */
+  .intro + .sec { margin-top: 64px; }
   .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 18px; }
   .sec-head a { font-size: 15px; color: var(--color-ink-3); text-decoration: underline; }
   .latest { display: grid; gap: 14px; }
@@ -325,29 +327,39 @@
   .bookbuy-opt-main .bookbuy-label { color: color-mix(in srgb, var(--color-bg) 70%, transparent); }
   .bookbuy-opt-main .bookbuy-provider { color: var(--color-bg); }
   .bookbuy-note { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--color-ink-3); text-wrap: pretty; }
-  .bookbuy-compact { padding: 0; border: 0; background: none; box-shadow: none; }
-  .bookbuy-compact .bookbuy-opts { margin-top: 18px; }
 
-  /* tarjeta del libro en la home */
-  .bookpromo { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 32px; align-items: start; padding: 28px; border: 1px solid var(--color-rule); border-radius: 14px; background: linear-gradient(135deg, var(--color-accent-soft), var(--color-surface) 62%); }
-  .bookpromo-cover { display: block; }
+  /* tarjeta del libro en la home, en corto: tapa al costado, título, una línea y un renglón de botones */
+  .bookpromo { display: grid; grid-template-columns: 92px minmax(0, 1fr); grid-template-areas: "cover head" "cover line" "cover row"; column-gap: 26px; align-items: start; align-content: center; padding: 22px 26px; border: 1px solid var(--color-rule); border-radius: 14px; background: linear-gradient(135deg, var(--color-accent-soft), var(--color-surface) 62%); }
+  .bookpromo-cover { grid-area: cover; align-self: center; display: block; }
   .bookpromo-cover img { display: block; width: 100%; height: auto; border-radius: 3px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 16px 30px -14px rgb(0 0 0 / 0.45); transform: rotate(-2deg); transition: transform 0.2s; }
   .bookpromo-cover:hover img { transform: rotate(0deg) translateY(-2px); }
-  .bookpromo-body { min-width: 0; }
+  .bookpromo-head { grid-area: head; min-width: 0; }
   .bookpromo .eyebrow { color: var(--color-accent); font-weight: 500; }
-  .bookpromo-title { margin: 6px 0 0; font-family: var(--font-serif); font-weight: 500; font-size: 30px; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+  .bookpromo-title { margin: 6px 0 0; font-family: var(--font-serif); font-weight: 500; font-size: 25px; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
   .bookpromo-title a { color: var(--color-ink); text-decoration: none; }
   .bookpromo-title a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  .bookpromo-sub { margin: 8px 0 0; font-family: var(--font-serif); font-style: italic; font-size: 18px; line-height: 1.4; color: var(--color-ink-2); }
-  .bookpromo-more { margin: 14px 0 0; font-size: 14.5px; }
-  .bookpromo-format { color: var(--color-ink-3); }
+  .bookpromo-line { grid-area: line; margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--color-ink-2); text-wrap: pretty; }
+  .bookpromo-line strong { color: var(--color-ink); font-weight: 600; }
+  .bookpromo-row { grid-area: row; margin-top: 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; }
+  .bookpromo-buy { display: inline-flex; align-items: baseline; gap: 12px; padding: 9px 16px 10px; border-radius: 10px; background: var(--color-ink); color: var(--color-bg); text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; }
+  .bookpromo-buy:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -16px rgb(0 0 0 / 0.45); }
+  .bookpromo-buy:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  /* Con más de una opción, la primera va llena y las demás con borde, como en /libro (el borde por sombra: mismo tamaño) */
+  .bookpromo-buy + .bookpromo-buy { background: var(--color-bg); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-rule-2); }
+  .bookpromo-buy + .bookpromo-buy:hover { box-shadow: inset 0 0 0 1px var(--color-ink-3), 0 10px 22px -16px rgb(0 0 0 / 0.45); }
+  .bookpromo-buy + .bookpromo-buy .bookpromo-label { color: var(--color-ink-3); }
+  .bookpromo-buy + .bookpromo-buy .bookpromo-provider { color: var(--color-accent); }
+  .bookpromo-label { font-size: 13.5px; white-space: nowrap; color: color-mix(in srgb, var(--color-bg) 70%, transparent); }
+  .bookpromo-price { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bookpromo-provider { font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .bookpromo-more { font-size: 14.5px; }
 
   /* franja de anuncio arriba de todo */
   .bookbar { background: var(--color-ink); color: var(--color-bg); }
   .bookbar a { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; max-width: 1160px; margin-inline: auto; padding: 9px 24px; color: inherit; text-decoration: none; font-size: 14.5px; line-height: 1.4; text-align: center; }
   .bookbar-lead { font-weight: 600; }
   .bookbar-title { font-family: var(--font-serif); font-style: italic; font-size: 1.05em; color: color-mix(in srgb, var(--color-bg) 82%, transparent); }
-  .bookbar-cta { font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--color-bg) 45%, transparent); }
+  .bookbar-cta { text-wrap: balance; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--color-bg) 45%, transparent); }
   .bookbar a:hover .bookbar-cta { text-decoration-color: currentColor; }
   .navbadge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--color-accent-soft); color: var(--color-accent); font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; vertical-align: 1px; }
 
@@ -391,13 +403,17 @@
   }
   @media (max-width: 640px) {
     .site { padding-inline: 18px; }
-    /* Con Libro son cinco secciones: el tema se queda a la derecha y, si no
-       entran, las secciones bajan de línea entre ellas */
-    .hdr nav { gap: 6px 12px; font-size: 14.5px; }
-    .hdr-end { flex-wrap: nowrap; gap: 8px 14px; }
+    /* El tema sube al renglón del nombre, a la derecha, y las secciones quedan
+       en un renglón propio a todo el ancho: las cuatro de hoy entran juntas
+       desde los 360 px; si hay más (Series), bajan de línea entre ellas */
+    .hdr { align-items: center; }
+    .hdr-end { display: contents; }
+    .themebtn { order: 1; }
+    .hdr nav { order: 2; flex-basis: 100%; gap: 6px 16px; font-size: 14.5px; }
     .linkbtn { font-size: 14.5px; }
-    .home { padding-block: 52px 0; }
+    .home { padding-block: 32px 0; }
     .sec { margin-top: 72px; }
+    .intro + .sec { margin-top: 44px; }
     .posts li { grid-template-columns: 44px minmax(0, 1fr); gap: 2px 16px; }
     .posts .ico { grid-row: 1 / span 2; }
     .ico { width: 44px; height: 44px; }
@@ -416,10 +432,12 @@
     .book-sec { margin-top: 48px; }
     .bookbuy { padding: 18px; }
     .bookbuy-price { font-size: 21px; }
-    .bookpromo { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 20px; }
-    .bookpromo-cover { width: 110px; }
-    .bookpromo-title { font-size: 25px; }
-    .bookpromo-sub { font-size: 16.5px; }
+    /* La tapa queda al costado del título; la línea y los botones van debajo, a todo el ancho */
+    .bookpromo { grid-template-columns: 60px minmax(0, 1fr); grid-template-areas: "cover head" "line line" "row row"; column-gap: 14px; padding: 16px; }
+    .bookpromo-cover { align-self: start; }
+    .bookpromo-head { align-self: center; }
+    .bookpromo-title { font-size: 20px; }
+    .bookpromo-line { margin-top: 12px; font-size: 14.5px; }
     .bookbuy-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .bookbuy-opt { padding: 12px 14px 13px; }
     .bookbuy-label { font-size: 12.5px; }
