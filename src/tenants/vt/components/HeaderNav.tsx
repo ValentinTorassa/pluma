@@ -49,7 +49,7 @@ export function HeaderNav({
             {bookBar.price && (
               <span className="bookbar-cta">
                 {`${copy.book.bar.cta} · ${bookBar.price}`}
-                {!bookBar.presalePrice && <span aria-hidden="true">{" →"}</span>}
+                {!bookBar.presalePrice && <span className="bookbar-arrow" aria-hidden="true">{" →"}</span>}
               </span>
             )}
             {bookBar.presalePrice && (
@@ -62,7 +62,7 @@ export function HeaderNav({
                 <span className="bookbar-nw">{`${bookBar.presalePrice} ·`}</span>{" "}
                 <span className="bookbar-nw">
                   {copy.book.bar.presaleDelivery}
-                  <span aria-hidden="true">{" →"}</span>
+                  <span className="bookbar-arrow" aria-hidden="true">{" →"}</span>
                 </span>
               </span>
             )}
