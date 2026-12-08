@@ -4,7 +4,16 @@ import { copy } from "../messages";
 
 const m = copy.book.presale;
 
-export function BookPresaleDelivery() {
+/** "$ 30.000", igual en /libro y en la tarjeta de la home */
+export function formatPresalePrice(price: number): string {
+  return new Intl.NumberFormat(config.locale, {
+    style: "currency",
+    currency: "ARS",
+    maximumFractionDigits: 0,
+  }).format(price);
+}
+
+function BookPresaleDelivery() {
   return (
     <ul className="bookbuy-delivery">
       <li><strong>{m.launchDate}</strong> · {m.launchDelivery}</li>
@@ -13,18 +22,11 @@ export function BookPresaleDelivery() {
   );
 }
 
-/** La misma opción de compra en la portada y en /libro. */
-export function BookPresaleOption({ presale, primary }: { presale: PrintPresale; primary: boolean }) {
-  const price = new Intl.NumberFormat(config.locale, {
-    style: "currency",
-    currency: "ARS",
-    maximumFractionDigits: 0,
-  }).format(presale.price);
-
+function BookPresaleOption({ presale, primary }: { presale: PrintPresale; primary: boolean }) {
   return (
     <a className={primary ? "bookbuy-opt bookbuy-opt-main" : "bookbuy-opt"} href={presale.url} rel="noopener noreferrer">
       <span>{m.label} · <strong>{m.location}</strong></span>
-      <span className="bookbuy-price">{price}</span>
+      <span className="bookbuy-price">{formatPresalePrice(presale.price)}</span>
       <span className="bookbuy-provider">
         {m.provider}
         <span aria-hidden="true">{" →"}</span>

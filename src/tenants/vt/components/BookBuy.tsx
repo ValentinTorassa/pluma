@@ -1,43 +1,21 @@
 import { config } from "../config";
 import { type EbookPurchase, formatPrices } from "../lib/ebook-purchase";
-import type { PresaleAvailability, PrintPresale } from "../lib/print-presale";
 import { copy } from "../messages";
-import { BookPresaleDelivery, BookPresaleOption } from "./BookPresale";
 
 const m = copy.book.buy;
-const promo = copy.book.promo;
-
-type Presale = PrintPresale & PresaleAvailability;
 
 /**
- * Los botones de compra del e-book: uno por opción (Mercado Pago en pesos,
- * PayPal en dólares), con para quién es, el precio y el medio de pago.
- * `compact` deja afuera el título y la nota (la tarjeta de la home). La nota
- * nombra solo los medios que se muestran: desde afuera de Argentina, PayPal.
- * Con `presale` (la tarjeta de la home) suma el botón de la preventa del
- * impreso; agotada, no lo muestra. En /libro la preventa va en su propia
- * tarjeta (`BookPresale`).
+ * Los botones de compra del e-book en /libro: uno por opción (Mercado Pago en
+ * pesos, PayPal en dólares), con para quién es, el precio y el medio de pago.
+ * La nota nombra solo los medios que se muestran: desde afuera de Argentina,
+ * PayPal. La preventa del impreso va en su propia tarjeta (`BookPresale`); en
+ * la home, e-book y preventa van juntos en la tarjeta corta (`BookPromo`).
  */
-export function BookBuy({
-  purchase,
-  presale = null,
-  compact = false,
-}: {
-  purchase: EbookPurchase | null;
-  presale?: Presale | null;
-  compact?: boolean;
-}) {
+export function BookBuy({ purchase }: { purchase: EbookPurchase | null }) {
   const prices = purchase ? formatPrices(purchase, config.locale) : { ars: null, usd: null };
-  const withPresale = presale && presale.left > 0 ? presale : null;
   const options = [
     purchase?.ars && prices.ars
-      ? {
-          key: "ars",
-          url: purchase.ars.url,
-          label: withPresale ? promo.ebookLabel : m.arsLabel,
-          price: prices.ars,
-          provider: m.arsProvider,
-        }
+      ? { key: "ars", url: purchase.ars.url, label: m.arsLabel, price: prices.ars, provider: m.arsProvider }
       : null,
     purchase?.usd && prices.usd
       ? { key: "usd", url: purchase.usd.url, label: m.usdLabel, price: prices.usd, provider: m.usdProvider }
@@ -45,14 +23,11 @@ export function BookBuy({
   ].filter((o) => o !== null);
 
   return (
-    <div className={compact ? "bookbuy bookbuy-compact" : "bookbuy"}>
-      {!compact && (
-        <div className="bookbuy-head">
-          <p className="bookbuy-title">{m.title}</p>
-          <p className="bookbuy-format">{m.format}</p>
-        </div>
-      )}
-      {withPresale && <BookPresaleDelivery />}
+    <div className="bookbuy">
+      <div className="bookbuy-head">
+        <p className="bookbuy-title">{m.title}</p>
+        <p className="bookbuy-format">{m.format}</p>
+      </div>
       <div className="bookbuy-opts">
         {options.map((o, i) => (
           <a
@@ -69,9 +44,8 @@ export function BookBuy({
             </span>
           </a>
         ))}
-        {withPresale && <BookPresaleOption presale={withPresale} primary={options.length === 0} />}
       </div>
-      {!compact && <p className="bookbuy-note">{m.note(options.map((o) => o.provider).join(" o "))}</p>}
+      <p className="bookbuy-note">{m.note(options.map((o) => o.provider).join(" o "))}</p>
     </div>
   );
 }

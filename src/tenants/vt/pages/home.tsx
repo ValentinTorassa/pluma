@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { figureNames } from "@/lib/content/directives";
+import { getArchiveMonths } from "@/lib/data";
 import { plural } from "@/lib/format";
 import { getLatestPosts } from "@/lib/issues";
 import { getSeriesContext, getSeriesList } from "@/lib/series";
@@ -27,12 +28,15 @@ const m = copy.home;
 const HOME_POSTS = 7;
 
 async function HomePage() {
-  const [site, posts, seriesList] = await Promise.all([
+  const [site, posts, seriesList, months] = await Promise.all([
     getSiteSettings(),
     getLatestPosts(HOME_POSTS),
     config.features.series ? getSeriesList() : Promise.resolve([]),
+    getArchiveMonths(),
   ]);
   const [latest, ...rest] = posts;
+  /** Todo lo publicado: si es más que lo de la home, la lista termina con el link al archivo */
+  const total = months.reduce((sum, mo) => sum + mo.count, 0);
   const context = latest ? await getSeriesContext(latest) : null;
   const latestFigures = latest ? figureNames(latest.content) : [];
   const latestMini = latestFigures.find(hasMiniFigure);
@@ -43,8 +47,6 @@ async function HomePage() {
       <div className="home col">
         <HomeHero site={site} />
 
-        {config.features.book && <BookPromo />}
-
         {!latest && (
           <section className="sec">
             <p className="muted">{messages.home.empty}</p>
@@ -53,7 +55,7 @@ async function HomePage() {
 
         {latest && latestDate && (
           <section className="sec" aria-labelledby="latest-h">
-            <div className="sec-head">
+            <div className="sec-head latest-head">
               <h2 className="eyebrow" id="latest-h">
                 {m.latest}
               </h2>
@@ -83,15 +85,25 @@ async function HomePage() {
                   <FigureSlot name={latestMini} variant="mini" />
                 </Link>
               )}
-              <p className="fig-note tnum">
-                {shortDate(latestDate)}
-                {` · ${readingMinutes(`${latest.excerpt} ${latest.content}`)} ${copy.article.min}`}
-                {latestFigures.length > 0 &&
-                  ` · ${latestFigures.length} ${plural(latestFigures.length, m.figures)}`}
-              </p>
+              <div className="latest-foot">
+                <Link className="latest-read" href={`/articulo/${latest.slug}`}>
+                  {m.readLatest}
+                  <span className="vh">{`: ${latest.title}`}</span>
+                  <span aria-hidden="true">{" →"}</span>
+                </Link>
+                <p className="fig-note tnum">
+                  {shortDate(latestDate)}
+                  {` · ${readingMinutes(`${latest.excerpt} ${latest.content}`)} ${copy.article.min}`}
+                  {latestFigures.length > 0 &&
+                    ` · ${latestFigures.length} ${plural(latestFigures.length, m.figures)}`}
+                </p>
+              </div>
             </article>
           </section>
         )}
+
+        {/* Lo último va primero, para que al entrar ya haya un artículo a mano; el libro, justo después */}
+        {config.features.book && <BookPromo />}
 
         {rest.length > 0 && (
           <section className="sec" aria-labelledby="posts-h">
@@ -106,6 +118,14 @@ async function HomePage() {
                 <ArticleCard key={a.id} article={a} upvotes={0} commentCount={0} />
               ))}
             </ul>
+            {total > posts.length && (
+              <p className="posts-more">
+                <Link className="textlink" href="/archivo">
+                  {m.allArticles(total)}
+                  <span aria-hidden="true">{" →"}</span>
+                </Link>
+              </p>
+            )}
           </section>
         )}
 
