@@ -40,11 +40,12 @@
   .linkbtn { background: none; border: 0; padding: 0; cursor: pointer; color: var(--color-ink-3); font-size: 15px; }
   .linkbtn:hover { color: var(--color-ink); }
   .hdr-end { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; }
-  /* El tema es una opción del sitio, no una sección: va fuera del nav y con borde */
-  .themebtn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--color-rule); border-radius: 999px; background: none; cursor: pointer; color: var(--color-ink-3); transition: color 0.15s, border-color 0.15s; }
-  .themebtn:hover { color: var(--color-ink); border-color: var(--color-ink-3); }
-  .themebtn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-  .themebtn svg { width: 18px; height: 18px; display: block; }
+  /* La búsqueda y el tema son opciones del sitio, no secciones: van fuera del nav, juntos y con borde */
+  .hdr-tools { display: flex; align-items: center; gap: 8px; }
+  .themebtn, .searchbtn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--color-rule); border-radius: 999px; background: none; cursor: pointer; color: var(--color-ink-3); text-decoration: none; transition: color 0.15s, border-color 0.15s; }
+  .themebtn:hover, .searchbtn:hover, .searchbtn[aria-current="page"] { color: var(--color-ink); border-color: var(--color-ink-3); }
+  .themebtn:focus-visible, .searchbtn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .themebtn svg, .searchbtn svg { width: 18px; height: 18px; display: block; }
 
   /* ---------- voto del artículo ---------- */
   .upv { margin-top: 56px; display: flex; }
@@ -170,6 +171,16 @@
   .btn { background: var(--color-ink); color: var(--color-bg); border: 0; border-radius: 6px; padding: 9px 16px; font-size: 15px; font-weight: 500; cursor: pointer; white-space: nowrap; }
   .btn:hover { background: var(--color-ink-2); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; background: var(--color-ink); }
+
+  /* ---------- búsqueda ---------- */
+  .searchform { display: flex; gap: 8px; margin-top: 28px; }
+  /* 17 px: con menos, Safari del iPhone agranda la página al tocar el campo */
+  .searchform .input { font-size: 17px; padding: 11px 14px; -webkit-appearance: none; appearance: none; }
+  .searchform .btn { font-size: 16px; padding-inline: 20px; }
+  .search .sec { margin-top: 48px; }
+  .search-help { margin: 0; font-size: 16px; line-height: 1.5; color: var(--color-ink-2); }
+  /* El archivo, cuando no hay lista que cerrar: la misma línea que al pie de la lista */
+  .search-archive { margin: 40px 0 0; padding-top: 18px; border-top: 1px solid var(--color-rule); font-size: 15px; }
 
   /* ---------- artículo ---------- */
   .art { display: grid; grid-template-columns: [full-start] minmax(0, 1fr) [wide-start] minmax(0, 56px) [content-start] minmax(0, 664px) [content-end] minmax(0, 56px) [wide-end] minmax(0, 1fr) [full-end]; padding-block: 72px 0; }
@@ -415,12 +426,12 @@
   }
   @media (max-width: 640px) {
     .site { padding-inline: 18px; }
-    /* El tema sube al renglón del nombre, a la derecha, y las secciones quedan
-       en un renglón propio a todo el ancho: las cuatro de hoy entran juntas
-       desde los 360 px; si hay más (Series), bajan de línea entre ellas */
+    /* La lupa y el tema suben al renglón del nombre, a la derecha, y las
+       secciones quedan en un renglón propio a todo el ancho: las cuatro de hoy
+       entran juntas desde los 360 px; si hay más (Series), bajan de línea entre ellas */
     .hdr { align-items: center; }
     .hdr-end { display: contents; }
-    .themebtn { order: 1; }
+    .hdr-tools { order: 1; }
     .hdr nav { order: 2; flex-basis: 100%; gap: 6px 16px; font-size: 14.5px; }
     .linkbtn { font-size: 14.5px; }
     .home { padding-block: 32px 0; }

@@ -9,6 +9,18 @@ import { copy } from "../messages";
 
 const m = copy.nav;
 
+/** La lupa, a mano como el sol y la luna del tema: es un control, no un ícono de artículo */
+function SearchGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M10.4 4.4Q14.1 4.3 15.9 7.4Q17.6 10.6 15.8 13.6Q13.9 16.6 10.4 16.5Q6.8 16.4 5 13.3Q3.3 10.1 5.2 7.1Q7 4.4 10.4 4.4Z" strokeWidth="1.7" />
+        <path d="M15.1 15.2Q17.7 17.6 20.1 20.2" strokeWidth="1.9" />
+      </g>
+    </svg>
+  );
+}
+
 /** Precios armados en el servidor: e-book y preventa del impreso; al menos uno no es null */
 export type BookBarInfo = { price: string | null; presalePrice: string | null };
 
@@ -104,7 +116,18 @@ export function HeaderNav({
                 {m.about}
               </Link>
             </nav>
-            <ThemeToggle />
+            <div className="hdr-tools">
+              <Link
+                className="searchbtn"
+                href="/buscar"
+                aria-label={m.search}
+                title={m.search}
+                aria-current={current(pathname === "/buscar")}
+              >
+                <SearchGlyph />
+              </Link>
+              <ThemeToggle />
+            </div>
           </div>
         </header>
       </div>

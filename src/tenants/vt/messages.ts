@@ -353,8 +353,21 @@ export const copy = {
     apuntes: "Apuntes",
     book: "Libro",
     about: "Sobre mí",
+    /** La lupa del header, al lado del tema */
+    search: "Buscar",
   },
   theme: { toggle: "Cambiar tema", toDark: "Oscuro", toLight: "Claro" },
+  search: {
+    title: "Buscar",
+    label: "Buscar en los artículos",
+    placeholder: "jwt, chmod, .env…",
+    submit: "Buscar",
+    /** Debajo del campo, cuando todavía no se buscó nada */
+    scope: (n: number) => `Busca en el título, la bajada y el texto de los ${n} artículos, con o sin tildes.`,
+    results: (n: number, q: string) => `${n} ${n === 1 ? "artículo menciona" : "artículos mencionan"} «${q}»`,
+    none: (q: string) => `Ningún artículo menciona «${q}»`,
+    noneHelp: "Probá con otra palabra o con una parte: «terra» también encuentra «Terraform».",
+  },
   about: {
     title: "Sobre mí",
     metaDescription: "Quién escribe VT Security, y dónde encontrarme.",

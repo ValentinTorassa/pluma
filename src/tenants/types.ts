@@ -142,12 +142,14 @@ export type TenantPage<P> = {
  *   pages/series.tsx    → seriesIndexPage, seriesPage   (feature `series`)
  *   pages/apuntes.tsx  → apuntesPage, issuePage       (feature `apuntes`)
  *   pages/libro.tsx     → bookPage                      (feature `book`)
+ *   pages/buscar.tsx    → searchPage                    (`query`: el ?q= como texto)
  *   pages/not-found.tsx → default export (opcional; next.config.ts genera app/not-found.tsx)
  */
 export type TenantPages = {
   home: TenantPage<{ searchParams: SearchParams }>;
   about: TenantPage<Record<string, never>>;
   article: TenantPage<{ slug: string }>;
+  search: TenantPage<{ query: string }>;
   seriesIndex: TenantPage<Record<string, never>> | null;
   series: TenantPage<{ slug: string }> | null;
   apuntes: TenantPage<Record<string, never>> | null;
