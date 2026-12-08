@@ -1,59 +1,21 @@
 import type { Metadata } from "next";
-import { messages } from "@tenant/messages";
-import { ArticleCard } from "@tenant/slots/ArticleCard";
-import { SearchBox } from "@/components/SearchBox";
-import { getApprovedCommentCounts, getUpvoteCounts, searchPublished } from "@/lib/data";
-import { plural } from "@/lib/format";
+import { searchPage } from "@tenant/pages/buscar";
 
 export const dynamic = "force-dynamic";
 
-const m = messages.search;
+/** `?q=` como texto: si viene repetido o vacío, la búsqueda arranca en blanco */
+async function queryOf(searchParams: PageProps<"/buscar">["searchParams"]) {
+  const { q } = await searchParams;
+  return typeof q === "string" ? q : "";
+}
 
-export const metadata: Metadata = {
-  title: m.title,
-};
+export async function generateMetadata(props: PageProps<"/buscar">): Promise<Metadata> {
+  return searchPage.metadata({ query: await queryOf(props.searchParams) });
+}
 
-export default async function SearchPage(props: PageProps<"/buscar">) {
-  const { q } = await props.searchParams;
-  const query = typeof q === "string" ? q : "";
-  const rows = query.length >= 2 ? await searchPublished(query) : [];
-  const ids = rows.map((a) => a.id);
-  const [upvoteCounts, commentCounts] = await Promise.all([
-    getUpvoteCounts(ids),
-    getApprovedCommentCounts(ids),
-  ]);
-
-  return (
-    <div className="mx-auto max-w-3xl animate-fade-up px-6 py-14">
-      <h1 className="font-serif text-4xl font-semibold tracking-tight">{m.title}</h1>
-      <div className="mt-6">
-        <SearchBox defaultValue={query} large />
-      </div>
-
-      {query.length > 0 && query.length < 2 && (
-        <p className="mt-8 text-muted">{m.tooShort}</p>
-      )}
-
-      {query.length >= 2 && rows.length === 0 && (
-        <p className="mt-8 text-muted">{`${m.noResults}“`}{query}”.</p>
-      )}
-
-      {rows.length > 0 && (
-        <p className="mt-8 text-sm text-muted">
-          {rows.length} {plural(rows.length, m.results)}
-        </p>
-      )}
-
-      <section className="mt-4">
-        {rows.map((a) => (
-          <ArticleCard
-            key={a.id}
-            article={a}
-            upvotes={upvoteCounts.get(a.id) ?? 0}
-            commentCount={commentCounts.get(a.id) ?? 0}
-          />
-        ))}
-      </section>
-    </div>
-  );
+export default async function SearchRoute(props: PageProps<"/buscar">) {
+  // Llamada directa (no <Page />): sin un límite de componente extra, el HTML
+  // queda igual que cuando la página vivía en esta ruta. En el RSC cambia solo
+  // el orden de un trozo (el viewport), por generateMetadata.
+  return searchPage.Page({ query: await queryOf(props.searchParams) });
 }

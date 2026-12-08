@@ -11,6 +11,7 @@ import { messages } from "./messages";
 import { og } from "./og";
 import { acercaPage } from "./pages/acerca";
 import { articlePage } from "./pages/article";
+import { searchPage } from "./pages/buscar";
 import { homePage } from "./pages/home";
 import { issuePage, apuntesPage } from "./pages/apuntes";
 import { bookPage } from "./pages/libro";
@@ -34,6 +35,7 @@ export const tenant = {
     home: homePage,
     about: acercaPage,
     article: articlePage,
+    search: searchPage,
     seriesIndex: seriesIndexPage,
     series: seriesPage,
     apuntes: apuntesPage,
