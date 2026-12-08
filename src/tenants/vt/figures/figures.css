@@ -891,3 +891,605 @@
 @keyframes sb-in {
   from { opacity: 0; }
 }
+
+/* El driver del deck USB: los paquetes de una tecla, el mapa de slots, el reporte de entrada y quién tiene el aparato. Bytes del código del driver, no de una captura. */
+@layer components {
+  /* el deck: teclas dibujadas a mano que se eligen o se aprietan */
+  .rg-cap { fill: var(--fig-node); }
+  .rg-capink { fill: none; stroke: var(--color-ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  :is(.rg-key, .rg-panel, .rg-knob, .rg-turn) { cursor: pointer; outline: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  :is(.rg-key, .rg-panel, .rg-knob):focus-visible :is(.rg-capink, .rg-cap) { stroke: var(--color-accent); stroke-width: 3; }
+  :is(.rg-key, .rg-panel, .rg-knob):is(.lit, .down) .rg-cap { fill: var(--color-ink); }
+  svg.ink .rg-val { font-family: var(--font-mono); font-size: 11px; fill: var(--color-ink); }
+  svg.ink .rg-keyn { font-family: var(--font-mono); font-size: 13px; fill: var(--color-ink-2); }
+
+  /* ragnaros-paquetes: los cinco paquetes, el que viaja y la tecla que se prende con STP */
+  .rg-pkt rect { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.25; }
+  .rg-pkt.on rect { fill: var(--color-ink); stroke: var(--color-ink); }
+  .rg-pkt.cur rect { stroke: var(--color-ink); stroke-width: 2; }
+  svg.ink .rg-pktn { font-family: var(--font-mono); font-size: 12px; fill: var(--color-ink-2); }
+  svg.ink .rg-pkt.on .rg-pktn { fill: var(--fig-node); }
+  .rg-pkt.cur .s-tick { fill: var(--color-ink) !important; font-weight: 500; }
+  .rg-icon path { fill: none; stroke: var(--fig-node); stroke-width: 3; stroke-linecap: round; }
+  .rg-out { margin-top: 9px; padding: 14px 18px 12px; border: 1px solid var(--color-rule-2); border-radius: 6px; background: var(--fig-paper); text-align: left; }
+  .rg-out code { background: none; padding: 0; border-radius: 0; font: 12px/1.55 var(--font-mono); color: var(--color-ink); }
+  .rg-kicker { margin: 0 0 8px; font: 11px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-3); }
+  .rg-bytes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 14px; margin: 0; min-height: 42px; animation: rg-in 0.45s var(--fig-ease-out); }
+  .rg-grp { display: inline-flex; flex-direction: column; gap: 3px; padding-top: 5px; border-top: 1.5px solid var(--color-ink-3); }
+  .rg-grp code { white-space: nowrap; font-size: 13px; }
+  .rg-grp small { font: 11.5px/1.3 var(--font-sans); color: var(--color-ink-3); }
+  .rg-grp[data-id="slot"] { border-top-color: var(--color-accent); }
+  .rg-grp[data-id="slot"] code { font-weight: 600; color: var(--color-accent); }
+  .rg-grp[data-id="slot"] small { color: var(--color-ink); }
+  .rg-grp[data-id="stp"] code { font-weight: 600; }
+  .rg-grp:is([data-id="image"], [data-id="zeros"]) { border-top-style: dashed; border-top-color: var(--color-rule-2); }
+  .rg-grp:is([data-id="image"], [data-id="zeros"]) code { color: var(--color-ink-3); }
+
+  /* ragnaros-slots: la fila de slots con su byte, y el número que aparece en cada tecla */
+  .rg-cell rect { fill: var(--fig-node); stroke: var(--color-rule-2); stroke-width: 1.25; }
+  .rg-cell.on rect { stroke: var(--color-ink-3); }
+  .rg-cell.cur rect { stroke: var(--color-ink); stroke-width: 2; }
+  svg.ink .rg-hex { font-family: var(--font-mono); font-size: 12px; fill: var(--color-ink-3); }
+  svg.ink .rg-cell.on .rg-hex { fill: var(--color-ink); }
+  .rg-tint { fill: hsl(calc(var(--rg-h) * 1deg) 62% 52%); fill-opacity: 0.24; stroke: none; }
+  svg.ink .rg-num text { font-family: var(--font-mono); font-size: 22px; font-weight: 600; fill: var(--color-ink); }
+  .rg-num path { fill: none; stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; }
+  [data-figure="ragnaros-slots"] .rg-key .s-tick { font-size: 9.5px !important; letter-spacing: 0; }
+
+  /* ragnaros-bytes: el deck que se toca, a la izquierda, y el reporte, a la derecha */
+  .rg-io { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr); gap: 9px; align-items: stretch; }
+  .rg-io .rg-out { margin-top: 0; }
+  .rg-panel { touch-action: pan-y; }
+  svg.ink .rg-key.down .rg-keyn, svg.ink .rg-panel.down .s-tick { fill: var(--fig-node) !important; }
+  .rg-mark { fill: none; stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; }
+  .rg-knob.down .rg-mark { stroke: var(--fig-node); }
+  .rg-turn rect { fill: var(--fig-node); stroke: var(--color-rule-2); stroke-width: 1.25; }
+  .rg-turn path { fill: none; stroke: var(--color-ink-2); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .rg-turn:hover rect { stroke: var(--color-ink-3); }
+  .rg-turn:active rect { fill: var(--color-rule); }
+  /* el reporte que acaba de salir: un punto por el cable, una vez */
+  svg.ink .rg-run { opacity: 0; animation: rg-run 0.6s var(--fig-ease) both; }
+  .rg-report { display: flex; flex-direction: column; }
+  .rg-cells { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; margin: 0 0 10px; }
+  .rg-b { display: grid; justify-items: center; gap: 2px; padding: 5px 0 3px; border: 1px solid var(--color-rule-2); border-radius: 4px; background: var(--fig-node); }
+  .rg-b code { font-size: 12px; line-height: 1.3; }
+  .rg-b small { font: 9.5px/1.2 var(--font-mono); color: var(--color-ink-3); }
+  .rg-b[data-dim="true"] { background: none; border-style: dashed; }
+  .rg-b[data-dim="true"] code { color: var(--color-ink-3); }
+  .rg-b[data-bad="true"] { border-color: var(--color-key); }
+  .rg-b[data-bad="true"] code { color: var(--color-key); font-weight: 600; }
+  .rg-b:is([data-part="code"], [data-part="state"]):not([data-dim="true"]) { border-color: var(--color-ink); }
+  .rg-b:is([data-part="code"], [data-part="state"]):not([data-dim="true"]) code { font-weight: 600; }
+  .rg-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; margin: 0 0 14px; padding: 0; list-style: none; font: 12px/1.45 var(--font-sans); color: var(--color-ink-2); }
+  .rg-legend span { display: inline-block; min-width: 4.6em; font-family: var(--font-mono); font-size: 11px; color: var(--color-ink-3); }
+  .rg-event { margin: auto 0 0; padding-top: 0; }
+  .rg-report .rg-kicker + .rg-event { margin-top: 0; }
+  .rg-event code { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+  .rg-legend + .rg-kicker { padding-top: 10px; border-top: 1px solid var(--color-rule); }
+
+  /* ragnaros-quirk: quién tiene las interfaces en cada paso */
+  .rg-tag { fill: none; stroke: var(--color-rule-2); stroke-width: 1.25; stroke-dasharray: 5 4; }
+  .rg-tag.on { fill: var(--color-ink); stroke: var(--color-ink); stroke-dasharray: none; }
+  svg.ink .rg-tagt { font-family: var(--font-mono); font-size: 11.5px; fill: var(--color-ink-3); }
+  svg.ink .rg-tagt.on { fill: var(--fig-node); font-weight: 500; }
+  svg.ink .rg-drv { font-weight: 600; }
+  svg.ink .rg-drv.none { fill: var(--color-ink-3); font-family: var(--font-sans); font-weight: 400; font-size: 12px; }
+  svg.ink .rg-drv.usbfs, svg.ink .rg-acc.ok { fill: var(--color-safe); font-weight: 600; }
+  svg.ink .rg-acc.no { fill: var(--color-ink-3); }
+  svg.ink .rg-use { font-size: 11.5px; fill: var(--color-ink-2); }
+  /* los paquetes que corren por un endpoint ya reclamado: tres pasadas y se apagan */
+  svg.ink .rg-flow { opacity: 0; animation: rg-flow 1.3s var(--fig-ease) 3 both; }
+  .rg-conf code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; transition: color 0.4s ease; }
+  .rg-conf .rg-kicker { margin-bottom: 4px; }
+  .rg-conf .rg-kicker span { text-transform: none; letter-spacing: 0; }
+  .rg-conf[data-on="false"] code { color: var(--color-ink-3); }
+  .rg-conf + .rg-conf { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--color-rule); }
+
+  @container vt-fig (width < 600px) {
+    .rg-out { padding: 12px 12px 10px; }
+    .rg-io { grid-template-columns: minmax(0, 1fr); }
+    .rg-grp code { font-size: 12px; }
+    .rg-conf code { font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rg-bytes, svg.ink .rg-run, svg.ink .rg-flow { animation: none; }
+    .rg-conf code { transition: none; }
+  }
+}
+
+@keyframes rg-in {
+  from { opacity: 0; }
+}
+@keyframes rg-run {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15%, 80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--rg-dx), 0); }
+}
+@keyframes rg-flow {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15%, 80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--rg-dx), var(--rg-dy)); }
+}
+
+/* El secreto que se lee una sola vez (VT-SecretShare): lo que sale del navegador, el link, la carrera por el mismo secreto y el link roto. El servidor es un dibujo: ninguna figura hace un pedido. */
+@layer components {
+  /* lo que comparten: fichas con un valor, pestañas, botones dibujados y el recuadro de abajo */
+  svg.ink .ss-val { font-family: var(--font-mono); font-size: 11px; fill: var(--color-ink); }
+  svg.ink .ss-val.ss-sub { fill: var(--color-ink-3); }
+  .ss-tok rect { fill: none; stroke: var(--color-rule-2); stroke-width: 1.25; stroke-dasharray: 5 4; }
+  .ss-tok.on rect { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-dasharray: none; }
+  .ss-tok.key rect { fill: var(--color-ink); stroke: var(--color-ink); }
+  svg.ink .ss-tok.key .ss-val { fill: var(--fig-node); font-size: 12px; font-weight: 500; }
+  .ss-inv .s-glyph { stroke: var(--fig-node); }
+  .ss-inv .s-glyph .nd { fill: var(--color-ink); }
+  svg.ink .ss-iv { fill: var(--color-ink-3); }
+  .ss-rule { stroke: var(--color-rule-2); stroke-width: 1; fill: none; }
+  .ss-dim { opacity: 0.35; }
+  .ss-bar { fill: var(--fig-node); stroke: var(--color-rule-2); stroke-width: 1.25; }
+  svg.ink .ss-code { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; fill: var(--color-ink); }
+  svg.ink .ss-code.ok { fill: var(--color-safe); }
+  svg.ink .ss-code.bad { fill: var(--color-key); }
+  .ss-btn rect { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.25; }
+  svg.ink .ss-btn text { font-size: 12.5px; font-weight: 500; fill: var(--color-ink); }
+  .ss-btn.live { cursor: pointer; outline: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  .ss-btn.live rect { fill: var(--color-ink); stroke: var(--color-ink); stroke-width: 1.5; }
+  svg.ink .ss-btn.live text { fill: var(--fig-node); }
+  .ss-btn.live:hover rect { fill: var(--color-ink-2); }
+  .ss-btn.live:focus-visible rect { stroke: var(--color-accent); stroke-width: 3; }
+  .ss-btn.off { cursor: default; }
+  .ss-btn.off rect { fill: none; stroke: var(--color-rule-2); stroke-dasharray: 5 4; }
+  svg.ink .ss-btn.off text { fill: var(--color-ink-3); }
+  /* el punto que recorre un tramo, una vez, al entrar al paso */
+  svg.ink .ss-run { opacity: 0; animation: ss-run 0.8s var(--fig-ease) both; }
+  .ss-out { margin-top: 9px; padding: 14px 18px 12px; border: 1px solid var(--color-rule-2); border-radius: 6px; background: var(--fig-paper); text-align: left; }
+  .ss-out code { background: none; padding: 0; border-radius: 0; font: 12px/1.55 var(--font-mono); color: var(--color-ink); overflow-wrap: anywhere; }
+  .ss-kicker { margin: 0 0 6px; font: 11px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-3); }
+  .ss-value { margin: 0; min-height: calc(2 * 1.55 * 12px); animation: ss-in 0.45s var(--fig-ease-out); }
+  .ss-value code { display: block; }
+  [data-figure^="secretshare-"] .plain:disabled { color: var(--color-ink-3); background: transparent; border-color: var(--color-rule); box-shadow: none; cursor: default; }
+  [data-figure^="secretshare-"] .seg + .seg { margin-top: -4px; }
+
+  /* secretshare-carriles: el campo de prueba, las tres fichas del navegador y la cuenta de lo que tiene el servidor */
+  .ss-form { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; margin-bottom: 10px; padding-inline: 10px; font-size: 14px; }
+  .ss-form label { color: var(--color-ink-3); }
+  .ss-form input { flex: 1 1 12em; max-width: 20em; min-width: 0; font: 16px/1.4 var(--font-mono); color: var(--color-ink); background: var(--color-surface); border: 1px solid var(--color-rule-2); border-radius: 8px; padding: 3px 10px; }
+  .ss-form input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+  .ss-form input:read-only { color: var(--color-ink-2); background: transparent; }
+  .fig .ss-form .plain { margin-left: 0; font-size: 14px; padding: 4px 11px; }
+  .ss-form p { flex-basis: 100%; text-align: center; }
+  .ss-out .ss-iv { color: var(--color-ink-3); }
+  .ss-frag { font-weight: 600; color: var(--fig-node); background: var(--color-ink); border-radius: 3px; padding: 1px 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .ss-tally { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--color-rule); }
+  .ss-tally .ss-kicker { margin-bottom: 4px; }
+  .ss-tally ul { margin: 0; padding: 0; list-style: none; font: 13px/1.6 var(--font-sans); color: var(--color-ink); }
+  .ss-tally li { padding-left: 1.3em; text-indent: -1.3em; transition: color 0.4s ease; }
+  .ss-tally li::before { content: "○"; display: inline-block; width: 1.3em; text-indent: 0; color: var(--color-ink-3); }
+  .ss-tally li[data-on="false"] { color: var(--color-ink-3); }
+  .ss-tally li[data-on="true"]::before { content: "●"; color: var(--color-ink); }
+  .ss-tally li[data-never]::before { content: "×"; }
+
+  /* secretshare-link: las partes del link, que se eligen, y la clave que pasa de la barra a la memoria de la pestaña */
+  .ss-seg { cursor: pointer; outline: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  .ss-seg rect { fill: transparent; stroke: none; }
+  svg.ink .ss-seg text { font-family: var(--font-mono); font-size: 15px; fill: var(--color-ink); }
+  svg.ink .ss-seg.key text { font-weight: 600; }
+  .ss-seg:hover rect { fill: var(--color-rule); }
+  .ss-seg.sel rect { fill: var(--color-ink); }
+  svg.ink .ss-seg.sel text { fill: var(--fig-node); }
+  .ss-seg:focus-visible rect { stroke: var(--color-accent); stroke-width: 3; }
+  .ss-part .ss-kicker { display: flex; align-items: baseline; gap: 8px; letter-spacing: 0; text-transform: none; }
+  .ss-part .ss-kicker code { font-size: 13px; font-weight: 600; }
+  .ss-part .ss-kicker span { font: 12px/1.4 var(--font-sans); color: var(--color-ink-3); }
+  .ss-says { margin: 0; min-height: 3em; font: 14px/1.5 var(--font-sans); color: var(--color-ink-2); }
+
+  /* secretshare-carrera: la fila de Redis, los 32 pedidos y el script con una columna por corrida */
+  .ss-row rect { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.25; }
+  .ss-row.gone rect { fill: none; stroke: var(--color-rule-2); stroke-dasharray: 5 4; }
+  .ss-row.gone text { opacity: 0; }
+  .ss-row.burned rect { stroke: var(--color-key); }
+  .ss-dot { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.5; }
+  .ss-dot.sent { fill: var(--color-ink); stroke: var(--color-ink); }
+  .ss-dot.win { fill: var(--color-safe); stroke: var(--color-safe); }
+  .ss-dot.lost { stroke: var(--color-rule-2); }
+  .ss-lua { font: 11.5px/1.6 var(--font-mono); }
+  .ss-ln { display: grid; grid-template-columns: repeat(var(--ss-runs), 2.6em) 2em minmax(0, 1fr); align-items: baseline; border-radius: 3px; }
+  .ss-ln code { white-space: pre-wrap; padding-left: 4ch; text-indent: -4ch; font-size: 11.5px; color: var(--color-ink-3); transition: color 0.3s ease; }
+  .ss-ln[data-ran] code { color: var(--color-ink); }
+  .ss-ln[data-cur] { background: var(--color-rule); }
+  .ss-mark { text-align: center; font-size: 9px; color: var(--color-ink); }
+  .ss-mark[data-ret] { font-size: 12px; font-weight: 700; }
+  .ss-head .ss-mark { font-size: 10.5px; color: var(--color-ink-3); }
+  .ss-n { padding-right: 0.8em; text-align: right; color: var(--color-ink-3); }
+
+  /* secretshare-clave: el link que llegó, cómo quedó la fila y las tres filas del recuadro */
+  svg.ink .ss-url { font-family: var(--font-mono); font-size: 13px; fill: var(--color-ink); }
+  svg.ink .ss-url .bad { fill: var(--color-key); font-weight: 700; }
+  svg.ink .ss-state.undecryptable { fill: var(--color-key) !important; }
+  svg.ink .ss-status { font-size: 12px; fill: var(--color-ink-2); }
+  svg.ink .ss-status.intact { fill: var(--color-safe); font-weight: 600; }
+  svg.ink .ss-status.burned { fill: var(--color-key); font-weight: 600; }
+  .ss-rowline { display: grid; grid-template-columns: 7em minmax(0, 1fr); align-items: baseline; gap: 2px 14px; padding: 7px 0; border-top: 1px solid var(--color-rule); }
+  .ss-rowline:first-child { padding-top: 0; border-top: 0; }
+  .ss-rowline:last-child { padding-bottom: 0; }
+  .ss-rowline .ss-kicker { margin: 0; }
+  .ss-rowline .ss-value { min-height: calc(3 * 1.55 * 12px); font: 13px/1.45 var(--font-sans); color: var(--color-ink-3); }
+  .ss-rowline:nth-child(2) .ss-value { min-height: calc(2 * 1.55 * 12px); }
+  .ss-rowline .ss-n { display: inline-block; min-width: 1.7em; padding-right: 0; text-align: left; }
+
+  @container vt-fig (width < 600px) {
+    .ss-out { padding: 12px 12px 10px; }
+    .ss-out code { font-size: 11px; }
+    .ss-lua, .ss-ln code { font-size: 10.5px; }
+    .ss-n { padding-right: 0.5em; }
+    .ss-tally { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 6px 14px; }
+    .ss-tally .ss-kicker { font-size: 10px; letter-spacing: 0.04em; }
+    .ss-value { min-height: calc(4 * 1.55 * 11px); }
+    .ss-says { min-height: 4.5em; }
+    .ss-rowline { grid-template-columns: minmax(0, 1fr); }
+    .ss-rowline .ss-value { min-height: calc(3 * 1.55 * 11px); }
+    .ss-rowline:nth-child(2) .ss-value { min-height: calc(3 * 1.55 * 11px); }
+    .ss-rowline:nth-child(3) .ss-value { min-height: calc(5 * 1.55 * 11px); }
+    .ss-ln { grid-template-columns: repeat(var(--ss-runs), 1.9em) 1.7em minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    svg.ink .ss-run, .ss-value { animation: none; }
+    .ss-tally li, .ss-ln code { transition: none; }
+  }
+}
+
+@keyframes ss-in {
+  from { opacity: 0; }
+}
+@keyframes ss-run {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15%, 80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--ss-dx), var(--ss-dy)); }
+}
+
+/* «Tu monitor no puede vivir en el servidor que vigila»: el recorrido de una falla, las respuestas del monitor, el mapa de quién vigila a quién y el tablero. Nombres y mensajes del ejemplo del repo, no de un servidor real. */
+@layer components {
+  [data-figure^="avisa-"] .st-label b.fig-bad { color: var(--color-key); }
+  /* dos renglones siempre: lo que sigue a la figura no salta al cambiar de respuesta */
+  [data-figure="avisa-respuestas"] .fig-result { min-height: 3em; }
+  svg.ink .av-val { font-family: var(--font-mono); font-size: 11px; fill: var(--color-ink); }
+  .av-shaft, .av-tip { fill: none; stroke: var(--color-ink); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  /* un rótulo puede pisar una línea de vida: lleva un borde del color del papel */
+  svg.ink .av-halo { paint-order: stroke; stroke: var(--fig-paper); stroke-width: 6px; stroke-linejoin: round; }
+  /* el punto que viaja por una flecha, una vez, cuando el lector toca algo */
+  svg.ink .av-dot { fill: var(--color-ink); opacity: 0; animation: av-go 0.9s var(--fig-ease) both; }
+  svg.ink .av-dot.bad { fill: var(--color-key); }
+  svg.ink .av-dot.ok { fill: var(--color-safe); }
+  svg.ink .av-dot.bounce { animation: av-bounce 1.5s var(--fig-ease) both; }
+  svg.ink .av-dot.lost { animation: av-lost 0.9s var(--fig-ease) both; }
+
+  /* avisa-recorrido: siete flechas entre seis líneas de vida */
+  .av-hop.back .av-shaft { stroke-dasharray: 5 5; }
+  .av-hop.bad :is(.av-shaft, .av-tip) { stroke: var(--color-key); }
+  .av-hop.ok :is(.av-shaft, .av-tip) { stroke: var(--color-safe); }
+  .av-hop.muted :is(.av-shaft, .av-tip) { stroke: var(--color-ink-3); }
+  .av-hop.muted .av-shaft { stroke-dasharray: 2 5; }
+  .av-hop.cur :is(.av-shaft, .av-tip) { stroke-width: 2.5; }
+  .av-hop.next :is(.av-shaft, .av-tip) { opacity: 0.2; }
+  svg.ink .av-hoplab { font-size: 12px; fill: var(--color-ink-3); }
+  svg.ink .av-hoplab.mono, svg.ink .av-now.mono { font-family: var(--font-mono); font-size: 11px; }
+  svg.ink .av-hop.next .av-hoplab { opacity: 0; }
+  svg.ink .av-hop.cur .av-hoplab { fill: var(--color-ink); font-weight: 500; }
+  svg.ink .av-hop.cur.bad .av-hoplab, svg.ink .av-now.bad { fill: var(--color-key); }
+  svg.ink .av-hop.cur.ok .av-hoplab, svg.ink .av-now.ok { fill: var(--color-safe); }
+  svg.ink .av-hop.cur.muted .av-hoplab, svg.ink .av-now.muted { fill: var(--color-ink-3); font-weight: 400; }
+  svg.ink .av-hop.cur .av-n { fill: var(--color-ink) !important; font-weight: 600; }
+  svg.ink .av-hop.next .av-n { opacity: 0.5; }
+  svg.ink .av-now { font-size: 12.5px; font-weight: 500; fill: var(--color-ink); }
+
+  /* los paneles de texto debajo del dibujo */
+  .av-out { margin-top: 9px; padding: 14px 18px 12px; border: 1px solid var(--color-rule-2); border-radius: 6px; background: var(--fig-paper); text-align: left; font-size: 14px; line-height: 1.5; color: var(--color-ink-2); }
+  .av-out p { margin: 0; }
+  .av-out code { display: block; background: none; padding: 0; border-radius: 0; font: 12px/1.55 var(--font-mono); color: var(--color-ink); white-space: pre-wrap; overflow-wrap: anywhere; transition: color 0.4s ease; }
+  .av-out .av-kicker { margin: 0 0 6px; font: 11px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-3); }
+  .av-kicker span { text-transform: none; letter-spacing: 0; }
+  .av-two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0 22px; }
+  .av-two.av-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 7.9em; align-items: start; }
+  .av-two .av-block + .av-block { padding-left: 22px; border-left: 1px solid var(--color-rule); }
+  .av-all { grid-column: 1 / -1; align-self: center; }
+  .av-block[data-on="false"] :is(code, b, .av-state) { color: var(--color-ink-3); }
+  .av-card { padding: 8px 12px; border-left: 2px solid var(--color-ink-3); background: var(--fig-node); transition: border-color 0.4s ease; }
+  .av-card b { font-weight: 600; color: var(--color-ink); transition: color 0.4s ease; }
+  .av-state { margin-left: 10px; font: 600 11px/1.4 var(--font-mono); letter-spacing: 0.06em; color: var(--color-key); transition: color 0.4s ease; }
+  .av-block[data-on="true"] .av-card { border-left-color: var(--color-key); }
+  /* cuando el backup sale bien no hay tarjeta: el texto ocupa su lugar para que el panel no cambie de alto */
+  .av-nocard { display: flex; align-items: center; min-height: 58px; }
+  .av-log code { min-height: 3.1em; }
+  .av-fixed { margin-top: 10px !important; padding-top: 9px; border-top: 1px solid var(--color-rule); font-size: 13px; color: var(--color-ink-3); }
+  .av-when p:last-child { color: var(--color-ink-3); transition: color 0.4s ease; }
+  .av-when[data-on="true"] p:last-child { color: var(--color-ink); font-weight: 500; }
+
+  /* avisa-respuestas: la fila del trabajo en el tablero y la flecha que se corta */
+  .av-cut { opacity: 0; }
+  .av-edge.dead .av-cut { opacity: 1; }
+  .av-edge.dead .av-shaft { stroke: var(--color-ink-3); stroke-width: 1.25; stroke-dasharray: 4 5; }
+  .av-edge.dead .av-tip { opacity: 0; }
+  svg.ink .av-code { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+  svg.ink .av-code.ok { fill: var(--color-safe); }
+  svg.ink .av-code.bad { fill: var(--color-key); }
+  .av-ghost { fill: none; stroke: var(--color-rule-2); stroke-width: 1.25; stroke-dasharray: 5 4; opacity: 0; }
+  .av-box.gone .av-ghost, .av-lamp.down .av-ghost { opacity: 1; }
+  .av-box.gone .av-solid, .av-lamp.down .av-solid { opacity: 0; }
+  svg.ink .av-box.gone :is(.s-title, .s-lab) { fill: var(--color-ink-3) !important; }
+  .av-row rect { fill: var(--fig-paper); stroke: var(--color-rule-2); stroke-width: 1.25; }
+  .av-row circle { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.5; }
+  svg.ink .av-rowstate { font-size: 12px; fill: var(--color-ink-3); }
+  .av-row.fresh circle { fill: var(--color-safe); stroke: var(--color-safe); }
+  svg.ink .av-row.fresh .av-rowstate { fill: var(--color-safe); font-weight: 600; }
+  .av-row.missing rect { fill: none; stroke-dasharray: 5 4; }
+  .av-row.missing circle { opacity: 0; }
+  svg.ink .av-row.missing .av-val { fill: var(--color-ink-3); }
+  svg.ink .av-row.missing .av-rowstate { fill: var(--color-key); font-weight: 600; }
+
+  /* avisa-mapa: la casa, las cajas que se sacan y las flechas que mueren o llevan la noticia */
+  .av-house { fill: color-mix(in srgb, var(--fig-node) 55%, transparent); stroke: var(--color-rule-2); stroke-width: 1.25; }
+  .av-house.cut { fill: none; stroke-dasharray: 5 4; }
+  .av-inside.dim { opacity: 0.35; }
+  .av-hit { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+  .av-hit:focus-visible :is(.s-ink, .av-ghost, .av-tag) { stroke: var(--color-accent); stroke-width: 3; }
+  .av-tag { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.25; }
+  .av-hit.gone .av-tag { fill: none; stroke: var(--color-rule-2); stroke-dasharray: 5 4; }
+  svg.ink .av-tagt { fill: var(--color-ink-2) !important; }
+  svg.ink .av-hit.gone .av-tagt { text-decoration: line-through; fill: var(--color-ink-3) !important; }
+  .av-edge.news :is(.av-shaft, .av-tip) { stroke-width: 2.75; }
+  svg.ink .av-edge.news .av-edgelab { fill: var(--color-ink) !important; font-weight: 600; }
+  .av-you { fill: var(--fig-node); stroke: var(--color-ink); stroke-width: 1.75; }
+
+  /* avisa-tablero: cuatro luces */
+  .av-bulb { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.5; }
+  .av-lamp.red .av-bulb { fill: var(--color-key); stroke: var(--color-key); }
+  .av-lamp.warn .av-bulb { fill: var(--color-key-soft); stroke: var(--color-key); stroke-width: 2.5; }
+  .av-lamp.ok .av-bulb { fill: var(--color-safe); stroke: var(--color-safe); }
+  .av-lamp:is(.down, .blind) .av-bulb { fill: none; stroke: var(--color-rule-2); stroke-dasharray: 4 4; }
+  .av-cross { opacity: 0; }
+  .av-lamp.down .av-cross { opacity: 1; }
+  svg.ink .av-lamp:is(.down, .blind) :is(.s-title, .s-lab) { fill: var(--color-ink-3) !important; }
+  svg.ink .av-say { font-size: 12px; fill: var(--color-ink-3); }
+  svg.ink .av-say.mono { font-family: var(--font-mono); font-size: 11px; }
+  svg.ink .av-lamp:is(.red, .warn) .av-say { fill: var(--color-key); font-weight: 600; }
+  svg.ink .av-lamp.ok .av-say { fill: var(--color-safe); font-weight: 600; }
+  .av-pip { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.25; }
+  .av-pip.on { fill: var(--color-key); stroke: var(--color-key); }
+
+  @container vt-fig (width < 600px) {
+    .av-out { padding: 12px 12px 10px; }
+    .av-out code { font-size: 11px; }
+    .av-two, .av-two.av-even { grid-template-columns: minmax(0, 1fr); }
+    .av-two .av-block + .av-block { margin-top: 12px; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--color-rule); }
+    .av-two.av-even { min-height: 12.5em; }
+    .av-log code { min-height: 4.7em; }
+    [data-figure="avisa-respuestas"] .fig-result { min-height: 4.5em; }
+    /* dos renglones siempre: las flechas del stepper no se mueven al avanzar */
+    .av-when p:last-child { min-height: 3em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    svg.ink .av-dot, svg.ink .av-dot.bounce, svg.ink .av-dot.lost { animation: none; }
+    .av-out code, .av-card, .av-card b, .av-state, .av-when p:last-child { transition: none; }
+  }
+}
+
+@keyframes av-go {
+  0% { opacity: 0; transform: translate(0, 0); }
+  12%, 82% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--av-dx), var(--av-dy)); }
+}
+@keyframes av-bounce {
+  0% { opacity: 0; transform: translate(0, 0); }
+  8%, 90% { opacity: 1; }
+  44% { transform: translate(var(--av-dx), var(--av-dy)); }
+  56% { transform: translate(var(--av-mx), var(--av-my)); }
+  100% { opacity: 0; transform: translate(var(--av-ex), var(--av-ey)); }
+}
+@keyframes av-lost {
+  0% { opacity: 0; transform: translate(0, 0); }
+  12%, 60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--av-dx), var(--av-dy)); }
+}
+
+/* «Cambié el sistema operativo de una placa sin estar ahí»: el arranque de prueba, los quince minutos, los cargadores y el disco. Datos de los scripts de la instalación. */
+@layer components {
+  /* piezas comunes: monoespaciado adentro de los dibujos, notas, y el bloque de líneas de abajo */
+  svg.ink .pl-mono { font-family: var(--font-mono); font-size: 11.5px; fill: var(--color-ink); }
+  svg.ink .pl-mono.dim { fill: var(--color-ink-3); }
+  svg.ink .pl-mono.strong { font-weight: 600; }
+  svg.ink .pl-mono.small { font-size: 10.5px; }
+  svg.ink .pl-val { font-size: 12.5px; font-weight: 500; fill: var(--color-ink); }
+  svg.ink .pl-note { font-size: 12px; fill: var(--color-ink-2); }
+  svg.ink .pl-note.dim { fill: var(--color-ink-3); }
+  svg.ink .pl-note.bad { fill: var(--color-key); font-weight: 500; }
+  svg.ink .pl-note.ok { fill: var(--color-safe); font-weight: 500; }
+  .pl-tip { stroke: var(--color-ink-3); stroke-width: 1.25; fill: none; stroke-linecap: round; }
+  .pl-gap { fill: var(--fig-paper); }
+  .pl-out { margin-top: 9px; padding: 14px 18px 12px; border: 1px solid var(--color-rule-2); border-radius: 6px; background: var(--fig-paper); text-align: left; }
+  .pl-out code { display: block; background: none; padding: 0; border-radius: 0; font: 12px/1.55 var(--font-mono); color: var(--color-ink); white-space: pre-wrap; overflow-wrap: anywhere; transition: color 0.4s ease; }
+  .pl-kicker { margin: 0 0 6px; font: 11px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-3); }
+  .pl-kicker span { text-transform: none; letter-spacing: 0; }
+
+  /* placa-intento: la variable que cambia, dónde está la placa y la espera que corre */
+  .pl-hl { fill: var(--color-accent-soft); opacity: 0; }
+  .pl-hl.on { opacity: 1; }
+  .pl-here { fill: var(--color-ink); }
+  svg.ink .pl-heret { font-size: 11.5px; font-weight: 500; fill: var(--fig-node); }
+  .pl-track { fill: var(--color-rule-2); }
+  svg.ink .pl-count { fill: var(--color-ink); transform-box: fill-box; transform-origin: left center; animation: pl-count linear both; }
+
+  /* placa-guardia: lo que el timer lleva contado, el minuto quince y el archivo de confirmación */
+  .pl-span { stroke: var(--color-ink-3); stroke-width: 9; stroke-linecap: butt; fill: none; opacity: 0.3; }
+  .pl-fire { fill: var(--fig-node); stroke: var(--color-ink); stroke-width: 2; }
+  .pl-fire.on { fill: var(--color-ink); }
+  .pl-off { stroke: var(--color-ink); stroke-width: 1.5; stroke-linecap: round; fill: none; }
+  .pl-done { fill: var(--fig-node); stroke: var(--color-ink); stroke-width: 2; }
+  .pl-done.on { fill: var(--color-safe); stroke: var(--color-safe); }
+  .pl-file { fill: none; stroke: var(--color-ink-3); stroke-width: 1.25; stroke-dasharray: 2.5 2.5; stroke-linejoin: round; }
+  .pl-file.on { fill: var(--color-safe-soft); stroke: var(--color-safe); stroke-dasharray: none; stroke-width: 1.5; }
+  .pl-two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 4px 28px; }
+  .pl-conf[data-state="desactivado"] code { color: var(--color-ink-3); text-decoration: line-through; }
+  .pl-conf[data-state="pendiente"] code { color: var(--color-ink-3); }
+  .pl-conf code[data-hot="true"] { font-weight: 600; }
+
+  /* placa-cargadores: casillas del firmware y carpetas, en tinta cuando el arranque pasa por ellas */
+  .pl-cell { fill: var(--fig-node); stroke: var(--color-rule-2); stroke-width: 1.25; }
+  .pl-cell.on { stroke: var(--color-ink); stroke-width: 1.75; }
+  .pl-cell.ghost { fill: none; stroke-dasharray: 5 4; }
+
+  /* placa-disco: el contorno es la tabla, el relleno es el sistema de archivos, el rayado es ZimaOS */
+  .pl-disk { fill: var(--fig-node); stroke: var(--color-rule-2); stroke-width: 1; }
+  .pl-part { fill: none; stroke: var(--color-ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .pl-fs { fill: var(--color-ink); fill-opacity: 0.16; }
+  .pl-zone { fill: none; stroke: var(--color-ink-3); stroke-width: 1; }
+  .pl-hatch { fill: none; stroke: var(--color-ink-3); stroke-width: 1; opacity: 0.7; }
+  svg.ink .pl-over { font-size: 12px; fill: var(--color-ink-2); paint-order: stroke; stroke: var(--fig-node); stroke-width: 5px; stroke-linejoin: round; }
+  svg.ink .pl-n { font-family: var(--font-mono); font-size: 13px; font-weight: 600; fill: var(--color-ink); }
+  .pl-ring { fill: none; stroke: var(--color-ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .pl-parts, .pl-legend { margin: 0; padding: 0; list-style: none; }
+  .pl-parts li { display: grid; grid-template-columns: 3.2em 11em 7em minmax(0, 1fr); gap: 0 12px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--color-rule); font: 13px/1.45 var(--font-sans); color: var(--color-ink-2); }
+  .pl-parts b { font: 600 12px/1.45 var(--font-mono); color: var(--color-ink); white-space: nowrap; }
+  .pl-parts li[data-span="true"] b { grid-column: 1 / 3; }
+  .pl-parts .size { font-variant-numeric: tabular-nums; color: var(--color-ink); }
+  .pl-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--color-rule); font: 12px/1.45 var(--font-sans); color: var(--color-ink-3); }
+  .pl-legend li { display: inline-flex; align-items: center; gap: 7px; }
+  .fig-canvas .pl-legend svg { display: inline-block; width: 22px; height: 12px; flex: none; background: none; border: 0; border-radius: 0; overflow: visible; }
+
+  @container vt-fig (width < 600px) {
+    .pl-out { padding: 12px 12px 10px; }
+    .pl-out code { font-size: 11px; }
+    /* el rótulo o la línea ocupan dos renglones en casi todos los momentos: que el bloque no salte */
+    .pl-log { min-height: 80px; }
+    .pl-two { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .pl-two .pl-conf + .pl-conf { padding-top: 10px; border-top: 1px solid var(--color-rule); }
+    .pl-parts li { grid-template-columns: 2.6em minmax(0, 1fr) auto; }
+    .pl-parts .note { grid-column: 2 / -1; color: var(--color-ink-3); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    svg.ink .pl-count { animation: none; }
+    .pl-out code { transition: none; }
+  }
+}
+
+@keyframes pl-count {
+  from { transform: scaleX(0); }
+}
+
+/* Cómo llega un arreglo de seguridad a Debian (pydicom, CVE-2026-32711): la ruta que sale de la carpeta, las estaciones del parche, el debdiff línea por línea y qué te da cada sistema. Fechas y estados, de figures/pydicom.ts. */
+@layer components {
+  /* lo común: trazo fino a mano, el punto que viaja, líneas de llamada y el panel de abajo */
+  .pd-ink { fill: none; stroke: var(--color-ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .pd-ring { fill: none; stroke: var(--color-ink); stroke-width: 1.25; }
+  .pd-lead { fill: none; stroke: var(--color-ink-3); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+  :is([data-figure="pydicom-ruta"], [data-figure="pydicom-debdiff"]) .seg button { font-family: var(--font-mono); font-size: 13px; }
+  /* una versión de paquete (2.4.3-2) no se parte en el guion */
+  :is([data-figure="pydicom-estaciones"], [data-figure="pydicom-versiones"]) .fig-result code { white-space: nowrap; }
+  .pd-out { margin-top: 9px; padding: 14px 18px 12px; border: 1px solid var(--color-rule-2); border-radius: 6px; background: var(--fig-paper); text-align: left; font-size: 14px; line-height: 1.5; color: var(--color-ink-2); }
+  .pd-out code { background: none; padding: 0; border-radius: 0; font: 12.5px/1.5 var(--font-mono); color: var(--color-ink); overflow-wrap: anywhere; }
+  .pd-kicker, .pd-out dt { margin: 0 0 6px; font: 11px/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-3); }
+  .pd-kicker span { text-transform: none; letter-spacing: 0; color: var(--color-ink-2); }
+  .pd-out dl, .pd-out dd, .pd-out p, .pd-out ul { margin: 0; padding: 0; }
+
+  /* pydicom-ruta: el árbol, el borde de la carpeta y la ruta elegida */
+  .pd-bound { fill: var(--fig-node); fill-opacity: 0.45; stroke: var(--color-ink-3); stroke-width: 1.5; stroke-dasharray: 7 5; }
+  .pd-bound.out { stroke: var(--color-key); }
+  svg.ink .pd-boundt { font-size: 12px; fill: var(--color-ink-3); }
+  svg.ink .pd-boundt.out { fill: var(--color-key); }
+  .pd-edge { fill: none; stroke: var(--color-ink-3); stroke-width: 1.25; stroke-linejoin: round; }
+  .pd-route path { fill: none; stroke: var(--color-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .pd-route path.pd-jump { stroke-dasharray: 2 7; }
+  .pd-route.out path { stroke: var(--color-key); }
+  .pd-node.link .pd-ink { stroke: var(--color-ink-2); stroke-dasharray: 4 3; }
+  svg.ink .pd-name { font-family: var(--font-mono); font-size: 12px; fill: var(--color-ink); }
+  svg.ink .pd-node.ghost .pd-name { fill: var(--color-ink-3); }
+  .pd-dest { fill: none; stroke-width: 2; }
+  .pd-dest.ok { stroke: var(--color-safe); }
+  .pd-dest.bad { stroke: var(--color-key); }
+  .pd-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4px 22px; padding-bottom: 10px; border-bottom: 1px solid var(--color-rule); }
+  .pd-facts dd small { display: block; font-size: 12.5px; color: var(--color-ink-3); }
+  .pd-facts dd small[data-tone="bad"] { color: var(--color-key); font-weight: 500; }
+  .pd-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 4px 22px; padding-top: 10px; }
+  .pd-q { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 1px 0; }
+  .pd-q b { font-weight: 600; color: var(--color-ink); white-space: nowrap; }
+  .pd-q[data-dim="true"], .pd-q[data-dim="true"] b { color: var(--color-ink-3); font-weight: 400; }
+  .pd-out p.pd-verdict { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--color-rule-2); font-weight: 600; color: var(--color-ink); }
+  .pd-out p.pd-verdict[data-tone="bad"] { color: var(--color-key); }
+  .pd-out p.pd-verdict[data-tone="safe"], .pd-verdict[data-tone="safe"] code { color: var(--color-safe); font-weight: 600; }
+  .pd-out p.pd-note { margin-top: 2px; font-size: 13px; color: var(--color-ink-3); }
+  .pd-note code { font-size: 11.5px; color: var(--color-ink-2); }
+
+  /* pydicom-estaciones: la línea, las estaciones y las tres ramas */
+  svg.ink .pd-stn { font-size: 12px; fill: var(--color-ink-3); }
+  svg.ink .pd-st.on .pd-stn { fill: var(--color-ink); font-weight: 500; }
+  .pd-stop { fill: var(--fig-node); stroke: var(--color-ink-3); stroke-width: 1.5; }
+  .pd-st.on .pd-stop { fill: var(--color-ink); stroke: var(--color-ink); }
+  .pd-st.pend .pd-stop { fill: var(--fig-paper); stroke-dasharray: 2.5 2.5; }
+  svg.ink .pd-branch { font-size: 13px; fill: var(--color-ink-2); }
+  svg.ink .pd-ver { font-family: var(--font-mono); font-size: 14px; font-weight: 500; fill: var(--color-ink); }
+  .pd-tag { fill: var(--fig-node); stroke-width: 1.25; }
+  .pd-tag.vulnerable { stroke: var(--color-key); }
+  .pd-tag.fixed { stroke: var(--color-safe); }
+  svg.ink .pd-tagt { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; }
+  svg.ink .pd-tagt.vulnerable { fill: var(--color-key); }
+  svg.ink .pd-tagt.fixed { fill: var(--color-safe); }
+  [data-figure="pydicom-estaciones"] .scrub output { min-width: 11.5em; }
+
+  /* pydicom-debdiff: un cuadrito por línea */
+  .pd-file { cursor: pointer; }
+  .pd-hit { fill: transparent; stroke: none; }
+  .pd-mark { stroke-width: 1; }
+  .pd-mark.mine { fill: var(--color-ink); stroke: var(--color-ink); }
+  .pd-mark.fix { fill: var(--fig-node); stroke: var(--color-ink-3); }
+  .pd-mark.rest { fill: none; stroke: var(--color-ink-3); stroke-dasharray: 1.5 1.5; }
+  svg.ink .pd-filen { font-family: var(--font-mono); font-size: 11px; fill: var(--color-ink-3); }
+  svg.ink .pd-file.on .pd-filen { fill: var(--color-ink); font-weight: 600; }
+  svg.ink .pd-note-mine { font-size: 12px; font-weight: 600; fill: var(--color-ink); }
+  .pd-pre { margin: 0; padding: 0; background: none; font: 12px/1.55 var(--font-mono); color: var(--color-ink-2); white-space: pre-wrap; overflow-wrap: anywhere; animation: pd-in 0.45s var(--fig-ease-out) both; }
+  .pd-ln { display: block; min-height: 1.55em; padding-left: 9px; border-left: 2px solid transparent; }
+  .pd-ln[data-mine="true"] { color: var(--color-ink); font-weight: 600; border-left-color: var(--color-ink); }
+  .pd-ln[data-gap="true"] { color: var(--color-ink-3); }
+  .pd-out p.pd-partsk { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--color-rule); }
+  .pd-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1px 28px; list-style: none; }
+  .pd-parts li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; font: 12px/1.6 var(--font-mono); }
+  .pd-parts li span { min-width: 0; overflow-wrap: anywhere; }
+  .pd-parts b { font-weight: 600; color: var(--color-ink); }
+
+  /* pydicom-versiones: la regla de versiones y la etiqueta de lo que te da apt */
+  svg.ink .pd-vern { font-family: var(--font-mono); font-size: 12px; fill: var(--color-ink-2); }
+  svg.ink .pd-tick.ok .pd-vern { fill: var(--color-ink); font-weight: 600; }
+  svg.ink .pd-fixt { font-size: 11.5px; font-weight: 600; fill: var(--color-safe); }
+  .pd-check { fill: none; stroke: var(--color-safe); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pd-stem { fill: none; stroke: var(--color-ink-3); stroke-width: 1.25; }
+  .pd-pin { stroke-width: 2; }
+  .pd-pin.vulnerable { fill: var(--color-key); stroke: var(--color-key); }
+  .pd-pin.fixed { fill: var(--color-safe); stroke: var(--color-safe); }
+  .pd-flag.hyp .pd-ink { stroke-dasharray: 5 4; }
+  svg.ink .pd-pkg { font-family: var(--font-mono); font-size: 14px; font-weight: 600; fill: var(--color-ink); }
+  svg.ink .pd-state { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+  svg.ink .pd-flag.vulnerable .pd-state { fill: var(--color-key); }
+  svg.ink .pd-flag.fixed .pd-state { fill: var(--color-safe); }
+  .pd-card[data-hyp="true"] { border-style: dashed; border-color: var(--color-ink-3); }
+  .pd-rows > div { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 2px 18px; align-items: baseline; padding: 5px 0; border-top: 1px solid var(--color-rule); }
+  .pd-rows dt { margin: 0; font: inherit; letter-spacing: 0; text-transform: none; color: var(--color-ink-2); }
+  .pd-rows dt code { font-size: 12px; color: var(--color-ink-2); }
+  .pd-rows dd { color: var(--color-ink); }
+  .pd-rows dd small { display: block; font-size: 12.5px; color: var(--color-ink-3); }
+  .pd-rows > div[data-tone="bad"] dd > code { color: var(--color-key); font-weight: 600; }
+  .pd-rows > div[data-tone="safe"] dd > code { color: var(--color-safe); font-weight: 600; }
+
+  @container vt-fig (width < 600px) {
+    .pd-out { padding: 12px 12px 10px; }
+    .pd-facts, .pd-cols { grid-template-columns: minmax(0, 1fr); }
+    .pd-cols > div + div { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--color-rule); }
+    /* el código no corta (se desliza de costado); lo demás sí */
+    .pd-pre { font-size: 11px; overflow-x: auto; }
+    .pd-ln[data-code="true"] { white-space: pre; overflow-wrap: normal; }
+    .pd-rows > div { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pd-pre { animation: none; }
+  }
+}
+
+@keyframes pd-in {
+  from { opacity: 0; }
+}

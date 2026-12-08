@@ -1974,5 +1974,847 @@ export const copy = {
           "Reconstruirla es una decisión y se pide a mano: <code>apply -replace</code> la cambia por una con la imagen nueva, y Terraform pide confirmarlo.",
       },
     },
+    /**
+     * El driver del deck USB (VT-Ragnaros). Los bytes, los números y los nombres
+     * salen de ragnaros/protocol.py e inputmap.py, de sus tests y de udev/; el
+     * tamaño del JPEG, de pasar el ícono de ejemplo por el código del repo. Nada
+     * es una captura del cable. Lo que el código no mira (los bytes 3 a 8 de un
+     * reporte, el byte 10 en un giro) las figuras no lo muestran.
+     */
+    ragnarosPaquetes: {
+      program: { title: "tu programa", sub: "un ícono en JPEG", size: "112×112", bytes: "2525 bytes" },
+      cable: "endpoint 0x03",
+      /** El rótulo de cada paquete en la fila que cuenta los que llegaron */
+      tray: { bat: "BAT", jpeg: "JPEG", stp: "STP" },
+      keys: "Tecla que se dibuja",
+      keyLabel: (k: number) => `tecla ${k}`,
+      pick: "Elegí una tecla.",
+      picked: (k: number, slot: number) => `tecla ${k} · slot ${slot}`,
+      packet: (n: number, size: number) => `Paquete ${n} · ${size} bytes`,
+      /** Qué es cada tramo de bytes */
+      groups: {
+        crt: "CRT y dos ceros",
+        bat: "BAT y dos ceros",
+        size: (n: number) => `el largo, ${n}`,
+        slot: (slot: number) => `slot ${slot} más uno`,
+        soi: "empieza el JPEG",
+        stp: "STP",
+      },
+      /** Lo que el paquete lleva y no se muestra byte por byte */
+      rest: {
+        more: (n: number) => `y ${n} bytes más de la imagen`,
+        image: (n: number) => `${n} bytes de la imagen`,
+        zeros: (n: number) => `${n} ceros`,
+      },
+      steps: {
+        bat: "<code>BAT</code> anuncia la imagen. Lleva el largo en dos bytes y, al final, el slot más uno. La tecla sigue apagada.",
+        first: "El primer pedazo del JPEG. Son 1024 bytes y empiezan con <code>FF D8</code>.",
+        middle: "El segundo pedazo, otros 1024 bytes.",
+        last: (n: number) => `El último pedazo trae los ${n} bytes que faltaban. El resto del paquete son ceros.`,
+        stp: "<code>STP</code> le dice al deck que la muestre. Recién ahora se prende la tecla.",
+      },
+      play: "Mandar los cinco",
+      again: "Otra vez",
+    },
+    ragnarosSlots: {
+      turnLabel: "La imagen va:",
+      turn: "Cómo se manda la imagen",
+      turns: { girada: "girada 180°", derecha: "sin girar" },
+      /** Arriba de la fila de slots; la corta es para el celular */
+      legend: "Cada slot y el byte que va en el paquete, que es el slot más uno.",
+      legendShort: "Cada slot y su byte en el paquete.",
+      slot: "slot",
+      key: "tecla",
+      keys: "Teclas del deck",
+      keyLabel: (k: number, slot: number) => `tecla ${k}, muestra el slot ${slot}`,
+      rows: { top: "fila de arriba", bottom: "fila de abajo" },
+      play: "Pintar los diez slots",
+      again: "Otra vez",
+      results: {
+        painting: (slot: number, key: number, row: string) => `El slot ${slot} aparece en la tecla ${key}, en la ${row}.`,
+        picked: (key: number, row: string, slot: number, byte: string, wire: number) =>
+          `La tecla ${key}, en la ${row}, es el slot ${slot}. En el paquete va <code>${byte}</code>, que es ${wire}.`,
+        flipped: "Sin girar la imagen, el número queda cabeza abajo.",
+      },
+    },
+    ragnarosBytes: {
+      cable: "endpoint 0x82",
+      keys: "Teclas",
+      keyLabel: (k: number) => `tecla ${k}`,
+      strip: "Tira táctil",
+      panel: "panel",
+      panelLabel: (i: number) => `panel ${i} de la tira. Con las flechas, deslizar.`,
+      knobs: "Perillas",
+      knobLabel: (i: number) => `perilla ${i}. Con las flechas, girar.`,
+      report: "Reporte",
+      reportLabel: "Bytes del reporte:",
+      /** Qué es cada tramo del reporte */
+      legend: {
+        ack: { range: "0 a 2", yes: "ACK", no: "no dice ACK" },
+        skip: { range: "3 a 8", text: "el driver no los lee" },
+        code: { range: "9", text: "qué tocaste" },
+        state: { range: "10", text: "el estado", unread: "acá no se mira" },
+      },
+      event: "Evento",
+      /** Antes de que el lector toque algo: el dibujo arranca con la tecla 0 apretada */
+      hint: "Tocá una tecla, una perilla o la tira. El dibujo arranca con la tecla 0 apretada.",
+      sides: { left: "izquierda", right: "derecha" },
+      presetsLabel: "Otros reportes",
+      presetsHint: "También:",
+      presets: { swipeLeft: "deslizar ←", swipeRight: "deslizar →", noAck: "sin ACK", unknown: "código 77" },
+      results: {
+        keyDown: (k: number) => `Apretaste la tecla ${k}. El byte 9 es la tecla más uno y el byte 10 vale <code>01</code>.`,
+        keyUp: (k: number) => `Soltaste la tecla ${k}. El código es el mismo y el byte 10 vuelve a <code>00</code>.`,
+        knob: (i: number, side: string) => `Giraste la perilla ${i} un paso a la ${side}. Cada sentido tiene su código y el byte 10 no se mira.`,
+        knobDown: (i: number) => `Apretaste la perilla ${i}. Tiene otro código que el giro.`,
+        knobUp: (i: number) => `Soltaste la perilla ${i}.`,
+        panelDown: (i: number) => `Tocaste el panel ${i} de la tira.`,
+        panelUp: (i: number) => `Levantaste el dedo del panel ${i}.`,
+        swipe: (side: string) => `Deslizaste la tira a la ${side}. Es un solo evento y el byte 10 no se mira.`,
+        noAck: "Once bytes en cero. No empiezan con <code>ACK</code> y el driver los descarta.",
+        unknown: "El código <code>77</code> no está en la tabla. El driver lo devuelve como <code>unknown</code>.",
+      },
+    },
+    ragnarosQuirk: {
+      kernel: { title: "el kernel", tag: "usbhid", sub: "HID genérico" },
+      deck: { title: "el deck", id: "0200:3001" },
+      interfaces: ["interfaz 0", "interfaz 1"],
+      driver: "driver",
+      /** Lo que queda como driver de una interfaz */
+      drivers: { usbhid: "usbhid", none: "ninguno", usbfs: "usbfs" },
+      /** Los dos endpoints de la interfaz 0 que usa el driver */
+      endpoints: [
+        { addr: "0x03", line: "salida · interrupt · 1024 bytes", use: "comandos e imágenes" },
+        { addr: "0x82", line: "entrada · interrupt · 512 bytes", use: "teclas, perillas y tira" },
+      ],
+      program: { title: "tu programa", sub: "el daemon", access: "abre el aparato", root: "con root", user: "sin root" },
+      /** Las dos líneas, tal cual están en udev/ del repo */
+      conf: {
+        pending: "todavía no",
+        quirk: { where: "El quirk de usbhid", line: "options usbhid quirks=0x0200:0x3001:0x00000004" },
+        udev: {
+          where: "La regla de udev",
+          line: 'SUBSYSTEM=="usb", ATTR{idVendor}=="0200", ATTR{idProduct}=="3001", GROUP="plugdev", MODE="0660", TAG+="uaccess"',
+        },
+      },
+      steps: [
+        "Recién enchufado. El kernel lo toma como HID genérico y <code>usbhid</code> queda como driver de las dos interfaces.",
+        "El quirk le dice a <code>usbhid</code> que ignore este aparato. Se aplica cuando el módulo carga, y por eso hay que reiniciar. Las interfaces quedan sin driver.",
+        "La regla de udev le da acceso al usuario que tiene la sesión abierta. Ya no hace falta root para abrir el aparato.",
+        "El daemon reclama las dos interfaces con libusb y el driver pasa a ser <code>usbfs</code>. Por <code>0x03</code> salen comandos e imágenes y por <code>0x82</code> vuelven teclas, perillas y tira.",
+      ],
+    },
+    /**
+     * La nota del secreto que se lee una sola vez (VT-SecretShare, commit 6f23803).
+     * `secretsharePagina` son los textos de la propia página, copiados de
+     * web/i18n.js en español. Los nombres de campos, los pedidos, los códigos y
+     * el script están en figures/secretshare.ts. El servidor de las cuatro
+     * figuras es un dibujo: ninguna hace un pedido.
+     */
+    secretsharePagina: {
+      ttlLegend: "Vence en",
+      ttls: { 600: "10 min", 3600: "1 hora", 86400: "1 día", 604800: "7 días" },
+      create: "Crear link",
+      creating: "Cifrando…",
+      again: "Crear otro",
+      empty: "Pegá o escribí un secreto primero.",
+      reveal: "Mostrar secreto",
+      revealing: "Descifrando…",
+      /** Lo que muestra la página que abre el link, por estado (web/view.js) */
+      states: {
+        ready: { title: "Te compartieron un secreto.", lede: "Se puede abrir una sola vez. Al mostrarlo se borra del servidor." },
+        revealed: {
+          title: "Este es el secreto.",
+          lede: "Ya se borró del servidor. Copialo antes de cerrar esta pestaña: el link no vuelve a funcionar.",
+        },
+        gone: {
+          title: "Este secreto ya no existe.",
+          lede: "Ya lo abrieron, venció o el link no es el correcto. Pedile a quien te lo mandó que cree uno nuevo.",
+        },
+        badlink: {
+          title: "A este link le falta la clave.",
+          lede: "La clave es lo que va después del # y se cortó al copiarlo. El secreto sigue intacto: pedí el link completo.",
+        },
+        wrongkey: {
+          title: "La clave del link no coincide.",
+          lede: "El secreto no se abrió y sigue intacto. Revisá que hayas copiado el link completo.",
+        },
+        undecryptable: {
+          title: "No se pudo descifrar.",
+          lede: "El link no traía la clave correcta y el secreto ya se borró del servidor. Pedí uno nuevo.",
+        },
+      },
+      /** «vence en 1 día», como en la propia página */
+      expires: (ttl: string) => `vence en ${ttl}`,
+    },
+    secretshareCarriles: {
+      field: "Secreto de prueba",
+      warn: "Es una figura: no pegues una contraseña de verdad.",
+      noCrypto: "Este navegador no deja cifrar en esta página: queda el ejemplo fijo.",
+      browser: "tu navegador",
+      server: "el servidor",
+      net: "la red",
+      go: "Go",
+      redis: "Redis",
+      key: "clave",
+      keySub: "AES-256-GCM · 32 bytes",
+      stays: "no sale del navegador",
+      encrypts: "cifra",
+      cipher: "texto cifrado",
+      iv: "IV, 12 bytes",
+      sealed: "cifrado y etiqueta",
+      bytes: (secret: number, total: number) => `12 + ${secret} + 16 = ${total} bytes`,
+      hash: "hash del verificador",
+      derive: "HKDF-SHA256, después SHA-256",
+      set: "SET",
+      /** El rótulo de lo que muestra el recuadro de abajo en cada paso */
+      panel: [
+        "La clave, entera",
+        "El texto cifrado, en base64",
+        "El hash del verificador",
+        "El pedido",
+        "Lo que Go le manda a Redis",
+        "El link",
+      ],
+      has: {
+        title: "Lo que tiene el servidor",
+        items: { cipher: "el texto cifrado", hash: "el hash del verificador", ttl: "el vencimiento", id: "el id" },
+      },
+      hasNot: { title: "Lo que no tiene", items: ["el secreto", "la clave"] },
+      steps: [
+        "El navegador genera una clave de AES-256-GCM. Son 32 bytes y es nueva para este secreto.",
+        "Con esa clave cifra el secreto. Adelante van los 12 bytes del IV. Después, el texto cifrado con su etiqueta de 16 bytes.",
+        "De la clave deriva otro valor, el verificador, con HKDF-SHA256. Al servidor le va a mandar solo su SHA-256.",
+        "Sale <code>POST /api/secret</code> con tres campos. La clave no va en el pedido.",
+        "Go le pone un id de 16 bytes al azar y lo guarda en Redis con un solo comando.",
+        "Vuelve un <code>201</code> con el id. El navegador arma el link y pone la clave después del <code>#</code>.",
+      ],
+    },
+    secretshareLink: {
+      browser: "el navegador de quien abre el link",
+      bar: "Las partes del link",
+      /** Las tres partes del link: qué son y quién las conoce */
+      parts: {
+        path: { name: "la página", says: "Es la página que muestra secretos. Es la misma para todos los links." },
+        id: { name: "el id", says: "Son 16 bytes al azar que pone el servidor al guardar. Lo conocen el navegador y el servidor." },
+        key: {
+          name: "la clave",
+          says: "Son 32 bytes en 43 caracteres. La genera el navegador de quien crea el secreto y el servidor no la recibe.",
+        },
+      },
+      partLabel: (text: string, name: string) => `${text}, ${name}`,
+      stays: "no viaja",
+      memory: "memoria de esta pestaña (sessionStorage)",
+      history: "historial:",
+      net: "la red",
+      server: "Lo que le llegó al servidor",
+      nothing: "todavía nada",
+      noKey: "Ninguno trae la clave.",
+      steps: [
+        "Pegás el link en la barra. Todavía no salió ningún pedido.",
+        "El navegador pide la página con <code>GET /s/k2Lq…</code>. Lo que sigue al <code>#</code> se queda en la barra.",
+        "La página lee la clave, la guarda en la memoria de esa pestaña y la saca de la barra. La entrada del historial pasa a ser <code>/s/k2Lq…</code>.",
+        "La página pregunta si el secreto sigue vivo. Vuelven <code>alive</code>, <code>ttl_seconds</code> y <code>expires_at</code>, y aparece el botón.",
+      ],
+    },
+    secretshareCarrera: {
+      browsers: ["Navegador A", "Navegador B"],
+      letters: ["A", "B"],
+      redis: "Redis",
+      queue: "en fila",
+      script: "El script, dentro de Redis",
+      /** La columna de cada corrida, al lado del script: la primera, la segunda y, con 32, todas las demás */
+      tags: { first: "1.º", second: "2.º", rest: (n: number) => `×${n}` },
+      many: "32 pedidos a la vez",
+      winners: "ganadores:",
+      lost: "404:",
+      play: "Abrir los dos a la vez",
+      playMany: "32 a la vez",
+      reset: "Volver a empezar",
+      results: {
+        idle: "Los dos navegadores tienen el mismo link. Cada uno va a mandar <code>POST /api/secret/k2Lq…/reveal</code>.",
+        sent: "Los dos pedidos salen juntos. Redis los pone en fila y corre el script entero para uno antes de empezar con el otro.",
+        first: (who: string) => `Primero corre el pedido de ${who}. El script lee el valor, compara el verificador, borra y devuelve el texto cifrado.`,
+        second: (who: string) => `Ahora corre el pedido de ${who}. El <code>GET</code> ya no trae nada y el script devuelve <code>{0, ''}</code>.`,
+        done: (first: string, second: string) =>
+          `${first} recibió <code>200</code> con el texto cifrado. ${second} recibió <code>404</code>: <code>this secret is gone - wrong link, expired, or already viewed</code>.`,
+        manyRunning: "Salen 32 pedidos a la vez sobre el mismo secreto. El script corre 32 veces, de a una.",
+        manyDone: "De los 32, uno recibió <code>200</code> y los otros 31, <code>404</code>. Es lo que exigen los tests del repo.",
+      },
+    },
+    secretshareClave: {
+      browser: "el navegador de quien abre el link",
+      link: {
+        label: "Qué le pasó al link",
+        legend: "El link llegó:",
+        options: { entero: "entero", cambiado: "con un carácter cambiado", cortado: "cortado" },
+      },
+      made: {
+        label: "Cómo se creó el secreto",
+        legend: "El secreto se creó:",
+        options: { verificador: "con verificador", sin: "sin verificador" },
+      },
+      redis: "Redis",
+      /** Cómo quedó la fila de Redis */
+      row: { alive: "sigue ahí", intact: "sigue intacto", read: "leído y borrado", burned: "borrado sin leerse", gone: "ya no está" },
+      panel: {
+        request: "Pedido",
+        script: "Script",
+        answer: "Respuesta",
+        waiting: "sale cuando tocás el botón",
+        dash: "—",
+        noRequest: "ninguno",
+        noScript: "no corrió",
+        noAnswer: "no hubo",
+        lineLabel: (n: number) => `línea ${n}`,
+      },
+      reset: "Volver a empezar",
+      results: {
+        ready: "El link y el secreto están como elegiste arriba. Tocá «Mostrar secreto» en el dibujo.",
+        wrongkey: "El script comparó el hash del verificador antes de borrar y no coincidió. El secreto sigue en Redis: elegí «entero» y se abre.",
+        revealed: "La clave coincide. El script borró el secreto y devolvió el texto cifrado, y el navegador lo descifró.",
+        revealedLegacy: "Sin verificador el script no compara nada. Borró el secreto y devolvió el texto cifrado, y con la clave entera el navegador lo descifró.",
+        undecryptable: "<bad>El secreto se borró y nadie lo leyó.</bad> Sin verificador el script borra con cualquier clave, y esta no lo descifra.",
+        badlink: "A la clave le faltan caracteres. La página lo ve sola y no pide nada: el secreto sigue en Redis.",
+        badlinkLegacy:
+          "A la clave le faltan caracteres. La página lo ve sola y no pide nada. Con <code>curl</code>, sin la página, ese secreto se quema con el primer <code>POST</code>.",
+        gone: "Ese secreto ya no está. La página pregunta antes de mostrar el botón y recibe un <code>404</code>. «Volver a empezar» crea otro.",
+      },
+    },
+    /* «Tu monitor no puede vivir en el servidor que vigila»: las cuatro figuras avisa-*. Nombres, hora y mensajes del ejemplo de homelab-blueprint. */
+    avisaRecorrido: {
+      outcome: "Cómo sale el backup",
+      outcomeLabel: "El backup:",
+      outcomes: { falla: "falla", bien: "sale bien" },
+      lanes: { cron: "cron", wrapper: "run-and-report.sh", backup: "backup_snapshot.sh", gatus: "Gatus", relay: "relay", vos: "vos" },
+      /** Rótulo corto de cada tramo, sobre su flecha */
+      hops: {
+        falla: ["02:30, backup-app-a", "lo corre y guarda stderr", "exit 1: DUMP_CMD failed", "success=false", "sale con 1", "alerta de falla", "mensaje"],
+        bien: ["02:30, backup-app-a", "lo corre y guarda stderr", "exit 0", "success=true", "sale con 0", "sin alerta", "sin mensaje"],
+      },
+      received: { title: "Lo que recibe Gatus", pending: "todavía nada" },
+      chat: { title: "Lo que llega al chat", pending: "todavía nada", none: "Nada. El backup salió bien y no hay alerta." },
+      steps: {
+        falla: [
+          "A las 02:30 cron corre la línea del backup. Lo que arranca es <code>run-and-report.sh</code>, con la clave <code>backup-app-a</code>.",
+          "El script corre <code>backup_snapshot.sh</code> y se guarda su salida de error.",
+          "Falla el volcado de la base. El backup termina con <bad>exit 1</bad> y deja <code>DUMP_CMD failed</code> en la salida de error.",
+          "El script le manda el resultado a Gatus. Va <code>success=false</code> y el final de ese error.",
+          "Después termina con el mismo código que el backup. Cron y el log ven la falla de siempre.",
+          "Gatus pone el trabajo en rojo y manda la alerta al relay.",
+          "El relay la reenvía al chat. Te llega el nombre del trabajo y el error.",
+        ],
+        bien: [
+          "A las 02:30 cron corre la línea del backup. Lo que arranca es <code>run-and-report.sh</code>, con la clave <code>backup-app-a</code>.",
+          "El script corre <code>backup_snapshot.sh</code> y se guarda su salida de error.",
+          "El backup termina bien, con <code>exit 0</code>.",
+          "El script avisa igual. A Gatus le llega <code>success=true</code>.",
+          "Después termina con el mismo código que el backup, que es 0.",
+          "Gatus anota que el trabajo corrió. No hay alerta.",
+          "Al chat no llega nada.",
+        ],
+      },
+      play: "Ver los siete",
+      again: "Otra vez",
+    },
+    avisaRespuestas: {
+      reply: "Qué contesta el monitor",
+      replyLabel: "El monitor contesta:",
+      replies: { ok: "2xx", "404": "404", auth: "401 o 403", none: "nada" },
+      /** Lo que se lee sobre la flecha de vuelta */
+      codes: { ok: "2xx", "404": "404", auth: "401 o 403", none: "sin respuesta" },
+      job: { title: "el trabajo", sub: "avisa cómo le fue" },
+      push: "aviso",
+      monitor: { title: "Gatus", sub: "el tablero", down: "no contesta" },
+      /** Cómo se ve el trabajo en el tablero */
+      row: { fresh: "en verde", stale: "sin avisos", missing: "no figura" },
+      log: "En el log del servidor",
+      exits: "El trabajo termina con su propio código. El script que avisa termina siempre con 0.",
+      results: {
+        ok: "El aviso llega. El trabajo figura en verde y el plazo queda cubierto.",
+        "404": "El monitor no conoce esa clave. <bad>El trabajo no figura</bad> y no hay nada que se pueda poner rojo. Lo frena antes el chequeo de CI.",
+        auth: "El monitor rechaza el token. El trabajo figura y no recibe nada. Se pone rojo cuando vence el plazo.",
+        none: "El monitor no contesta y no hay tablero que mirar. Cuando vuelve, el plazo vencido marca el trabajo.",
+      },
+    },
+    avisaMapa: {
+      house: "RED DE CASA",
+      outside: "AFUERA",
+      boxes: {
+        servidor: { title: "servidor", sub: "servicios y trabajos" },
+        monitor: { title: "monitor", sub: "Gatus, en otro hardware" },
+        relay: { title: "relay", sub: "función serverless" },
+      },
+      you: { title: "vos", sub: "el chat" },
+      power: "internet y luz",
+      edges: { resultados: "resultados (push)", chequeos: "chequeos (pull)", alertas: "alertas", latido: "latido", mensaje: "mensaje" },
+      pick: "Qué sacás del mapa",
+      pickLabel: "Sacás:",
+      pieces: { nada: "nada", servidor: "el servidor", monitor: "el monitor", casa: "internet o la luz", relay: "el relay" },
+      /** aria-label de lo que se puede tocar en el dibujo */
+      hit: (name: string, gone: boolean) => (gone ? `${name}, sacado. Tocá para volver a ponerlo.` : `Sacar ${name}`),
+      who: "Quién se entera",
+      blind: "Qué queda sin vigilar",
+      all: "Con todo en su lugar, cada flecha es alguien mirando a alguien.",
+      results: {
+        servidor: {
+          who: "El monitor. Sus chequeos fallan y la alerta sale por el relay.",
+          blind: "Nada. Los trabajos que no corran vencen su plazo.",
+        },
+        monitor: {
+          who: "El relay. Dejaron de llegar los latidos.",
+          blind: "El servidor y sus trabajos, hasta que el monitor vuelva. Sus avisos quedan en un log.",
+        },
+        casa: {
+          who: "El relay. Dejaron de llegar los latidos.",
+          blind: "Todo lo de adentro. No queda nada que pueda avisar.",
+        },
+        relay: {
+          who: "Nadie. El repo no publica quién vigila al relay.",
+          blind: "El aviso. El repo lo anota como costo: una dependencia externa.",
+        },
+      },
+    },
+    avisaTablero: {
+      pick: "Qué se rompe",
+      pickLabel: "Qué se rompe:",
+      breaks: {
+        falla: "falla el backup",
+        nocorre: "no corre el backup",
+        servidor: "se apaga el servidor",
+        monitor: "se apaga el monitor",
+        casa: "se corta internet o la luz",
+      },
+      groups: { inside: "EN EL MONITOR", outside: "AFUERA DE CASA" },
+      lamps: { aviso: "Aviso del trabajo", plazo: "Plazo del trabajo", chequeos: "Chequeos del monitor", latido: "Latido al relay" },
+      /** Quién mira en cada caso */
+      homes: { aviso: "en cada corrida", plazo: "30 horas", chequeos: "cada 2 minutos", latido: "lo mira el relay" },
+      /** Lo que dice cada luz. Dos renglones en la figura ancha, uno en la angosta. */
+      say: {
+        quiet: ["sin novedad"],
+        silent: ["nadie avisó"],
+        down: ["vive en el monitor"],
+        blind: ["no tiene cómo avisar"],
+        aviso: ["rojo esa noche,", "con el motivo"],
+        plazo: ["no update received"],
+        probing: (n: number) => [`${n} de 3 fallados`],
+        chequeos: ["tres chequeos", "seguidos fallados"],
+        warn: ["aviso"],
+        crit: ["crítico"],
+        ok: ["una sola recuperación"],
+      },
+      when: {
+        title: "Cuándo te enterás",
+        notYet: "Todavía no se enteró nadie.",
+        seen: {
+          falla: "Esa misma noche, con el motivo.",
+          nocorre: "Cuando vence el plazo de 30 horas sin avisos.",
+          servidor: "Al tercer chequeo fallado. Hay uno cada dos minutos.",
+          monitor: "En minutos. El repo no publica los umbrales del relay.",
+          casa: "En minutos. El repo no publica los umbrales del relay.",
+        },
+      },
+      moments: {
+        falla: [
+          "Antes de romper nada. Todo anda y ninguna luz tiene algo para decir.",
+          "Son las 02:30 y el backup falla. Lo cuenta su propio aviso. El trabajo queda <bad>rojo esa noche</bad>, con el motivo.",
+        ],
+        nocorre: [
+          "Antes de romper nada. Todo anda y ninguna luz tiene algo para decir.",
+          "Son las 02:30 y el backup no corre. La máquina estaba apagada, borraron la línea de cron o deshabilitaron el timer. Nadie avisa y las luces siguen igual.",
+          "Vence el plazo de 30 horas sin avisos. Gatus pone el trabajo en <bad>rojo</bad>, con <code>no update received</code>.",
+        ],
+        servidor: [
+          "Antes de romper nada. Todo anda y ninguna luz tiene algo para decir.",
+          "Se apaga el servidor. El monitor lo chequea cada dos minutos y el primer chequeo falla.",
+          "Dos minutos después falla el segundo.",
+          "Falla el tercero seguido y <bad>sale la alerta</bad>.",
+          "Si a las 02:30 sigue apagado, el backup no corre. Cuando vence su plazo, esa luz también se prende.",
+        ],
+        monitor: [
+          "Antes de romper nada. Todo anda y ninguna luz tiene algo para decir.",
+          "Se apaga el monitor. Las tres primeras luces viven ahí y se apagan con él.",
+          "Al relay dejan de llegarle los latidos y manda un <bad>aviso</bad>.",
+          "Siguen sin llegar. Manda uno <bad>crítico</bad>.",
+          "Vuelve el monitor y llega un latido. El relay manda una sola recuperación.",
+        ],
+        casa: [
+          "Antes de romper nada. Todo anda y ninguna luz tiene algo para decir.",
+          "Se corta internet o la luz. Adentro no queda nada que pueda avisar.",
+          "Al relay dejan de llegarle los latidos y manda un <bad>aviso</bad>.",
+          "Siguen sin llegar. Manda uno <bad>crítico</bad>.",
+          "Vuelve la conexión y llega un latido. El relay manda una sola recuperación.",
+        ],
+      },
+    },
+    /*
+     * «Cambié el sistema operativo de una placa sin estar ahí»: el arranque de
+     * prueba, los quince minutos para confirmar, los cargadores y el disco.
+     * Variables, unidades, comandos y tamaños de los scripts de la instalación.
+     * Sin direcciones, nombres de máquina, sectores ni identificadores.
+     */
+    placaIntento: {
+      caseLabel: "En el arranque de prueba:",
+      caseAria: "Qué pasa en el arranque de prueba",
+      cases: {
+        confirma: "Arranca y confirmo",
+        panic: "Kernel panic",
+        emergencia: "Shell de emergencia",
+        sinRed: "La red no levanta",
+      },
+      env: { title: "Entorno de GRUB", order: 'ORDER="B A"', ok: "B_OK=1", attempt: (n: number) => `B_TRY=${n}` },
+      link: "lee y guarda",
+      grub: {
+        title: "GRUB de ZimaOS",
+        idle: "todavía sin reiniciar",
+        pick: (n: number, slot: string) => `arranque ${n} · elige ${slot}`,
+      },
+      slotA: { title: "Slot A · ZimaOS", sub: "no se toca" },
+      slotB: { title: "Slot B · Arch", trial: "a prueba", ok: "confirmado", was: "en el arranque 1" },
+      here: "la placa",
+      /** Lo que se lee adentro del slot B en cada momento */
+      notes: {
+        armado: "recién instalado",
+        sshContesta: "SSH contesta",
+        confirmado: "confirmaste por SSH",
+        contado: "arranca otra vez",
+        enCero: "contador en cero",
+        panic: "kernel panic",
+        emergencia: "shell de emergencia",
+        sinRed: "arrancó sin red",
+      },
+      /** La espera que corre en la barra: los diez segundos de panic=10 y los quince minutos del timer */
+      count: { panic: "10 s", sinRed: "15:00" },
+      /** La línea que explica lo que está pasando */
+      log: {
+        armado: {
+          where: "El script deja armado un solo intento",
+          line: 'grub-editenv /mnt/boot/EFI/BOOT/grubenv set ORDER="B A" B_OK=1 B_TRY=2',
+        },
+        sshContesta: { where: "Lo primero que corrés al entrar", line: "touch /var/lib/boot-guard/confirmed" },
+        confirmado: {
+          where: "Y el contador vuelve a cero",
+          line: 'grub-editenv /efi/EFI/BOOT/grubenv set B_TRY=0 B_OK=1 ORDER="B A"',
+        },
+        contado: { where: "GRUB cuenta cada arranque", line: "B_TRY=1" },
+        enCero: {
+          where: "Un servicio, en cada arranque bueno",
+          line: "grub-editenv /efi/EFI/BOOT/grubenv set B_TRY=0 B_OK=1",
+        },
+        panic: { where: "Parámetro del kernel", line: "panic=10" },
+        emergencia: {
+          where: "emergency.service, mientras dura la prueba",
+          line: "ExecStart=/usr/bin/systemctl --force reboot",
+        },
+        sinRed: { where: "boot-guard.service, a los quince minutos", line: "ExecStart=/usr/bin/systemctl reboot" },
+      },
+      result: {
+        armado:
+          "Todavía no reiniciaste. La placa está en ZimaOS y <code>B_TRY=2</code> deja un solo intento para el slot B.",
+        sshContesta: "Arranque 1. GRUB elige B y guarda <code>B_TRY=3</code>. Arch arranca y SSH contesta.",
+        confirmado:
+          "Arranque 1. GRUB eligió B y guardó <code>B_TRY=3</code>. Arch arrancó, SSH contestó y confirmaste. <code>B_TRY</code> vuelve a 0 y la placa quedó en Arch.",
+        contado: "Arranque 2. GRUB vuelve a elegir B y guarda <code>B_TRY=1</code>.",
+        enCero:
+          "Arranque 2. GRUB volvió a elegir B y guardó <code>B_TRY=1</code>. Un servicio lo vuelve a 0 en cada arranque bueno, y la placa sigue en Arch.",
+        panic:
+          "Arranque 1. GRUB elige B y guarda <code>B_TRY=3</code>. El kernel entra en pánico y, con <code>panic=10</code>, reinicia a los diez segundos.",
+        emergencia:
+          "Arranque 1. GRUB elige B y guarda <code>B_TRY=3</code>. Arch cae al shell de emergencia, que esperaría un teclado para siempre. En su lugar, reinicia.",
+        sinRed:
+          "Arranque 1. GRUB elige B y guarda <code>B_TRY=3</code>. Arch arranca, pero sin red nadie puede entrar a confirmar.",
+      },
+      /** El arranque siguiente a un intento fallido */
+      back: {
+        panic:
+          "El kernel entró en pánico y la placa reinició sola a los diez segundos. Arranque 2. Con <code>B_TRY=3</code> GRUB ya no intenta B, y la placa quedó en ZimaOS.",
+        emergencia:
+          "El shell de emergencia reinició en lugar de esperar un teclado. Arranque 2. Con <code>B_TRY=3</code> GRUB ya no intenta B, y la placa quedó en ZimaOS.",
+        sinRed:
+          "Nadie confirmó, y a los quince minutos el timer reinició la placa. Arranque 2. Con <code>B_TRY=3</code> GRUB ya no intenta B, y la placa quedó en ZimaOS.",
+      },
+      reboot: "Reiniciar la placa",
+      rebootAgain: "Reiniciar otra vez",
+      skip: "Saltar la espera",
+      reset: "Armar de nuevo",
+    },
+    placaGuardia: {
+      when: "Confirmás por SSH:",
+      /** El valor del control: 15 es no confirmar nunca */
+      unit: (min: number) => (min >= 15 ? "nunca" : min === 1 ? "al minuto" : `a los ${min} min`),
+      clock: "reloj",
+      timerLabel: "OnBootSec=15min",
+      ticks: ["0:00", "5:00", "10:00", "15:00"],
+      you: "confirmás",
+      fire: "systemctl reboot",
+      off: "ya no corre",
+      me: {
+        title: "Vos, por SSH",
+        wait: "todavía no confirmaste",
+        done: (at: string) => `confirmaste en ${at}`,
+        never: "no llegás a la placa",
+      },
+      ssh: "SSH",
+      board: {
+        prueba: "La placa · Arch, a prueba",
+        arch: "La placa · Arch, confirmado",
+        zimaos: "La placa · reinicia y vuelve a ZimaOS",
+      },
+      file: { name: "confirmed", yes: "existe", no: "no existe" },
+      timer: { name: "boot-guard.timer", armado: "armado", desactivado: "desactivado", cumplido: "se cumplió" },
+      counter: { name: (n: number) => `B_TRY=${n}`, counted: "ya contado", zero: "en cero" },
+      units: {
+        where: "Las dos unidades",
+        lines: ["OnBootSec=15min", "ConditionPathExists=!/var/lib/boot-guard/confirmed", "ExecStart=/usr/bin/systemctl reboot"],
+      },
+      confirm: {
+        where: "Al confirmar",
+        pending: "todavía no",
+        lines: [
+          "touch /var/lib/boot-guard/confirmed",
+          "systemctl disable --now boot-guard.timer",
+          'grub-editenv /efi/EFI/BOOT/grubenv set B_TRY=0 B_OK=1 ORDER="B A"',
+        ],
+      },
+      result: {
+        confirmed: (when: string) =>
+          `Confirmás ${when}. El archivo ya existe, el timer queda desactivado y <code>B_TRY</code> vuelve a 0. A los quince minutos no pasa nada y la placa sigue en Arch.`,
+        never:
+          "Nadie confirma. Si Arch levantó sin red, por ejemplo, no llegás a la placa. A los quince minutos el timer corre <code>systemctl reboot</code>. GRUB ya contó este arranque, así que la placa vuelve a ZimaOS.",
+      },
+      replay: "▶ Ver correr el reloj",
+    },
+    placaCargadores: {
+      firmware: {
+        title: "Firmware UEFI",
+        next: "BootNext",
+        order: "BootOrder",
+        empty: "vacío",
+        zimaos: "lleva al GRUB de ZimaOS",
+        cmd: "efibootmgr --bootnext",
+      },
+      esp: { title: "Partición de arranque", size: "32 MiB" },
+      dirs: { arch: "EFI/arch", boot: "EFI/BOOT", missing: "todavía no existe" },
+      grubs: { zimaos: "GRUB de ZimaOS", arch: "GRUB de Arch", copy: "GRUB de Arch, otra vez" },
+      files: { arch: "grubx64.efi", boot: "BOOTX64.EFI", zimaos: "grub.cfg · grubenv" },
+      cmds: { install: "grub-install --no-nvram", removable: "grub-install --removable" },
+      root: { title: "Partición 5 · Arch", sub: "la raíz" },
+      slotB: "entrada «Slot B»",
+      steps: [
+        "Antes. El firmware arranca por <code>EFI/BOOT</code>, donde está el GRUB de ZimaOS. Su entrada «Slot B» carga Arch.",
+        "El GRUB de Arch se instala al lado, en <code>EFI/arch</code>, sin tocar el otro. Una entrada nueva, «Arch Linux», creada con <code>efibootmgr --create-only</code>, queda en <code>BootNext</code>. Todavía no reiniciaste y el arranque no cambió.",
+        "Un arranque por el GRUB de Arch. <code>BootNext</code> vale una sola vez y se vacía.",
+        "Si no hacías nada más, el arranque siguiente volvía a <code>BootOrder</code>, con el GRUB de ZimaOS y el slot B. No hizo falta. El borrado corrió con la placa arrancada como en el paso anterior.",
+        "Después de borrar. <code>BootOrder</code> empieza por «Arch Linux». Sigue «UEFI OS», la entrada del firmware para la ruta de respaldo <code>EFI/BOOT</code>, que ahora también tiene el GRUB de Arch. Los dos caminos terminan en Arch.",
+      ],
+    },
+    placaDisco: {
+      disk: "eMMC de 29,1 GiB",
+      device: "/dev/mmcblk0",
+      notToScale: "la 1 no está a escala",
+      zimaos: "ZimaOS",
+      arch: "Arch",
+      unknown: "límite sin dato",
+      same: "mismo sector de inicio, mismo identificador",
+      toEnd: "hasta el final del disco",
+      unused: "sin usar todavía",
+      grow: "resize2fs, con el sistema andando",
+      numbers: "números de partición",
+      /** Lo único que el dibujo no rotula encima: qué es cada trazo de una partición */
+      legend: { table: "Contorno: la entrada en la tabla de particiones.", fs: "Relleno: el sistema de archivos." },
+      rowsLabel: "Particiones en este paso",
+      /** Por paso: número, nombre o etiqueta, tamaño y qué es */
+      rows: [
+        [
+          { n: "1", name: "casaos-boot", size: "32 MiB", note: "arranque" },
+          { n: "2, 3, 4, 6, 7, 8", name: "", size: "sin medida", note: "las seis de ZimaOS" },
+          { n: "5", name: "casaos-system1", size: "sin medida", note: "el slot B, con Arch adentro" },
+        ],
+        [
+          { n: "1", name: "ESP", size: "32 MiB", note: "/efi" },
+          { n: "2", name: "srv", size: "6 GiB", note: "nueva y vacía" },
+          { n: "5", name: "arch-root", size: "hasta el final", note: "la raíz todavía ocupa lo de antes" },
+        ],
+        [
+          { n: "1", name: "ESP", size: "32 MiB", note: "/efi" },
+          { n: "2", name: "srv", size: "6 GiB", note: "/srv, ext4" },
+          { n: "5", name: "arch-root", size: "23 GiB", note: "/, ext4" },
+        ],
+      ],
+      steps: [
+        "Antes. Arch ya está en la partición 5, que era el slot B de ZimaOS. Alrededor quedan las seis particiones de ZimaOS.",
+        "La tabla nueva, escrita de una sola vez. Las seis de ZimaOS se van. La 5 se borra y se crea de nuevo, con el mismo sector de inicio y el mismo identificador, hasta el final del disco. Adelante aparece la 2, vacía.",
+        "Después. <code>resize2fs</code> agranda la raíz con el sistema andando y la 2 pasa a ser <code>/srv</code>. Quedaron 32 MiB de arranque, 6 GiB en <code>/srv</code> y 23 GiB de raíz.",
+        "¿Por qué 5? La raíz se instaló en el slot B, que era la partición 5, y creció sobre las particiones borradas. Los números 3, 4, 6, 7 y 8 ya no existen, y la 2 es nueva.",
+      ],
+    },
+    // Cómo llega un arreglo de seguridad a Debian (pydicom, CVE-2026-32711): la ruta que sale de la carpeta, las estaciones del parche, el debdiff línea por línea y qué te da cada sistema.
+    pydicomRuta: {
+      routes: "Rutas de los tests del parche",
+      routesLabel: "Ruta:",
+      boundary: "la carpeta del DICOMDIR",
+      ghost: "no existe",
+      linkTo: (target: string) => `→ ${target}`,
+      out: {
+        route: "Ruta en el DICOMDIR",
+        resolves: "Resuelve a",
+        viaLink: "por el enlace",
+        inside: "dentro de la carpeta",
+        outside: "fuera de la carpeta",
+        before: "Antes del parche",
+        after: "Con el parche",
+        exists: "¿existe?",
+        absolute: "¿es absoluta?",
+        within: "¿queda dentro de la carpeta?",
+        yes: "sí",
+        no: "no",
+        notAsked: "no llega a preguntarlo",
+        used: "la usa",
+        skipped: "avisa y la saltea",
+        rejected: "la frena",
+        ifExisted: "En la prueba ese archivo no existe. Si existiera, la usaría.",
+      },
+      results: {
+        "Pat1/St1/Im1":
+          "<code>Pat1/St1/Im1</code> baja dos carpetas y termina en un archivo del conjunto. Antes y después del parche, pydicom la usa.",
+        "/secret.txt":
+          "<code>/secret.txt</code> empieza en la raíz y no pasa por la carpeta. El código viejo solo miraba que el archivo existiera, y <bad>la usaba</bad>. El parche la frena en la primera pregunta.",
+        "../goback.txt":
+          "<code>../goback.txt</code> sube un nivel y <bad>queda fuera de la carpeta</bad>. El código viejo la salteaba solo porque ese archivo no existe. El parche la frena por dónde queda.",
+        "Pat1/St1/Im2":
+          "<code>Pat1/St1/Im2</code> parece un archivo del conjunto, pero es un enlace a <code>/secret.txt</code>. El código viejo <bad>la usaba</bad>. El parche resuelve el enlace antes de mirar dónde queda.",
+        "Pat1/St2/secret.txt":
+          "<code>Pat1/St2</code> es un enlace a la raíz, así que la ruta termina en <code>/secret.txt</code>. El código viejo <bad>la usaba</bad>. El parche la frena porque, resuelta, queda afuera.",
+      },
+    },
+    pydicomEstaciones: {
+      when: "Fecha",
+      output: (date: string, day: number) => `${date} · día ${day}`,
+      valueText: (date: string, day: number) => `${date}, día ${day}`,
+      play: "Recorrer",
+      again: "Recorrer de nuevo",
+      days: (n: number) => (n === 1 ? "1 día" : `${n} días`),
+      dayN: (n: number) => `día ${n}`,
+      inferred: "fecha deducida",
+      noDate: "sin fecha",
+      pending: (read: string) => `sin fecha al ${read}`,
+      point: (version: string, date: string) => [`${version} previsto:`, date, "puede cambiar"],
+      pointLine: (version: string, date: string) => `${version} previsto para el ${date}, puede cambiar`,
+      branchesTitle: "qué pydicom instala cada rama de Debian ese día",
+      branches: { unstable: "unstable", testing: "testing", stable: "estable (Debian 13)" },
+      states: { vulnerable: "vulnerable", fixed: "arreglado" },
+      stations: {
+        pydicom3: { short: "pydicom 3.0.2", name: "pydicom 3.0.2" },
+        pydicom2: { short: "pydicom 2.4.5", name: "pydicom 2.4.5" },
+        unstable: { short: "unstable", name: "Debian unstable" },
+        testing: { short: "testing", name: "Debian testing" },
+        parche: { short: "parche de Debian 13", name: "Parche para Debian 13" },
+        pedido: { short: "pedido a release", name: "Pedido al equipo de release" },
+        merge: { short: "empaquetado", name: "Merge del empaquetado" },
+        cola: { short: "cola de la estable", name: "Cola de la estable (stable-new)" },
+        proposed: { short: "proposed-updates", name: "proposed-updates" },
+        point: { short: "point release", name: "Point release" },
+        apt: { short: "tu apt upgrade", name: "Tu apt upgrade" },
+      },
+      results: {
+        pydicom3: "pydicom publica la 3.0.2 con el arreglo. El commit lo firma Darcy Mason. En Debian todavía no cambió nada.",
+        pydicom2: "Al día siguiente sale la 2.4.5, con el mismo arreglo para la serie 2.4. Las tres ramas de Debian siguen en una 2.4.3.",
+        unstable:
+          "La <code>3.0.2-1</code> entra a <code>unstable</code>, con el changelog firmado por Karsten Schöke. Es la primera versión de Debian con el arreglo.",
+        testing: "La <code>3.0.2-3</code> pasa a <code>testing</code> por la migración automática. La estable sigue con la <code>2.4.3-2</code>.",
+        parche: "El parche para Debian 13 es de Karsten Schöke y lleva esta fecha. Es el arreglo de la serie 2.4 puesto sobre la 2.4.3 de la estable.",
+        pedido: "Karsten Schöke abre el pedido al equipo de release, que es el que decide qué entra a la estable.",
+        merge:
+          "Andreas Tille mergea los cambios de empaquetado y las pruebas en la rama de Debian 13 del equipo Debian Med. Yo le había escrito al equipo el 10/11.",
+        cola: "El paquete con el parche está en <code>stable-new</code>, la cola de la estable. La fecha está deducida de la del debdiff que publica el equipo de release.",
+      },
+      today: (read: string, stable: string) =>
+        `Al ${read} el paquete sigue en la cola y la página del equipo de release lo lista sin decisión. Debian 13 instala la <code>${stable}</code>, <bad>vulnerable</bad>. Las tres estaciones que faltan no tienen fecha.`,
+    },
+    pydicomDebdiff: {
+      title: (pkg: string, read: string, total: number) => `pydicom ${pkg}, en la cola al ${read}. ${total} líneas agregadas, un cuadrito por línea`,
+      titleLines: (pkg: string, read: string, total: number) => [`pydicom ${pkg}, en la cola al ${read}`, `${total} líneas agregadas, un cuadrito por línea`],
+      files: "Archivo del debdiff",
+      filesLabel: "Archivo:",
+      names: { changelog: "changelog", control: "control", gbp: "gbp.conf", patch: "el parche", series: "series" },
+      lines: (n: number) => (n === 1 ? "1 línea" : `${n} líneas`),
+      mine: (n: number) => `lo mío: ${n} líneas`,
+      mineNarrow: (n: number) => `lo mío: ${n} líneas, las llenas`,
+      fix: (n: number) => `el arreglo de pydicom, que llevó Karsten Schöke: ${n} líneas`,
+      partsLabel: "El archivo del parche, por dentro",
+      parts: { header: "cabecera", codify: "codify.py", fileset: "fileset.py", conftest: "conftest.py", tests: "test_fileset.py" },
+      results: {
+        changelog: "El changelog dice quién hizo qué. El arreglo va a nombre de Karsten Schöke. A mi nombre van tres cambios de empaquetado.",
+        control: (before: number, after: number) =>
+          `La librería que usan los tests nuevos, pedida solo cuando el build corre los tests. Con el parche, los tests que pasan suben de ${before} a ${after}.`,
+        gbp: "Tres líneas para que el paquete se arme desde la rama <code>debian/trixie</code>, la de Debian 13.",
+        patch: (lines: number, total: number) =>
+          `El archivo del parche lleva ${lines} de las ${total} líneas. Es el arreglo de pydicom para la serie 2.4, con sus tests, y lo llevó a Debian 13 Karsten Schöke. Lo mío ahí son las tres líneas que dicen de dónde sale.`,
+        series: "La línea que activa el parche. Sin ella, el archivo está en el paquete y no se aplica.",
+      },
+    },
+    pydicomVersiones: {
+      cases: "De dónde sale tu pydicom",
+      casesLabel: "Tenés:",
+      names: {
+        bookworm: "Debian 12",
+        trixie: "Debian 13",
+        "trixie-update": "Debian 13 con la actualización",
+        forky: "Debian testing",
+        jammy: "Ubuntu 22.04",
+        noble: "Ubuntu 24.04",
+        pip: "pip",
+      },
+      titles: {
+        bookworm: "Debian 12 (bookworm)",
+        trixie: "Debian 13 (trixie)",
+        "trixie-update": "Debian 13 (trixie) con la actualización",
+        forky: "Debian testing (forky)",
+        jammy: "Ubuntu 22.04 (jammy)",
+        noble: "Ubuntu 24.04 (noble)",
+        pip: "Instalado con pip",
+      },
+      asOf: (read: string) => `al ${read}`,
+      notYet: (read: string) => `todavía no pasó al ${read}`,
+      ruler: "versiones de pydicom (no están todas)",
+      withFix: "con arreglo",
+      withoutFix: "sin arreglo",
+      marker: "apt te da",
+      markerPip: "con pip tenés la que instalaste",
+      rows: { repo: "El repositorio te da", tracker: "El tracker dice", upgradeToday: "hoy", upgradeThen: "ese día" },
+      tracker: {
+        noDsa: "no-dsa: sin aviso de seguridad propio",
+        fixedSince: (pkg: string) => `desde la ${pkg}`,
+        needed: "falta el arreglo",
+        would: "diría",
+        pip: "mira los paquetes de la distro, no lo de pip",
+      },
+      upgrade: {
+        nothing: "no trae el arreglo",
+        queued: (pkg: string) => `no trae el arreglo. La ${pkg} sigue en la cola`,
+        have: "ya lo tenés",
+        brings: (pkg: string) => `te instala la ${pkg}`,
+        pip: "no toca lo que instalaste con pip",
+      },
+      repoPip: "apt no interviene",
+      versionSame: "el mismo número que la vulnerable",
+      versionPip: (fixed: string) => `la que instalaste. Con arreglo: ${fixed}`,
+      results: {
+        bookworm: (pkg: string, read: string) =>
+          `Debian 12 te da la <code>${pkg}</code>. Al ${read} el tracker la marca <bad>vulnerable</bad> y <code>no-dsa</code>, o sea, sin aviso de seguridad propio.`,
+        trixie: (pkg: string, read: string) =>
+          `Debian 13 te da la <code>${pkg}</code>. Al ${read} el tracker la marca <bad>vulnerable</bad>. <code>apt upgrade</code> no cambia nada, porque la actualización sigue en la cola.`,
+        "trixie-update": (pkg: string, version: string) =>
+          `Todavía no pasó. Si la actualización llega, apt te da la <code>${pkg}</code>, con el parche adentro, y <code>pydicom.__version__</code> sigue diciendo ${version}. El número de pydicom solo no te dice si estás cubierto.`,
+        forky: (pkg: string, since: string) =>
+          `Debian testing te da la <code>${pkg}</code>. El arreglo está desde la <code>${since}</code>, así que ya lo tenés.`,
+        jammy: (pkg: string, read: string) =>
+          `Ubuntu 22.04 te da la <code>${pkg}</code>. Al ${read} la página del CVE dice <code>needed</code>, o sea que <bad>falta el arreglo</bad>.`,
+        noble: (pkg: string, read: string) =>
+          `Ubuntu 24.04 te da la <code>${pkg}</code>. Al ${read} la página del CVE dice <code>needed</code>, o sea que <bad>falta el arreglo</bad>.`,
+        pip: (fixed: string) =>
+          `Con pip, apt no interviene. Tenés la versión que instalaste y <code>apt upgrade</code> no la cambia. Traen el arreglo la ${fixed}.`,
+      },
+    },
   },
 };

@@ -21,6 +21,10 @@ import { MiniRotate } from "../figures/MiniRotate";
 import { MiniScanner } from "../figures/MiniScanner";
 import { OauthCinco } from "../figures/OauthCinco";
 import type { FigureProps } from "../figures/parts";
+import { RagnarosBytes } from "../figures/RagnarosBytes";
+import { RagnarosPaquetes } from "../figures/RagnarosPaquetes";
+import { RagnarosQuirk } from "../figures/RagnarosQuirk";
+import { RagnarosSlots } from "../figures/RagnarosSlots";
 import { FIGURES, isFigureName, type FigureName } from "../figures/registry";
 import { Respawn } from "../figures/Respawn";
 import { Request502 } from "../figures/Request502";
@@ -39,6 +43,26 @@ import { WebhookOrder } from "../figures/WebhookOrder";
 import { WebhookRace } from "../figures/WebhookRace";
 import { WebhookRecon } from "../figures/WebhookRecon";
 import { WebhookRetry } from "../figures/WebhookRetry";
+// La nota del secreto que se lee una sola vez (VT-SecretShare)
+import { SecretshareCarrera } from "../figures/SecretshareCarrera";
+import { SecretshareCarriles } from "../figures/SecretshareCarriles";
+import { SecretshareClave } from "../figures/SecretshareClave";
+import { SecretshareLink } from "../figures/SecretshareLink";
+// «Tu monitor no puede vivir en el servidor que vigila»
+import { AvisaMapa } from "../figures/AvisaMapa";
+import { AvisaRecorrido } from "../figures/AvisaRecorrido";
+import { AvisaRespuestas } from "../figures/AvisaRespuestas";
+import { AvisaTablero } from "../figures/AvisaTablero";
+// «Cambié el sistema operativo de una placa sin estar ahí»
+import { PlacaCargadores } from "../figures/PlacaCargadores";
+import { PlacaDisco } from "../figures/PlacaDisco";
+import { PlacaGuardia } from "../figures/PlacaGuardia";
+import { PlacaIntento } from "../figures/PlacaIntento";
+// Cómo llega un arreglo de seguridad a Debian (pydicom)
+import { PydicomDebdiff } from "../figures/PydicomDebdiff";
+import { PydicomEstaciones } from "../figures/PydicomEstaciones";
+import { PydicomRuta } from "../figures/PydicomRuta";
+import { PydicomVersiones } from "../figures/PydicomVersiones";
 
 type Variant = "article" | "inline" | "mini";
 
@@ -75,6 +99,30 @@ const COMPONENTS: Record<FigureName, ComponentType<FigureProps>> = {
   "oauth-cinco": OauthCinco,
   "standby-plan": StandbyPlan,
   "standby-replace": StandbyReplace,
+  "ragnaros-paquetes": RagnarosPaquetes,
+  "ragnaros-slots": RagnarosSlots,
+  "ragnaros-bytes": RagnarosBytes,
+  "ragnaros-quirk": RagnarosQuirk,
+  // La nota del secreto que se lee una sola vez (VT-SecretShare)
+  "secretshare-carriles": SecretshareCarriles,
+  "secretshare-link": SecretshareLink,
+  "secretshare-carrera": SecretshareCarrera,
+  "secretshare-clave": SecretshareClave,
+  // «Tu monitor no puede vivir en el servidor que vigila»
+  "avisa-recorrido": AvisaRecorrido,
+  "avisa-respuestas": AvisaRespuestas,
+  "avisa-mapa": AvisaMapa,
+  "avisa-tablero": AvisaTablero,
+  // «Cambié el sistema operativo de una placa sin estar ahí»
+  "placa-intento": PlacaIntento,
+  "placa-guardia": PlacaGuardia,
+  "placa-cargadores": PlacaCargadores,
+  "placa-disco": PlacaDisco,
+  // Cómo llega un arreglo de seguridad a Debian (pydicom)
+  "pydicom-ruta": PydicomRuta,
+  "pydicom-estaciones": PydicomEstaciones,
+  "pydicom-debdiff": PydicomDebdiff,
+  "pydicom-versiones": PydicomVersiones,
 };
 
 /** Versiones chicas para "Lo último" del home */
