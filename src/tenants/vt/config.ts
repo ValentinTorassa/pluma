@@ -28,6 +28,12 @@ export const config = {
   storagePrefix: "vt",
   blobPrefix: "vt/",
   sessionCookie: "vt_session",
+  // Alias de Cloudflare Email Routing que reenvía al Gmail de VT Security. Renovar `expires` antes de que venza.
+  security: {
+    contact: "mailto:security@vtsecurity.com.ar",
+    expires: "2027-12-01T03:00:00.000Z",
+    preferredLanguages: "es, en",
+  },
 
   features: {
     codeHighlight: true,
@@ -50,5 +56,7 @@ export const config = {
     cspReports: true,
     // Meta pide la home cada ~3 minutos: le llega el <head>, sin render (src/lib/preview-head.ts)
     previewBotHome: true,
+    // /.well-known/security.txt con los datos de `security`
+    securityTxt: true,
   },
 } as const satisfies TenantConfig;

@@ -46,6 +46,8 @@ export type TenantFeatures = {
    * <head> de la home, sin render (src/lib/preview-head.ts)
    */
   previewBotHome: boolean;
+  /** /.well-known/security.txt (RFC 9116) con los datos de `security` del config */
+  securityTxt: boolean;
 };
 
 export type TenantConfig = {
@@ -80,6 +82,12 @@ export type TenantConfig = {
   blobPrefix: string;
   /** Nombre de la cookie de sesión del admin */
   sessionCookie: string;
+  /**
+   * A quién avisar de un problema de seguridad del sitio, para /.well-known/security.txt
+   * (feature `securityTxt`). `expires` es una fecha ISO 8601 a menos de un año: hay que
+   * renovarla antes de que venza. `null` = sin archivo.
+   */
+  security: { contact: string; expires: string; preferredLanguages: string } | null;
   features: TenantFeatures;
 };
 
