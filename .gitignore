@@ -66,6 +66,7 @@ next-env.d.ts
 /src/app/(public)/apuntes/
 /src/app/(public)/libro/
 /src/app/feed.xml/
+/src/app/.well-known/
 /src/app/api/newsletter/
 /src/app/api/v1/
 /src/app/api/view/

@@ -34,6 +34,7 @@ export const config = {
   storagePrefix: "pluma",
   blobPrefix: "pluma/",
   sessionCookie: "pluma_session",
+  security: null,
 
   features: {
     codeHighlight: false,
@@ -50,5 +51,6 @@ export const config = {
     comandleStats: false,
     cspReports: false,
     previewBotHome: false,
+    securityTxt: false,
   },
 } as const satisfies TenantConfig;
