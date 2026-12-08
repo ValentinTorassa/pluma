@@ -109,14 +109,23 @@
   .intro-who { display: flex; align-items: center; gap: 14px; }
   .intro-who p { margin: 0; font-size: 15px; color: var(--color-ink-3); line-height: 1.35; }
   .intro-who b { display: block; color: var(--color-ink); font-weight: 500; font-size: 16px; }
-  .intro-text { font-family: var(--font-serif); font-size: clamp(24px, 3.2vw, 30px); line-height: 1.34; letter-spacing: -0.005em; margin: 0; text-wrap: pretty; }
+  /* La intro presenta y da paso: más chica y en gris, así lo que manda al entrar es el título de lo último */
+  .intro-text { font-family: var(--font-serif); font-size: clamp(20px, 2.4vw, 24px); line-height: 1.4; letter-spacing: -0.005em; margin: 0; color: var(--color-ink-2); text-wrap: pretty; }
   .intro-text .muted { color: var(--color-ink-3); }
   .sec { margin-top: 96px; }
   /* Lo último, más cerca de la intro: al entrar ya se ve el artículo */
   .intro + .sec { margin-top: 64px; }
   .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 18px; }
   .sec-head a { font-size: 15px; color: var(--color-ink-3); text-decoration: underline; }
+  /* Lo último: la etiqueta y una línea fina hasta el borde, como encabezado de sección */
+  .latest-head { justify-content: flex-start; align-items: center; gap: 14px; }
+  .latest-head::after { content: ""; flex: 1; height: 1px; background: var(--color-rule); }
   .latest { display: grid; gap: 14px; }
+  /* El resumen, la figura y el pie, alineados con el título (después del ícono); en el celular, a todo el ancho */
+  @media (min-width: 641px) { .latest > :not(.latest-meta) { margin-left: 76px; } }
+  .latest-foot { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px; }
+  .latest-read { font-size: 15.5px; font-weight: 500; color: var(--color-accent); text-decoration: none; }
+  .latest-read:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .latest-fig { display: block; margin: 10px 0 4px; text-decoration: none; }
   .latest h3 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(28px, 3.8vw, 36px); line-height: 1.12; letter-spacing: -0.01em; margin: 0; }
   .latest h3 a { text-decoration: none; }
@@ -133,6 +142,8 @@
   .posts a { font-size: 18px; font-weight: 500; text-decoration: none; line-height: 1.35; }
   .posts a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .posts p { margin: 4px 0 0; font-size: 15.5px; color: var(--color-ink-2); line-height: 1.5; }
+  /* cierra la lista: el resto está en el archivo */
+  .posts-more { margin: 0; padding-top: 18px; border-top: 1px solid var(--color-rule); font-size: 15px; }
   .series-list { list-style: none; margin: 0; padding: 0; }
   .series-list li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 20px; align-items: start; padding-block: 16px; border-top: 1px solid var(--color-rule); }
   .sl-body { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 24px; flex-wrap: wrap; min-width: 0; }
@@ -361,6 +372,7 @@
   .bookbar-title { font-family: var(--font-serif); font-style: italic; font-size: 1.05em; color: color-mix(in srgb, var(--color-bg) 82%, transparent); }
   .bookbar-cta { text-wrap: balance; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--color-bg) 45%, transparent); }
   .bookbar a:hover .bookbar-cta { text-decoration-color: currentColor; }
+  .bookbar-nw { white-space: nowrap; }
   .navbadge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--color-accent-soft); color: var(--color-accent); font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; vertical-align: 1px; }
 
   /* link al lab gemelo (labs.ts), después del cuerpo del artículo */
@@ -441,7 +453,9 @@
     .bookbuy-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .bookbuy-opt { padding: 12px 14px 13px; }
     .bookbuy-label { font-size: 12.5px; }
-    .bookbar a { font-size: 13.5px; padding: 8px 18px; }
+    /* El texto de la franja corre seguido: dos renglones en vez de tres */
+    .bookbar a { display: block; font-size: 13px; padding: 8px 18px; text-wrap: balance; }
+    .bookbar-lead { margin-right: 8px; white-space: nowrap; }
     .bookbar-title { display: none; }
     .hdr { padding-block: 22px 0; }
     .ftr { margin-top: 88px; }

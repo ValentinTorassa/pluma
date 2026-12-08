@@ -397,7 +397,11 @@ export const copy = {
     intro: "Lo que voy aprendiendo de ciberseguridad y siento que vale la pena compartir con la comunidad.",
     latest: "Lo último",
     read: "Leer: ",
+    /** El link explícito debajo del resumen de lo último */
+    readLatest: "Leer el artículo",
     articles: "Artículos",
+    /** Al pie de la lista, cuando hay más artículos que los de la home */
+    allArticles: (n: number) => `Ver los ${n} artículos en el archivo`,
     series: "Series",
     rss: "RSS",
     figures: { one: "figura", other: "figuras" },

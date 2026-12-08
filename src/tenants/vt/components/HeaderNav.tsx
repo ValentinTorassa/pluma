@@ -42,9 +42,16 @@ export function HeaderNav({
             )}
             {bookBar.presalePrice && (
               <span className="bookbar-cta">
-                {copy.book.presale.label} · <strong>{copy.book.presale.location}</strong>{` · ${bookBar.presalePrice}`}
-                {` · ${copy.book.bar.presaleDelivery}`}
-                <span aria-hidden="true">{" →"}</span>
+                {/* Cada tramo entero, con su punto al final: en el celular la franja corta entre tramos */}
+                <span className="bookbar-nw">
+                  {copy.book.presale.label} · <strong>{copy.book.presale.location}</strong>
+                  {" ·"}
+                </span>{" "}
+                <span className="bookbar-nw">{`${bookBar.presalePrice} ·`}</span>{" "}
+                <span className="bookbar-nw">
+                  {copy.book.bar.presaleDelivery}
+                  <span aria-hidden="true">{" →"}</span>
+                </span>
               </span>
             )}
           </Link>
