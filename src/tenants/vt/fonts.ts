@@ -1,4 +1,5 @@
 import { IBM_Plex_Mono, Instrument_Sans, Newsreader } from "next/font/google";
+import localFont from "next/font/local";
 
 /** Títulos y textos editoriales */
 const newsreader = Newsreader({
@@ -22,5 +23,19 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
+const geist = localFont({
+  src: "./assets/fonts/Geist-Variable.woff2",
+  variable: "--font-geist-sans",
+  weight: "100 900",
+  preload: false,
+});
+
+const geistMono = localFont({
+  src: "./assets/fonts/GeistMono-Variable.woff2",
+  variable: "--font-geist-mono",
+  weight: "100 900",
+  preload: false,
+});
+
 /** Clases con las variables CSS de las fuentes, para el <html> */
-export const fontVariables = `${newsreader.variable} ${instrumentSans.variable} ${plexMono.variable}`;
+export const fontVariables = [newsreader, instrumentSans, plexMono, geist, geistMono].map((font) => font.variable).join(" ");
