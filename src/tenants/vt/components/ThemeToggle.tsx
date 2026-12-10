@@ -8,18 +8,13 @@ const KEY = `${config.storagePrefix}:theme`;
 const listeners = new Set<() => void>();
 
 function isDark(): boolean {
-  const chosen = document.documentElement.getAttribute("data-theme");
-  if (chosen) return chosen === "dark";
-  return matchMedia("(prefers-color-scheme: dark)").matches;
+  return document.documentElement.dataset.theme !== "light";
 }
 
 function subscribe(callback: () => void) {
   listeners.add(callback);
-  const media = matchMedia("(prefers-color-scheme: dark)");
-  media.addEventListener("change", callback);
   return () => {
     listeners.delete(callback);
-    media.removeEventListener("change", callback);
   };
 }
 
@@ -70,8 +65,7 @@ function Moon() {
  * opción del sitio y no como una sección más.
  */
 export function ThemeToggle() {
-  // En el servidor no se sabe el tema: se hidrata en claro y se corrige
-  const dark = useSyncExternalStore(subscribe, isDark, () => false);
+  const dark = useSyncExternalStore(subscribe, isDark, () => true);
   const label = dark ? copy.theme.toLight : copy.theme.toDark;
 
   return (

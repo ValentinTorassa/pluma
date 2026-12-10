@@ -78,7 +78,7 @@ export function HeaderNav({
             <nav aria-label={m.main}>
               <Link
                 href="/"
-                aria-current={current(pathname.startsWith("/articulo/"))}
+                aria-current={current(pathname === "/" || pathname.startsWith("/articulo/"))}
               >
                 {m.articles}
               </Link>

@@ -2,35 +2,24 @@
  * Punto de entrada CSS de VT Security (lo importa app/layout.tsx como
  * `@tenant/theme.css`). Tokens de la maqueta v3 aprobada.
  *
- * Tema: sigue al sistema por defecto; `data-theme="light|dark"` en <html>
- * (botón del header, guardado en localStorage `vt:theme`) lo fuerza.
+ * VT abre en oscuro. El botón guarda la elección en `vt:theme`.
  */
 @import "../../app/globals.css";
 @import "./site.css";
 @import "./figures/figures.css";
 
-/* `dark:` = oscuro elegido, u oscuro del sistema sin elección explícita de claro */
-@custom-variant dark {
-  &:where([data-theme="dark"], [data-theme="dark"] *) {
-    @slot;
-  }
-  @media (prefers-color-scheme: dark) {
-    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
-      @slot;
-    }
-  }
-}
+@custom-variant dark (&:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *));
 
 /* `static`: se emiten todas las variables aunque ninguna utilidad las use (site.css las lee con var()) */
 @theme static {
-  --color-bg: #f5f5f2;
-  --color-surface: #fbfbf9;
-  --color-sunk: #ecece8;
-  --color-ink: #1d1e20;
-  --color-ink-2: #4b4e53;
-  --color-ink-3: #686c72;
-  --color-rule: #e1e1dc;
-  --color-rule-2: #c6c7c1;
+  --color-bg: #fbfbf9;
+  --color-surface: #fff;
+  --color-sunk: #f0f1ed;
+  --color-ink: #19201c;
+  --color-ink-2: #4a504c;
+  --color-ink-3: #606860;
+  --color-rule: #dcdfd8;
+  --color-rule-2: #c5cbc2;
   --color-accent: #34558e;
   --color-accent-soft: #dfe6f2;
   --color-key: #b03f38;
@@ -43,6 +32,8 @@
   --color-muted: var(--color-ink-3);
   --color-line: var(--color-rule);
 
+  --font-ui: var(--font-geist-sans), system-ui, sans-serif;
+  --font-detail: var(--font-geist-mono), ui-monospace, monospace;
   --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-instrument-sans), "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, Menlo, Consolas, monospace;
@@ -60,6 +51,7 @@
   --fig-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Franja del libro (site.css): el mar de la tapa, oscuro, con texto crema y el anuncio en verde agua */
+  --presale-ink: #245b50;
   --bookbar-bg: #0f4c48;
   --bookbar-ink: #f4efe2;
   --bookbar-lead: #86dccf;
@@ -81,52 +73,28 @@
   --shiki-token-changed: var(--color-accent);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --color-bg: #191a1c;
-    --color-surface: #202124;
-    --color-sunk: #26272a;
-    --color-ink: #e6e5e1;
-    --color-ink-2: #b9b8b3;
-    --color-ink-3: #94948f;
-    --color-rule: #2d2e31;
-    --color-rule-2: #44454a;
-    --color-accent: #98b1e0;
-    --color-accent-soft: #263047;
-    --color-key: #e58d82;
-    --color-key-soft: #3b2624;
-    --color-safe: #8ec3a1;
-    --color-safe-soft: #1f3228;
-    --fig-paper: #202124;
-    --fig-node: #191a1c;
-    --fig-grid: #2a2b2e;
-    --fig-grid-2: #36373b;
-    --bookbar-bg: #0d3f3b;
-  }
-}
-
-:root[data-theme="dark"] {
+:root:not([data-theme="light"]) {
   color-scheme: dark;
-  --color-bg: #191a1c;
-  --color-surface: #202124;
-  --color-sunk: #26272a;
-  --color-ink: #e6e5e1;
-  --color-ink-2: #b9b8b3;
-  --color-ink-3: #94948f;
-  --color-rule: #2d2e31;
-  --color-rule-2: #44454a;
+  --color-bg: #000;
+  --color-surface: #0e0e0e;
+  --color-sunk: #181818;
+  --color-ink: #ededed;
+  --color-ink-2: #bebebe;
+  --color-ink-3: #a0a0a0;
+  --color-rule: #2b2b2b;
+  --color-rule-2: #484848;
   --color-accent: #98b1e0;
   --color-accent-soft: #263047;
   --color-key: #e58d82;
   --color-key-soft: #3b2624;
   --color-safe: #8ec3a1;
   --color-safe-soft: #1f3228;
-  --fig-paper: #202124;
-  --fig-node: #191a1c;
-  --fig-grid: #2a2b2e;
-  --fig-grid-2: #36373b;
-  --bookbar-bg: #0d3f3b;
+  --fig-paper: #101010;
+  --fig-node: #1c1c1c;
+  --fig-grid: #212121;
+  --fig-grid-2: #343434;
+  --presale-ink: #96c9b4;
+  --bookbar-bg: #0b2d29;
 }
 
 /* Componentes compartidos (admin, acerca…) usan bg-white para tarjetas e inputs */

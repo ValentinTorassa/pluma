@@ -14,7 +14,7 @@ import { JsonLd } from "../components/JsonLd";
 import { NewsletterForm } from "../components/NewsletterForm";
 import { SeriesList } from "../components/SeriesList";
 import { config } from "../config";
-import { shortDate } from "../lib/dates";
+import { isoDate, shortDate } from "../lib/dates";
 import { articleIcon } from "../lib/icons";
 import { inlineCode, plainText } from "../lib/inline";
 import { alternates, organizationJsonLd } from "../lib/seo";
@@ -54,11 +54,14 @@ async function HomePage() {
         )}
 
         {latest && latestDate && (
-          <section className="sec" aria-labelledby="latest-h">
+          <section className="sec latest-section" aria-labelledby="latest-h">
             <div className="sec-head latest-head">
               <h2 className="eyebrow" id="latest-h">
                 {m.latest}
               </h2>
+              <time className="latest-date" dateTime={isoDate(latestDate)}>
+                {shortDate(latestDate)}
+              </time>
             </div>
             <article className="latest">
               <div className="latest-meta">
@@ -92,8 +95,7 @@ async function HomePage() {
                   <span aria-hidden="true">{" →"}</span>
                 </Link>
                 <p className="fig-note tnum">
-                  {shortDate(latestDate)}
-                  {` · ${readingMinutes(`${latest.excerpt} ${latest.content}`)} ${copy.article.min}`}
+                  {`${readingMinutes(`${latest.excerpt} ${latest.content}`)} ${copy.article.min}`}
                   {latestFigures.length > 0 &&
                     ` · ${latestFigures.length} ${plural(latestFigures.length, m.figures)}`}
                 </p>
