@@ -50,7 +50,7 @@
   .themebtn { border-radius: 0 7px 7px 0; }
   .hdr-tools :is(.searchbtn,.themebtn):is(:hover,[aria-current="page"]) { color: var(--color-ink); background: var(--color-sunk); }
   .themebtn:focus-visible, .searchbtn:focus-visible { outline-offset: 2px; }
-  .hdr-tools svg { width: 26px; height: 26px; display: block; }
+  .hdr-tools svg { width: 20px; height: 20px; display: block; }
 
   /* ---------- voto del artículo ---------- */
   .upv { margin-top: 56px; display: flex; }
