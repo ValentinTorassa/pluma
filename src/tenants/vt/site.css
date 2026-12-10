@@ -82,6 +82,10 @@
   .ftr a { color: var(--color-ink-2); text-decoration: none; }
   .ftr a:hover { color: var(--color-ink); text-decoration: underline; }
   .ftr ul { display: flex; gap: 18px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+  /* Tux en el espacio, abajo de todo (components/SpaceBand.tsx): el canvas toma el fondo de la página */
+  .space-band { position: relative; height: 300px; overflow: hidden; }
+  .space-band canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+  @media (max-width: 640px) { .space-band { height: 230px; } }
 
   /* ---------- tipografía compartida ---------- */
   .col { max-width: 680px; margin-inline: auto; }
