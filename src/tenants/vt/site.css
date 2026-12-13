@@ -532,8 +532,14 @@
     .bookbuy-label { font-size: 12.5px; }
     /* El texto de la franja corre seguido: dos renglones en vez de tres */
     .bookbar a { display: block; font-size: 13px; padding: 8px 18px; text-wrap: balance; }
-    .bookbar-lead { margin-right: 8px; white-space: nowrap; }
+    .bookbar-lead { white-space: nowrap; }
+    /* La separación con la oferta es un espacio de verdad, estirado a 8px: el renglón puede cortar ahí (si no entra
+       todo en uno, «Salió mi libro» queda arriba y la oferta entera abajo) y al final del renglón no ocupa lugar */
+    .bookbar-lead::after { content: " "; white-space: normal; word-spacing: 5.5px; }
     .bookbar-title { display: none; }
+    /* Con dos ofertas (e-book e impreso), cada una entera y en su renglón: seguidas, el precio de la primera quedaba pegado a la segunda */
+    .bookbar-cta:has(+ .bookbar-cta) { white-space: nowrap; }
+    .bookbar-cta + .bookbar-cta { display: block; }
     .ftr { margin-top: 88px; }
   }
   @media (max-width: 430px) {
