@@ -18,6 +18,15 @@ const site = (): ld.SiteData => ({ base: siteUrl(), name: config.siteName, local
 
 export const alternates = (path: string) => seo.pageAlternates(config, path);
 
+/**
+ * La etiqueta con la que Google Search Console comprueba que el sitio es de quien
+ * lo cargó. Va solo en el home, que es donde Google la busca, y tiene que seguir
+ * ahí: si se saca, la propiedad deja de estar verificada. No es un secreto.
+ */
+export const verification: Metadata["verification"] = {
+  google: "QxscZEXa2sdTM6GYl_AzY7YUwhL9C-jCMAfsJFxf7x8",
+};
+
 export function articleMetadata(article: Article, settings: SiteSettings, path: string): Metadata {
   return seo.articleMetadata(config, {
     article,
