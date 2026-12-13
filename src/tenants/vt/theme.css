@@ -56,6 +56,10 @@
   --bookbar-ink: #f4efe2;
   --bookbar-lead: #86dccf;
 
+  /* Recuadro de los logos de las librerías (site.css): claro en los dos temas, porque cada logo lleva sus colores */
+  --store-tile: #fff;
+  --store-tile-hover: var(--color-ink-3);
+
   /* Resaltado de código (tema de Shiki con variables, ver src/lib/content/pipeline.ts) */
   --shiki-foreground: var(--color-ink);
   --shiki-background: transparent;
@@ -95,6 +99,8 @@
   --fig-grid-2: #343434;
   --presale-ink: #96c9b4;
   --bookbar-bg: #0b2d29;
+  --store-tile: #ededed;
+  --store-tile-hover: #fff;
 }
 
 /* Componentes compartidos (admin, acerca…) usan bg-white para tarjetas e inputs */

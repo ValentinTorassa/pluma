@@ -382,6 +382,8 @@ export const copy = {
     talksDescription: "Las presentaciones, el material público y las próximas fechas.",
     bookLink: "No podés defender lo que no entendés",
     bookDescription: "El libro ya salió: el impreso en Rosario y el e-book en enero.",
+    /** Con el impreso en Mercado Libre (ver ./lib/print-presale.ts) */
+    bookDescriptionNationwide: "El libro ya salió: el impreso con envío a todo el país y el e-book en enero.",
     /** Con la compra del e-book activa (ver ./lib/ebook-purchase.ts) */
     bookDescriptionOnSale: "El libro ya salió: qué tiene y cómo comprar el e-book.",
     newsletterLink: "Apuntes",
@@ -545,6 +547,22 @@ export const copy = {
     print: {
       title: "El libro impreso",
       format: "Retiro en persona o envío dentro de Rosario",
+      /** Con la publicación de Mercado Libre: en /libro, la franja y las tarjetas en lugar de «Solo en Rosario» */
+      nationwide: "Envío a todo el país",
+      /** Para quién es cada botón de /libro cuando está Mercado Libre */
+      mercadoLibreLabel: "Todo el país",
+      mercadoLibreProvider: "Mercado Libre",
+      /** El botón de Mercado Pago, al lado del de Mercado Libre */
+      rosarioLabel: "En Rosario",
+      noteMercadoLibre: "Lo comprás en Mercado Libre y te llega a tu casa.",
+      noteBoth:
+        "Por Mercado Libre te llega a tu casa. En Rosario también lo podés pagar por Mercado Pago, y te escribo al mail de tu cuenta para coordinar la entrega.",
+    },
+    /** Las librerías que tienen el impreso, en /libro desde que cierra la preventa (ver ../lib/bookstores.ts) */
+    stores: {
+      title: "En librerías de Rosario",
+      /** Después de la dirección, solo para lectores de pantalla: el link abre el mapa */
+      map: "Ver en el mapa",
     },
     /** Franja de arriba en todas las páginas menos /libro */
     bar: {
@@ -566,9 +584,13 @@ export const copy = {
       presaleDelivery: "Lo retirás el 16 de diciembre en la Tecnoteca o coordinamos la entrega en la ciudad.",
       /** Con la venta del impreso sola, después de la preventa */
       printDelivery: "En mano o con envío dentro de la ciudad.",
+      /** Con el impreso en Mercado Libre: dónde (en negrita) y cómo llega */
+      nationwideWhere: "Envío a todo el país.",
+      nationwideDelivery: "Lo comprás en Mercado Libre y te llega a tu casa.",
       /** Con e-book e impreso, los botones dicen cuál es cuál */
       ebookLabel: "E-book",
       formatBoth: "E-book en EPUB sin DRM · impreso solo en Rosario, en mano o con envío dentro de la ciudad",
+      formatBothNationwide: "E-book en EPUB sin DRM · impreso con envío a todo el país",
     },
     navBadge: "nuevo",
     more: "Índice y más detalles en valentorassa.com/libro",
@@ -587,6 +609,8 @@ export const copy = {
       onSaleCta: "Comprá el e-book",
       /** El impreso de Rosario (preventa o venta), con su precio */
       printCta: "El impreso, en Rosario",
+      /** El impreso en Mercado Libre, con su precio */
+      printNationwideCta: "El impreso, con envío a todo el país",
     },
   },
   notFound: {

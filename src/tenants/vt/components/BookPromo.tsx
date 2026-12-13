@@ -13,16 +13,18 @@ type Option = { key: string; url: string; label: string; price: string; provider
 
 /**
  * Tarjeta del libro en la home, debajo de lo último: con la compra del e-book
- * activa, el impreso (solo Rosario: la preventa sin agotar o la venta al
- * precio de tapa) o los dos.
+ * activa, el impreso (la preventa de Rosario sin agotar o la venta al precio
+ * de tapa, por Mercado Libre si está la publicación) o los dos.
  */
 export async function BookPromo() {
   const [purchase, print] = await Promise.all([visitorEbookPurchase(), visitorPrint()]);
-  return <BookPromoCard purchase={purchase} presale={print.presale} sale={print.sale} />;
+  return (
+    <BookPromoCard purchase={purchase} presale={print.presale} sale={print.sale} mercadoLibre={print.mercadoLibre} />
+  );
 }
 
 /** Los botones que entran en la tarjeta, en el orden de /libro: e-book en pesos, en dólares, impreso */
-function buyOptions(purchase: EbookPurchase | null, print: PrintPresale | null): Option[] {
+function buyOptions(purchase: EbookPurchase | null, print: PrintPresale | null, printProvider: string): Option[] {
   const prices = purchase ? formatPrices(purchase, config.locale) : { ars: null, usd: null };
   const options: Option[] = [];
   if (purchase?.ars && prices.ars) {
@@ -34,7 +36,7 @@ function buyOptions(purchase: EbookPurchase | null, print: PrintPresale | null):
   }
   if (print) {
     const price = formatPresalePrice(print.price);
-    options.push({ key: "print", url: print.url, label: m.presale.label, price, provider: m.presale.provider });
+    options.push({ key: "print", url: print.url, label: m.presale.label, price, provider: printProvider });
   }
   return options;
 }
@@ -45,19 +47,26 @@ function buyOptions(purchase: EbookPurchase | null, print: PrintPresale | null):
  * y el link a /libro. Con un solo botón, el precio y el medio de pago alcanzan
  * (para quién es queda en el nombre accesible); con más, cada uno dice cuál
  * es. Lo de la entrega va antes que el botón de la preventa.
+ *
+ * Del impreso va un solo botón: con la publicación de Mercado Libre, ese (el
+ * envío a todo el país es el camino de la mayoría); el de Mercado Pago para
+ * Rosario queda en /libro.
  */
 export function BookPromoCard({
   purchase,
   presale,
   sale = null,
+  mercadoLibre = null,
 }: {
   purchase: EbookPurchase | null;
   presale: VisitorPresale | null;
   sale?: PrintPresale | null;
+  mercadoLibre?: PrintPresale | null;
 }) {
   const open = presale && presale.left > 0 ? presale : null;
-  const print = open ?? sale;
-  const options = buyOptions(purchase, print);
+  const nationwide = !open && mercadoLibre !== null;
+  const print = open ?? mercadoLibre ?? sale;
+  const options = buyOptions(purchase, print, nationwide ? m.print.mercadoLibreProvider : m.presale.provider);
   if (options.length === 0) return null;
   const ebook = options.some((o) => o.key !== "print");
   const labelled = options.length > 1;
@@ -75,13 +84,13 @@ export function BookPromoCard({
       </div>
       <p className="bookpromo-line">
         {ebook && print ? (
-          m.promo.formatBoth
+          nationwide ? m.promo.formatBothNationwide : m.promo.formatBoth
         ) : ebook ? (
           m.buy.format
         ) : (
           <>
-            <strong>{m.promo.presaleWhere}</strong>
-            {` ${open ? m.promo.presaleDelivery : m.promo.printDelivery}`}
+            <strong>{nationwide ? m.promo.nationwideWhere : m.promo.presaleWhere}</strong>
+            {` ${open ? m.promo.presaleDelivery : nationwide ? m.promo.nationwideDelivery : m.promo.printDelivery}`}
           </>
         )}
       </p>

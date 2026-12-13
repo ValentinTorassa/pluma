@@ -9,25 +9,32 @@ import { formatPresalePrice } from "./BookPresale";
 
 const m = copy.book;
 
-/** El impreso que se ofrece y la sección de /libro donde está: `preventa` o `impreso` */
-export type CardPrint = PrintPresale & { anchor: "preventa" | "impreso" };
+/**
+ * El impreso que se ofrece y la sección de /libro donde está: `preventa` o
+ * `impreso`. `nationwide`: es la publicación de Mercado Libre, con envío a todo
+ * el país, y no la venta de Rosario.
+ */
+export type CardPrint = PrintPresale & { anchor: "preventa" | "impreso"; nationwide?: boolean };
 
 /**
  * Aviso del libro al final de cada artículo: la tapa chica y una línea que
  * lleva a /libro. Con la compra del e-book activa, invita a comprarlo y
  * muestra el precio; sin e-book para este visitante (desde Argentina, hasta
- * enero), el impreso de Rosario. Sin formulario a propósito: el de Apuntes ya
- * cierra la página, y dos formularios seguidos compiten entre sí.
+ * enero), el impreso: el de Mercado Libre si está la publicación y, si no, el
+ * de Rosario. Sin formulario a propósito: el de Apuntes ya cierra la página, y
+ * dos formularios seguidos compiten entre sí.
  */
 export async function BookCard() {
-  const [purchase, { presale, sale }] = await Promise.all([visitorEbookPurchase(), visitorPrint()]);
+  const [purchase, { presale, sale, mercadoLibre }] = await Promise.all([visitorEbookPurchase(), visitorPrint()]);
   const prices = purchase ? formatPrices(purchase, config.locale) : null;
   const open = presale && presale.left > 0 ? presale : null;
   const print: CardPrint | null = open
     ? { url: open.url, price: open.price, anchor: "preventa" }
-    : sale
-      ? { ...sale, anchor: "impreso" }
-      : null;
+    : mercadoLibre
+      ? { ...mercadoLibre, anchor: "impreso", nationwide: true }
+      : sale
+        ? { ...sale, anchor: "impreso" }
+        : null;
   return <BookCardLink ebookPrice={prices?.ars ?? prices?.usd ?? null} print={print} />;
 }
 
@@ -37,7 +44,7 @@ export function BookCardLink({ ebookPrice, print }: { ebookPrice: string | null;
   const cta = ebookPrice
     ? `${m.card.onSaleCta} · ${ebookPrice}`
     : print
-      ? `${m.card.printCta} · ${formatPresalePrice(print.price)}`
+      ? `${print.nationwide ? m.card.printNationwideCta : m.card.printCta} · ${formatPresalePrice(print.price)}`
       : m.card.cta;
   return (
     <aside className={ebookPrice || print ? "bookcard bookcard-sale" : "bookcard"} aria-label={m.card.label}>

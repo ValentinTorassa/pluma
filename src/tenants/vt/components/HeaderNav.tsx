@@ -23,9 +23,15 @@ function SearchGlyph() {
 
 /**
  * Precios armados en el servidor: e-book, preventa del impreso y venta del
- * impreso (nunca preventa y venta juntas); al menos uno no es null
+ * impreso (nunca preventa y venta juntas); al menos uno no es null.
+ * `printNationwide`: la venta es por Mercado Libre, con envío a todo el país.
  */
-export type BookBarInfo = { price: string | null; presalePrice: string | null; printPrice: string | null };
+export type BookBarInfo = {
+  price: string | null;
+  presalePrice: string | null;
+  printPrice: string | null;
+  printNationwide?: boolean;
+};
 
 /**
  * El header de VT (cliente, por `usePathname`). Con el e-book o el impreso a
@@ -60,7 +66,7 @@ export function HeaderNav({
             {bookBar.printPrice && (
               <span className="bookbar-cta">
                 <span className="bookbar-nw">
-                  {copy.book.presale.label} · <strong>{copy.book.presale.location}</strong>
+                  {copy.book.presale.label} · <strong>{bookBar.printNationwide ? copy.book.print.nationwide : copy.book.presale.location}</strong>
                   {" ·"}
                 </span>{" "}
                 <span className="bookbar-nw">

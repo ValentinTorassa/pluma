@@ -24,10 +24,11 @@ import { BookPromoCard } from "@/tenants/vt/components/BookPromo";
 import { HeaderNav } from "@/tenants/vt/components/HeaderNav";
 import { visitorPrint } from "@/tenants/vt/lib/ebook-visitor";
 import { resetPresaleSoldCache } from "@/tenants/vt/lib/presale-sold";
-import { PRESALE_ENDS_AT, availability, presaleOpen, printSale } from "@/tenants/vt/lib/print-presale";
+import { PRESALE_ENDS_AT, availability, presaleOpen, printMercadoLibre, printSale } from "@/tenants/vt/lib/print-presale";
 
 const PRESALE = "https://mpago.la/preventa";
 const SALE = "https://mpago.la/impreso";
+const MELI = "https://articulo.mercadolibre.com.ar/MLA-1234567890-libro-impreso-_JM";
 const CONCEPT = "Preventa impreso Rosario";
 const BEFORE = Date.parse("2026-12-15T20:00:00-03:00");
 const AFTER = Date.parse("2026-12-16T09:00:00-03:00");
@@ -60,6 +61,42 @@ describe("printSale", () => {
     expect(printSale({})).toBeNull();
     expect(printSale({ BOOK_PRINT_PAYMENT_URL: "https://paypal.me/x", BOOK_PRINT_PRICE: "35000" })).toBeNull();
     expect(log).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("printMercadoLibre", () => {
+  it("sale con el link de la publicación y su precio", () => {
+    expect(printMercadoLibre({ BOOK_PRINT_MERCADOLIBRE_URL: MELI, BOOK_PRINT_MERCADOLIBRE_PRICE: "35.000" })).toEqual({
+      url: MELI,
+      price: 35_000,
+    });
+  });
+
+  it("acepta la página del artículo, la del catálogo y el link corto de «Compartir»", () => {
+    for (const url of [
+      MELI,
+      "https://www.mercadolibre.com.ar/libro-impreso/p/MLA12345678",
+      "https://mercadolibre.com/sec/1AbCdEf",
+      "https://meli.la/1AbCdEf",
+    ]) {
+      expect(printMercadoLibre({ BOOK_PRINT_MERCADOLIBRE_URL: url, BOOK_PRINT_MERCADOLIBRE_PRICE: "35000" })?.url).toBe(url);
+    }
+  });
+
+  it("sin variables no hay opción; con un link que no es de Mercado Libre o sin precio tampoco, y queda en el log", () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(printMercadoLibre({})).toBeNull();
+    expect(log).not.toHaveBeenCalled();
+    expect(printMercadoLibre({ BOOK_PRINT_MERCADOLIBRE_URL: SALE, BOOK_PRINT_MERCADOLIBRE_PRICE: "35000" })).toBeNull();
+    expect(printMercadoLibre({ BOOK_PRINT_MERCADOLIBRE_URL: MELI.replace("https:", "http:"), BOOK_PRINT_MERCADOLIBRE_PRICE: "35000" })).toBeNull();
+    expect(printMercadoLibre({ BOOK_PRINT_MERCADOLIBRE_URL: "https://articulo.mercadolibre.com.ar.ejemplo.com/MLA-1", BOOK_PRINT_MERCADOLIBRE_PRICE: "35000" })).toBeNull();
+    expect(printMercadoLibre({ BOOK_PRINT_MERCADOLIBRE_URL: MELI })).toBeNull();
+    expect(log).toHaveBeenCalledTimes(4);
+  });
+
+  it("el link de Mercado Pago no acepta uno de Mercado Libre", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(printSale({ BOOK_PRINT_PAYMENT_URL: MELI, BOOK_PRINT_PRICE: "35000" })).toBeNull();
   });
 });
 
@@ -101,19 +138,19 @@ describe("visitorPrint: la preventa o la venta, nunca las dos", () => {
 
   it("agotada antes del cierre, la venta al precio de tapa", async () => {
     sold(20);
-    expect(await visitorPrint(BEFORE)).toEqual({ presale: null, sale: { url: SALE, price: 35_000 } });
+    expect(await visitorPrint(BEFORE)).toEqual({ presale: null, sale: { url: SALE, price: 35_000 }, mercadoLibre: null });
   });
 
   it("después del cierre, la venta, sin consultar Mercado Pago", async () => {
     const fetch = sold(3);
-    expect(await visitorPrint(AFTER)).toEqual({ presale: null, sale: { url: SALE, price: 35_000 } });
+    expect(await visitorPrint(AFTER)).toEqual({ presale: null, sale: { url: SALE, price: 35_000 }, mercadoLibre: null });
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it("después del cierre y sin el link de la venta, nada", async () => {
     vi.stubEnv("BOOK_PRINT_PAYMENT_URL", "");
     vi.stubEnv("BOOK_PRINT_PRICE", "");
-    expect(await visitorPrint(AFTER)).toEqual({ presale: null, sale: null });
+    expect(await visitorPrint(AFTER)).toEqual({ presale: null, sale: null, mercadoLibre: null });
   });
 
   it("agotada y sin el link de la venta, queda la preventa, que avisa que se agotó", async () => {
@@ -128,8 +165,50 @@ describe("visitorPrint: la preventa o la venta, nunca las dos", () => {
   it("desde otro país, ninguna de las dos", async () => {
     visitor.country = "ES";
     sold(3);
-    expect(await visitorPrint(BEFORE)).toEqual({ presale: null, sale: null });
-    expect(await visitorPrint(AFTER)).toEqual({ presale: null, sale: null });
+    expect(await visitorPrint(BEFORE)).toEqual({ presale: null, sale: null, mercadoLibre: null });
+    expect(await visitorPrint(AFTER)).toEqual({ presale: null, sale: null, mercadoLibre: null });
+  });
+
+  describe("con la publicación de Mercado Libre", () => {
+    const meli = { url: MELI, price: 35_000 };
+
+    beforeEach(() => {
+      vi.stubEnv("BOOK_PRINT_MERCADOLIBRE_URL", MELI);
+      vi.stubEnv("BOOK_PRINT_MERCADOLIBRE_PRICE", "35000");
+    });
+
+    it("después del cierre, Mercado Libre y la venta de Rosario", async () => {
+      expect(await visitorPrint(AFTER)).toEqual({ presale: null, sale: { url: SALE, price: 35_000 }, mercadoLibre: meli });
+    });
+
+    it("sin el link de Mercado Pago, Mercado Libre solo", async () => {
+      vi.stubEnv("BOOK_PRINT_PAYMENT_URL", "");
+      vi.stubEnv("BOOK_PRINT_PRICE", "");
+      expect(await visitorPrint(AFTER)).toEqual({ presale: null, sale: null, mercadoLibre: meli });
+    });
+
+    it("con la preventa abierta y con cupo, solo la preventa", async () => {
+      sold(3);
+      const { presale, sale, mercadoLibre } = await visitorPrint(BEFORE);
+      expect(presale?.left).toBe(17);
+      expect(sale).toBeNull();
+      expect(mercadoLibre).toBeNull();
+    });
+
+    it("agotada la preventa antes del cierre, la venta por los dos caminos", async () => {
+      sold(20);
+      expect(await visitorPrint(BEFORE)).toEqual({ presale: null, sale: { url: SALE, price: 35_000 }, mercadoLibre: meli });
+    });
+
+    it("desde otro país, nada: Mercado Libre envía dentro de Argentina", async () => {
+      visitor.country = "UY";
+      expect(await visitorPrint(AFTER)).toEqual({ presale: null, sale: null, mercadoLibre: null });
+    });
+
+    it("sin saber el país (fuera de Vercel), se muestra", async () => {
+      visitor.country = null;
+      expect((await visitorPrint(AFTER)).mercadoLibre).toEqual(meli);
+    });
   });
 });
 
@@ -144,6 +223,54 @@ describe("BookPrint (la venta en /libro)", () => {
     expect(html).toContain("para coordinar la entrega");
     expect(html).not.toContain("16 de diciembre");
     expect(html).not.toMatch(/preventa/i);
+  });
+});
+
+describe("BookPrint con Mercado Libre", () => {
+  const sale = { url: SALE, price: 35_000 };
+  const mercadoLibre = { url: MELI, price: 35_000 };
+  const buttons = (markup: string) => markup.match(/<a class="bookbuy-opt[\s\S]*?<\/a>/g) ?? [];
+
+  it("Mercado Libre va primero y lleno, con envío a todo el país; el de Rosario, al lado", () => {
+    const html = flat(createElement(BookPrint, { sale, mercadoLibre }));
+    expect(html).toContain("El libro impreso");
+    expect(html).toContain('<p class="bookbuy-format">Envío a todo el país</p>');
+    const [first, second, ...others] = buttons(html);
+    expect(others).toHaveLength(0);
+    expect(first).toContain('class="bookbuy-opt bookbuy-opt-main"');
+    expect(first).toContain(`href="${MELI}"`);
+    expect(first).toContain("Todo el país");
+    expect(first).toContain("$ 35.000");
+    expect(first).toContain("Mercado Libre");
+    expect(second).toContain('class="bookbuy-opt"');
+    expect(second).toContain(`href="${SALE}"`);
+    expect(second).toContain("En Rosario");
+    expect(second).toContain("Mercado Pago");
+    expect(html).toContain("Por Mercado Libre te llega a tu casa.");
+    expect(html).toContain("para coordinar la entrega");
+    expect(html).not.toContain("Solo en Rosario");
+    expect(html).not.toContain("Retiro en persona o envío dentro de Rosario");
+  });
+
+  it("sin la venta de Rosario, un solo botón a Mercado Libre y no habla de Mercado Pago", () => {
+    const html = flat(createElement(BookPrint, { sale: null, mercadoLibre }));
+    const [only, ...others] = buttons(html);
+    expect(others).toHaveLength(0);
+    expect(only).toContain(`href="${MELI}"`);
+    expect(html).toContain("Lo comprás en Mercado Libre y te llega a tu casa.");
+    expect(html).not.toContain("Mercado Pago");
+    expect(html).not.toContain("Rosario");
+  });
+
+  it("cada precio es el de su link", () => {
+    const html = flat(createElement(BookPrint, { sale, mercadoLibre: { url: MELI, price: 38_500 } }));
+    const [first, second] = buttons(html);
+    expect(first).toContain("$ 38.500");
+    expect(second).toContain("$ 35.000");
+  });
+
+  it("sin ninguna de las dos, nada", () => {
+    expect(renderToStaticMarkup(createElement(BookPrint, { sale: null, mercadoLibre: null }))).toBe("");
   });
 });
 
@@ -170,6 +297,39 @@ describe("BookPromoCard con la venta del impreso", () => {
     expect(buttons(markup)).toHaveLength(1);
     expect(markup).toContain(SALE);
   });
+
+  it("con Mercado Libre, un solo botón: el de Mercado Libre, con envío a todo el país", () => {
+    const mercadoLibre = { url: MELI, price: 35_000 };
+    const markup = flat(createElement(BookPromoCard, { purchase: null, presale: null, sale, mercadoLibre }));
+    expect(markup).toContain("<strong>Envío a todo el país.</strong> Lo comprás en Mercado Libre y te llega a tu casa.");
+    expect(markup).not.toContain("Solo en Rosario");
+    const [buy, ...others] = buttons(markup);
+    expect(others).toHaveLength(0);
+    expect(buy).toContain(`href="${MELI}"`);
+    expect(buy).toContain("$ 35.000");
+    expect(buy).toContain("Mercado Libre");
+    expect(markup).not.toContain(SALE);
+  });
+
+  it("con Mercado Libre y el e-book, la línea ya no dice que el impreso es solo de Rosario", () => {
+    const purchase = { ars: { url: "https://mpago.la/ebook", price: 8_500 }, usd: null };
+    const markup = flat(
+      createElement(BookPromoCard, { purchase, presale: null, sale, mercadoLibre: { url: MELI, price: 35_000 } }),
+    );
+    expect(markup).toContain("E-book en EPUB sin DRM · impreso con envío a todo el país");
+    expect(markup).not.toContain("solo en Rosario");
+    expect(buttons(markup)).toHaveLength(2);
+  });
+
+  it("con la preventa abierta, Mercado Libre no pisa a la preventa", () => {
+    const open = { url: PRESALE, price: 30_000, ...availability(20, 3) };
+    const markup = flat(
+      createElement(BookPromoCard, { purchase: null, presale: open, sale: null, mercadoLibre: { url: MELI, price: 35_000 } }),
+    );
+    expect(markup).toContain(PRESALE);
+    expect(markup).not.toContain(MELI);
+    expect(markup).toContain("Solo en Rosario.");
+  });
 });
 
 describe("BookCardLink (la tarjeta del final de cada artículo)", () => {
@@ -187,6 +347,15 @@ describe("BookCardLink (la tarjeta del final de cada artículo)", () => {
     const sale = flat(createElement(BookCardLink, { ebookPrice: null, print: { url: SALE, price: 35_000, anchor: "impreso" } }));
     expect(sale).toContain('href="/libro#impreso"');
     expect(sale).toContain("El impreso, en Rosario · $ 35.000");
+  });
+
+  it("con Mercado Libre: el impreso con envío a todo el país, a #impreso", () => {
+    const markup = flat(
+      createElement(BookCardLink, { ebookPrice: null, print: { url: MELI, price: 35_000, anchor: "impreso", nationwide: true } }),
+    );
+    expect(markup).toContain('href="/libro#impreso"');
+    expect(markup).toContain("El impreso, con envío a todo el país · $ 35.000");
+    expect(markup).not.toContain("en Rosario");
   });
 
   it("sin nada a la venta, el aviso del e-book, y ya no dice que lo estoy escribiendo", () => {
@@ -213,5 +382,19 @@ describe("HeaderNav: la franja con la venta del impreso", () => {
     expect(bar).toContain("$ 35.000");
     expect(bar).not.toContain("Preventa");
     expect(bar).not.toContain("16/12");
+  });
+
+  it("con Mercado Libre dice «Envío a todo el país» en lugar de «Solo en Rosario»", () => {
+    const markup = flat(
+      createElement(HeaderNav, {
+        siteName: "VT Security",
+        bookBar: { price: null, presalePrice: null, printPrice: "$ 35.000", printNationwide: true },
+      }),
+    );
+    const bar = markup.match(/<aside class="bookbar"[\s\S]*?<\/aside>/)?.[0] ?? "";
+    expect(bar).toContain('href="/libro#impreso"');
+    expect(bar).toContain("<strong>Envío a todo el país</strong>");
+    expect(bar).toContain("$ 35.000");
+    expect(bar).not.toContain("Solo en Rosario");
   });
 });

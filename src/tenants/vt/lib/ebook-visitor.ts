@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { type Bookstore, bookstoresFor } from "./bookstores";
 import { type EbookPurchase, countryCode, ebookPurchase, forCountry } from "./ebook-purchase";
 import { presaleSold } from "./presale-sold";
 import {
@@ -8,11 +9,23 @@ import {
   presaleForCountry,
   presaleOpen,
   presaleStock,
+  printMercadoLibre,
   printPresale,
   printSale,
 } from "./print-presale";
 
 export type VisitorPresale = PrintPresale & PresaleAvailability;
+
+/**
+ * Lo que se le ofrece del impreso a un visitante: la preventa, o la venta
+ * (`sale`, por Mercado Pago y solo Rosario; `mercadoLibre`, con envío a todo
+ * el país). Nunca la preventa junto con la venta.
+ */
+export type VisitorPrint = {
+  presale: VisitorPresale | null;
+  sale: PrintPresale | null;
+  mercadoLibre: PrintPresale | null;
+};
 
 /**
  * El país del visitante, del header que pone Vercel con la IP de cada pedido
@@ -50,22 +63,23 @@ export async function visitorPrintPresale(now: number = Date.now()): Promise<Vis
   };
 }
 
-/** La venta del impreso al precio de tapa que ve este visitante: solo desde Argentina, como la preventa */
-export async function visitorPrintSale(): Promise<PrintPresale | null> {
-  return presaleForCountry(printSale(), await visitorCountry());
+/**
+ * Lo que se ofrece del impreso a este visitante, solo desde Argentina: la
+ * preventa mientras está abierta y con cupo; si no, la venta, por Mercado
+ * Libre con envío a todo el país y por Mercado Pago para Rosario (cada una si
+ * está configurada). Agotada la preventa y sin ninguna venta configurada,
+ * queda la preventa, que muestra el aviso de agotada.
+ */
+export async function visitorPrint(now: number = Date.now()): Promise<VisitorPrint> {
+  const presale = await visitorPrintPresale(now);
+  if (presale && presale.left > 0) return { presale, sale: null, mercadoLibre: null };
+  const country = await visitorCountry();
+  const sale = presaleForCountry(printSale(), country);
+  const mercadoLibre = presaleForCountry(printMercadoLibre(), country);
+  return sale || mercadoLibre ? { presale: null, sale, mercadoLibre } : { presale, sale: null, mercadoLibre: null };
 }
 
-/**
- * Lo que se ofrece del impreso a este visitante, una cosa o la otra: la
- * preventa mientras está abierta y con cupo; si no, la venta al precio de tapa.
- * Agotada la preventa y sin venta configurada, queda la preventa, que muestra
- * el aviso de agotada.
- */
-export async function visitorPrint(
-  now: number = Date.now(),
-): Promise<{ presale: VisitorPresale | null; sale: PrintPresale | null }> {
-  const presale = await visitorPrintPresale(now);
-  if (presale && presale.left > 0) return { presale, sale: null };
-  const sale = await visitorPrintSale();
-  return sale ? { presale: null, sale } : { presale, sale: null };
+/** Las librerías de Rosario que ve este visitante (ver `bookstoresFor`); vacío si no van */
+export async function visitorBookstores(now: number = Date.now()): Promise<readonly Bookstore[]> {
+  return bookstoresFor(await visitorCountry(), now);
 }

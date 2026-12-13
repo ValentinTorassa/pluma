@@ -35,17 +35,66 @@ function BookPresaleOption({ presale, primary }: { presale: PrintPresale; primar
   );
 }
 
+/** Un botón de la venta cuando está Mercado Libre: para quién es, el precio y dónde se compra */
+function BookPrintOption({
+  option,
+  label,
+  provider,
+  primary,
+}: {
+  option: PrintPresale;
+  label: string;
+  provider: string;
+  primary: boolean;
+}) {
+  return (
+    <a className={primary ? "bookbuy-opt bookbuy-opt-main" : "bookbuy-opt"} href={option.url} rel="noopener noreferrer">
+      <span className="bookbuy-label">{label}</span>
+      <span className="bookbuy-price">{formatPresalePrice(option.price)}</span>
+      <span className="bookbuy-provider">
+        {provider}
+        <span aria-hidden="true">{" →"}</span>
+      </span>
+    </a>
+  );
+}
+
 /**
- * La venta del impreso en /libro cuando ya no hay preventa: al precio de tapa,
- * un solo botón a Mercado Pago, solo Rosario y sin fecha de entrega. Mismos
- * estilos que la preventa y el e-book.
+ * La venta del impreso en /libro cuando ya no hay preventa, al precio de tapa
+ * y sin fecha de entrega. Con la publicación de Mercado Libre, ese botón va
+ * primero (envío a todo el país) y el de Mercado Pago queda al lado, para
+ * Rosario. Sin Mercado Libre, un solo botón a Mercado Pago, solo Rosario.
+ * Mismos estilos que la preventa y el e-book.
  */
-export function BookPrint({ sale }: { sale: PrintPresale }) {
+export function BookPrint({
+  sale,
+  mercadoLibre = null,
+}: {
+  sale: PrintPresale | null;
+  mercadoLibre?: PrintPresale | null;
+}) {
+  const p = copy.book.print;
+  if (mercadoLibre) {
+    return (
+      <div className="bookbuy">
+        <div className="bookbuy-head">
+          <p className="bookbuy-title">{p.title}</p>
+          <p className="bookbuy-format">{p.nationwide}</p>
+        </div>
+        <div className="bookbuy-opts">
+          <BookPrintOption option={mercadoLibre} label={p.mercadoLibreLabel} provider={p.mercadoLibreProvider} primary />
+          {sale && <BookPrintOption option={sale} label={p.rosarioLabel} provider={m.provider} primary={false} />}
+        </div>
+        <p className="bookbuy-note">{sale ? p.noteBoth : p.noteMercadoLibre}</p>
+      </div>
+    );
+  }
+  if (!sale) return null;
   return (
     <div className="bookbuy">
       <div className="bookbuy-head">
-        <p className="bookbuy-title">{copy.book.print.title}</p>
-        <p className="bookbuy-format">{copy.book.print.format}</p>
+        <p className="bookbuy-title">{p.title}</p>
+        <p className="bookbuy-format">{p.format}</p>
       </div>
       <div className="bookbuy-opts">
         <BookPresaleOption presale={sale} primary />
