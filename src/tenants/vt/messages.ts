@@ -381,9 +381,9 @@ export const copy = {
     talksLink: "Charlas y slides",
     talksDescription: "Las presentaciones, el material público y las próximas fechas.",
     bookLink: "No podés defender lo que no entendés",
-    bookDescription: "El libro ya salió: el impreso en Rosario y el e-book en enero.",
+    bookDescription: "El libro ya salió: el impreso en Rosario y el e-book en febrero.",
     /** Con el impreso en Mercado Libre (ver ./lib/print-presale.ts) */
-    bookDescriptionNationwide: "El libro ya salió: el impreso con envío a todo el país y el e-book en enero.",
+    bookDescriptionNationwide: "El libro ya salió: el impreso con envío a todo el país y el e-book en febrero.",
     /** Con la compra del e-book activa (ver ./lib/ebook-purchase.ts) */
     bookDescriptionOnSale: "El libro ya salió: qué tiene y cómo comprar el e-book.",
     newsletterLink: "Apuntes",
@@ -511,8 +511,8 @@ export const copy = {
       "Por qué un contenedor no es una máquina virtual",
       "Cómo mostrar lo que sabés para entrar a la ciberseguridad",
     ],
-    /** Sin e-book a la venta para este visitante: desde Argentina, hasta enero */
-    waitlistTitle: "El e-book sale en enero",
+    /** Sin e-book a la venta para este visitante: desde Argentina, hasta febrero */
+    waitlistTitle: "El e-book sale en febrero",
     waitlistLead: "Te aviso una sola vez, cuando salga. Vas a recibir un mail para confirmar.",
     submit: "Anotarme",
     disabled: "La lista de espera abre pronto.",
@@ -594,9 +594,9 @@ export const copy = {
     },
     navBadge: "nuevo",
     more: "Índice y más detalles en valentorassa.com/libro",
-    /** Sin e-book a la venta para este visitante (desde Argentina, hasta enero) */
+    /** Sin e-book a la venta para este visitante (desde Argentina, hasta febrero) */
     metaDescription:
-      "Un libro de Valentín Torassa Colombero sobre Linux, las abstracciones que fallan y el camino a la ciberseguridad. Ya salió el impreso; el e-book llega en enero.",
+      "Un libro de Valentín Torassa Colombero sobre Linux, las abstracciones que fallan y el camino a la ciberseguridad. Ya salió el impreso; el e-book llega en febrero.",
     /** Con la compra activa: la que leen los buscadores y las tarjetas de redes */
     metaDescriptionOnSale:
       "Un libro de Valentín Torassa Colombero sobre Linux, las abstracciones que fallan y el camino a la ciberseguridad. Ya salió: comprá el e-book.",

@@ -20,7 +20,7 @@ export type CardPrint = PrintPresale & { anchor: "preventa" | "impreso"; nationw
  * Aviso del libro al final de cada artículo: la tapa chica y una línea que
  * lleva a /libro. Con la compra del e-book activa, invita a comprarlo y
  * muestra el precio; sin e-book para este visitante (desde Argentina, hasta
- * enero), el impreso: el de Mercado Libre si está la publicación y, si no, el
+ * febrero), el impreso: el de Mercado Libre si está la publicación y, si no, el
  * de Rosario. Sin formulario a propósito: el de Apuntes ya cierra la página, y
  * dos formularios seguidos compiten entre sí.
  */
