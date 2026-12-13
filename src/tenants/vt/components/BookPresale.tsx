@@ -36,6 +36,26 @@ function BookPresaleOption({ presale, primary }: { presale: PrintPresale; primar
 }
 
 /**
+ * La venta del impreso en /libro cuando ya no hay preventa: al precio de tapa,
+ * un solo botón a Mercado Pago, solo Rosario y sin fecha de entrega. Mismos
+ * estilos que la preventa y el e-book.
+ */
+export function BookPrint({ sale }: { sale: PrintPresale }) {
+  return (
+    <div className="bookbuy">
+      <div className="bookbuy-head">
+        <p className="bookbuy-title">{copy.book.print.title}</p>
+        <p className="bookbuy-format">{copy.book.print.format}</p>
+      </div>
+      <div className="bookbuy-opts">
+        <BookPresaleOption presale={sale} primary />
+      </div>
+      <p className="bookbuy-note">{m.note}</p>
+    </div>
+  );
+}
+
+/**
  * La preventa del libro impreso en /libro: un solo botón a Mercado Pago, con
  * el aviso de que es solo para Rosario y cómo se entrega. No dice cuántos
  * quedan; agotado el cupo, queda el aviso sin el botón. Usa los mismos

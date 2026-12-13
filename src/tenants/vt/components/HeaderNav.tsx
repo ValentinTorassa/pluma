@@ -21,13 +21,16 @@ function SearchGlyph() {
   );
 }
 
-/** Precios armados en el servidor: e-book y preventa del impreso; al menos uno no es null */
-export type BookBarInfo = { price: string | null; presalePrice: string | null };
+/**
+ * Precios armados en el servidor: e-book, preventa del impreso y venta del
+ * impreso (nunca preventa y venta juntas); al menos uno no es null
+ */
+export type BookBarInfo = { price: string | null; presalePrice: string | null; printPrice: string | null };
 
 /**
- * El header de VT (cliente, por `usePathname`). Con la compra del e-book
- * activa suma la franja de anuncio (menos en /libro) y una marca «nuevo» en
- * Libro; el precio llega armado desde `../slots/Header.tsx`, que lee el entorno.
+ * El header de VT (cliente, por `usePathname`). Con el e-book o el impreso a
+ * la venta suma la franja de anuncio (menos en /libro) y una marca «nuevo» en
+ * Libro; los precios llegan armados desde `../slots/Header.tsx`, que lee el entorno.
  */
 export function HeaderNav({
   siteName,
@@ -41,15 +44,29 @@ export function HeaderNav({
     <>
       {bookBar && pathname !== "/libro" && (
         <aside className="bookbar" aria-label={copy.book.bar.label}>
-          <Link href={bookBar.price ? "/libro#comprar" : "/libro#preventa"}>
+          <Link href={bookBar.price ? "/libro#comprar" : bookBar.presalePrice ? "/libro#preventa" : "/libro#impreso"}>
             <span className="bookbar-lead">
-              {bookBar.price ? copy.book.bar.lead : copy.book.bar.presaleLead}
+              {bookBar.presalePrice && !bookBar.price ? copy.book.bar.presaleLead : copy.book.bar.lead}
             </span>
             <cite className="bookbar-title">{copy.book.title}</cite>
             {bookBar.price && (
               <span className="bookbar-cta">
                 {`${copy.book.bar.cta} · ${bookBar.price}`}
-                {!bookBar.presalePrice && <span className="bookbar-arrow" aria-hidden="true">{" →"}</span>}
+                {!bookBar.presalePrice && !bookBar.printPrice && (
+                  <span className="bookbar-arrow" aria-hidden="true">{" →"}</span>
+                )}
+              </span>
+            )}
+            {bookBar.printPrice && (
+              <span className="bookbar-cta">
+                <span className="bookbar-nw">
+                  {copy.book.presale.label} · <strong>{copy.book.presale.location}</strong>
+                  {" ·"}
+                </span>{" "}
+                <span className="bookbar-nw">
+                  {bookBar.printPrice}
+                  <span className="bookbar-arrow" aria-hidden="true">{" →"}</span>
+                </span>
               </span>
             )}
             {bookBar.presalePrice && (

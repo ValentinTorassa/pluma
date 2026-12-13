@@ -1,40 +1,40 @@
 import Link from "next/link";
 import { config } from "../config";
 import { type EbookPurchase, formatPrices } from "../lib/ebook-purchase";
-import { visitorEbookPurchase, visitorPrintPresale } from "../lib/ebook-visitor";
-import type { PresaleAvailability, PrintPresale } from "../lib/print-presale";
+import { type VisitorPresale, visitorEbookPurchase, visitorPrint } from "../lib/ebook-visitor";
+import type { PrintPresale } from "../lib/print-presale";
 import { copy } from "../messages";
 import { BookCover } from "./BookCover";
 import { formatPresalePrice } from "./BookPresale";
 
 const m = copy.book;
 
-type Presale = PrintPresale & PresaleAvailability;
 type Option = { key: string; url: string; label: string; price: string; provider: string };
 
 /**
  * Tarjeta del libro en la home, debajo de lo último: con la compra del e-book
- * activa, la preventa del impreso (solo Rosario, sin agotar) o las dos.
+ * activa, el impreso (solo Rosario: la preventa sin agotar o la venta al
+ * precio de tapa) o los dos.
  */
 export async function BookPromo() {
-  const [purchase, presale] = await Promise.all([visitorEbookPurchase(), visitorPrintPresale()]);
-  return <BookPromoCard purchase={purchase} presale={presale} />;
+  const [purchase, print] = await Promise.all([visitorEbookPurchase(), visitorPrint()]);
+  return <BookPromoCard purchase={purchase} presale={print.presale} sale={print.sale} />;
 }
 
 /** Los botones que entran en la tarjeta, en el orden de /libro: e-book en pesos, en dólares, impreso */
-function buyOptions(purchase: EbookPurchase | null, presale: Presale | null): Option[] {
+function buyOptions(purchase: EbookPurchase | null, print: PrintPresale | null): Option[] {
   const prices = purchase ? formatPrices(purchase, config.locale) : { ars: null, usd: null };
   const options: Option[] = [];
   if (purchase?.ars && prices.ars) {
-    const label = presale ? m.promo.ebookLabel : m.buy.arsLabel;
+    const label = print ? m.promo.ebookLabel : m.buy.arsLabel;
     options.push({ key: "ars", url: purchase.ars.url, label, price: prices.ars, provider: m.buy.arsProvider });
   }
   if (purchase?.usd && prices.usd) {
     options.push({ key: "usd", url: purchase.usd.url, label: m.buy.usdLabel, price: prices.usd, provider: m.buy.usdProvider });
   }
-  if (presale) {
-    const price = formatPresalePrice(presale.price);
-    options.push({ key: "presale", url: presale.url, label: m.presale.label, price, provider: m.presale.provider });
+  if (print) {
+    const price = formatPresalePrice(print.price);
+    options.push({ key: "print", url: print.url, label: m.presale.label, price, provider: m.presale.provider });
   }
   return options;
 }
@@ -46,11 +46,20 @@ function buyOptions(purchase: EbookPurchase | null, presale: Presale | null): Op
  * (para quién es queda en el nombre accesible); con más, cada uno dice cuál
  * es. Lo de la entrega va antes que el botón de la preventa.
  */
-export function BookPromoCard({ purchase, presale }: { purchase: EbookPurchase | null; presale: Presale | null }) {
+export function BookPromoCard({
+  purchase,
+  presale,
+  sale = null,
+}: {
+  purchase: EbookPurchase | null;
+  presale: VisitorPresale | null;
+  sale?: PrintPresale | null;
+}) {
   const open = presale && presale.left > 0 ? presale : null;
-  const options = buyOptions(purchase, open);
+  const print = open ?? sale;
+  const options = buyOptions(purchase, print);
   if (options.length === 0) return null;
-  const ebook = options.some((o) => o.key !== "presale");
+  const ebook = options.some((o) => o.key !== "print");
   const labelled = options.length > 1;
 
   return (
@@ -59,20 +68,20 @@ export function BookPromoCard({ purchase, presale }: { purchase: EbookPurchase |
         <BookCover sizes="(max-width: 640px) 60px, 92px" alt="" />
       </Link>
       <div className="bookpromo-head">
-        <p className="eyebrow">{ebook ? m.promo.eyebrow : m.promo.eyebrowPresale}</p>
+        <p className="eyebrow">{open && !ebook ? m.promo.eyebrowPresale : m.promo.eyebrow}</p>
         <h2 className="bookpromo-title" id="bookpromo-h">
           <Link href="/libro">{m.title}</Link>
         </h2>
       </div>
       <p className="bookpromo-line">
-        {ebook && open ? (
+        {ebook && print ? (
           m.promo.formatBoth
         ) : ebook ? (
           m.buy.format
         ) : (
           <>
             <strong>{m.promo.presaleWhere}</strong>
-            {` ${m.promo.presaleDelivery}`}
+            {` ${open ? m.promo.presaleDelivery : m.promo.printDelivery}`}
           </>
         )}
       </p>

@@ -2,24 +2,28 @@ import type { HeaderProps } from "../../types";
 import { HeaderNav } from "../components/HeaderNav";
 import { config } from "../config";
 import { formatPrices } from "../lib/ebook-purchase";
-import { visitorEbookPurchase, visitorPrintPresale } from "../lib/ebook-visitor";
+import { visitorEbookPurchase, visitorPrint } from "../lib/ebook-visitor";
 
 /**
- * Slot del header: lee en el servidor si la compra del e-book y la preventa del
- * impreso están activas para este visitante (las variables de entorno no
- * llegan al cliente) y le pasa al nav solo los precios a mostrar en la franja:
- * el del e-book (pesos, o dólares) y el de la preventa si no se agotó.
+ * Slot del header: lee en el servidor si la compra del e-book y el impreso
+ * están activos para este visitante (las variables de entorno no llegan al
+ * cliente) y le pasa al nav solo los precios a mostrar en la franja: el del
+ * e-book (pesos, o dólares), el de la preventa si no se agotó y el de la venta
+ * del impreso cuando ya no hay preventa.
  */
 export async function Header(props: HeaderProps) {
   const purchase = config.features.book ? await visitorEbookPurchase() : null;
-  const presale = config.features.book ? await visitorPrintPresale() : null;
+  const { presale, sale } = config.features.book ? await visitorPrint() : { presale: null, sale: null };
   const prices = purchase ? formatPrices(purchase, config.locale) : null;
   const price = prices?.ars ?? prices?.usd ?? null;
-  const presalePrice =
-    presale && presale.left > 0
-      ? new Intl.NumberFormat(config.locale, { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(
-          presale.price,
-        )
-      : null;
-  return <HeaderNav {...props} bookBar={price || presalePrice ? { price, presalePrice } : null} />;
+  const pesos = (n: number) =>
+    new Intl.NumberFormat(config.locale, { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n);
+  const presalePrice = presale && presale.left > 0 ? pesos(presale.price) : null;
+  const printPrice = sale ? pesos(sale.price) : null;
+  return (
+    <HeaderNav
+      {...props}
+      bookBar={price || presalePrice || printPrice ? { price, presalePrice, printPrice } : null}
+    />
+  );
 }

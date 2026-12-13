@@ -381,7 +381,7 @@ export const copy = {
     talksLink: "Charlas y slides",
     talksDescription: "Las presentaciones, el material público y las próximas fechas.",
     bookLink: "No podés defender lo que no entendés",
-    bookDescription: "El libro, en preparación: índice y lista de espera.",
+    bookDescription: "El libro ya salió: el impreso en Rosario y el e-book en enero.",
     /** Con la compra del e-book activa (ver ./lib/ebook-purchase.ts) */
     bookDescriptionOnSale: "El libro ya salió: qué tiene y cómo comprar el e-book.",
     newsletterLink: "Apuntes",
@@ -492,9 +492,9 @@ export const copy = {
     archiveLink: "Leer los números publicados ↗",
     metaDescription: "Archivo de Apuntes, el newsletter de VT Security.",
   },
-  /** /libro y la tarjeta del final de cada artículo. Sin fecha, precio ni editorial hasta que se anuncien. */
+  /** /libro, la franja, la tarjeta de la home y la del final de cada artículo. Links y precios, en Vercel. */
   book: {
-    eyebrow: "Libro · en preparación",
+    eyebrow: "Libro · ya salió",
     title: "No podés defender lo que no entendés",
     subtitle: "Linux, las abstracciones que fallan y el camino a la ciberseguridad",
     coverAlt: "Tapa de No podés defender lo que no entendés: un iceberg con capas, cada una con un objeto",
@@ -509,13 +509,11 @@ export const copy = {
       "Por qué un contenedor no es una máquina virtual",
       "Cómo mostrar lo que sabés para entrar a la ciberseguridad",
     ],
-    waitlistTitle: "Anotate en la lista de espera",
-    waitlistLead:
-      "Te aviso una sola vez cuando haya fecha, precio y dónde conseguirlo. Vas a recibir un mail para confirmar.",
+    /** Sin e-book a la venta para este visitante: desde Argentina, hasta enero */
+    waitlistTitle: "El e-book sale en enero",
+    waitlistLead: "Te aviso una sola vez, cuando salga. Vas a recibir un mail para confirmar.",
     submit: "Anotarme",
     disabled: "La lista de espera abre pronto.",
-    /** Con la compra activa (ver ../lib/ebook-purchase.ts) */
-    eyebrowOnSale: "Libro · ya salió",
     /** Sin e-book a la venta para este visitante, pero con la preventa del impreso */
     eyebrowPresale: "Libro · preventa en Rosario",
     buy: {
@@ -543,6 +541,11 @@ export const copy = {
       soldOut: "Se agotó la preventa del impreso.",
       note: "Después del pago te escribo al mail de tu cuenta de Mercado Pago para coordinar la entrega.",
     },
+    /** La venta del impreso al precio de tapa, cuando ya no hay preventa (ver ../lib/print-presale.ts) */
+    print: {
+      title: "El libro impreso",
+      format: "Retiro en persona o envío dentro de Rosario",
+    },
     /** Franja de arriba en todas las páginas menos /libro */
     bar: {
       label: "Anuncio del libro",
@@ -561,24 +564,29 @@ export const copy = {
       /** Con la preventa sola, la línea de la tarjeta: dónde (en negrita) y cómo se entrega */
       presaleWhere: "Solo en Rosario.",
       presaleDelivery: "Lo retirás el 16 de diciembre en la Tecnoteca o coordinamos la entrega en la ciudad.",
-      /** Con e-book y preventa, los botones dicen cuál es cuál */
+      /** Con la venta del impreso sola, después de la preventa */
+      printDelivery: "En mano o con envío dentro de la ciudad.",
+      /** Con e-book e impreso, los botones dicen cuál es cuál */
       ebookLabel: "E-book",
       formatBoth: "E-book en EPUB sin DRM · impreso solo en Rosario, en mano o con envío dentro de la ciudad",
     },
     navBadge: "nuevo",
     more: "Índice y más detalles en valentorassa.com/libro",
+    /** Sin e-book a la venta para este visitante (desde Argentina, hasta enero) */
     metaDescription:
-      "Un libro de Valentín Torassa Colombero sobre Linux, las abstracciones que fallan y el camino a la ciberseguridad. Está en preparación: anotate en la lista de espera.",
+      "Un libro de Valentín Torassa Colombero sobre Linux, las abstracciones que fallan y el camino a la ciberseguridad. Ya salió el impreso; el e-book llega en enero.",
     /** Con la compra activa: la que leen los buscadores y las tarjetas de redes */
     metaDescriptionOnSale:
       "Un libro de Valentín Torassa Colombero sobre Linux, las abstracciones que fallan y el camino a la ciberseguridad. Ya salió: comprá el e-book.",
     card: {
       label: "Libro",
-      before: "Estoy escribiendo un libro: ",
+      before: "Ya salió mi libro: ",
       after: ". ",
-      cta: "Anotate en la lista de espera",
-      onSaleBefore: "Ya salió mi libro: ",
+      /** Sin nada a la venta para este visitante */
+      cta: "Te aviso cuando salga el e-book",
       onSaleCta: "Comprá el e-book",
+      /** El impreso de Rosario (preventa o venta), con su precio */
+      printCta: "El impreso, en Rosario",
     },
   },
   notFound: {
