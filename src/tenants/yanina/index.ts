@@ -7,6 +7,7 @@ import type { TenantModule } from "../types";
 import { agents } from "./agents";
 import { config } from "./config";
 import { fontVariables } from "./fonts";
+import { identity } from "./identity";
 import { Logo } from "./Logo";
 import { messages } from "./messages";
 import { og } from "./og";
@@ -45,4 +46,5 @@ export const tenant = {
   },
   publishing,
   agents,
+  identity,
 } satisfies TenantModule;

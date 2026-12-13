@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
 import {
   getApprovedCommentCounts,
   getPublishedArticles,
@@ -7,6 +8,7 @@ import {
 import { getSiteSettings } from "@/lib/settings";
 import type { SearchParams, TenantPage } from "../../types";
 import { config } from "../config";
+import { alternates, homeJsonLd } from "../lib/seo";
 import { messages } from "../messages";
 import { ArticleCard } from "../slots/ArticleCard";
 import { HomeHero } from "../slots/HomeHero";
@@ -80,19 +82,32 @@ async function HomePage({ searchParams }: { searchParams: SearchParams }) {
           )}
         </nav>
       )}
+      <JsonLd data={homeJsonLd(site)} />
     </div>
   );
 }
 
+/**
+ * URL canónica del home: lleva la etiqueta y la página que muestra el listado
+ * (las mismas URLs que arma la paginación) y deja afuera cualquier otro parámetro.
+ */
+function canonicalPath(searchParams: SearchParams): string {
+  const page = Math.max(1, Number(searchParams.pagina) || 1);
+  const tag = typeof searchParams.tag === "string" ? searchParams.tag : "";
+  const query = [tag && `tag=${encodeURIComponent(tag)}`, page > 1 && `pagina=${page}`].filter(Boolean);
+  return query.length > 0 ? `/?${query.join("&")}` : "/";
+}
+
 export const homePage: TenantPage<{ searchParams: SearchParams }> = {
   Page: HomePage,
-  metadata: async () => {
+  metadata: async ({ searchParams }) => {
     const site = await getSiteSettings();
     return {
       title: {
         absolute: `${config.siteName} - ${site.authorName}`,
       },
       description: site.siteDescription,
+      alternates: alternates(canonicalPath(searchParams)),
     };
   },
 };

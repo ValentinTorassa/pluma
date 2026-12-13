@@ -9,6 +9,7 @@
  *
  * Si algo cambia, cambia primero en la especificación y en los tres sitios a la vez.
  */
+import type { TenantIdentity } from "../types";
 
 /** Autor de los artículos (forma compacta) */
 export const personRef = {
@@ -41,3 +42,12 @@ export const organization = {
     "https://securitylabs.valentorassa.com/",
   ],
 } as const;
+
+/**
+ * Lo que usa el JSON-LD de las páginas (src/lib/structured-data.ts): la persona
+ * siempre como referencia, también en /acerca, y la organización entera en el home.
+ */
+export const identity: TenantIdentity = {
+  person: personRef,
+  organization: { ref: publisherRef, record: organization },
+};

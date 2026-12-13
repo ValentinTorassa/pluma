@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CommentForm } from "@/components/CommentForm";
 import { CommentList } from "@/components/CommentList";
+import { JsonLd } from "@/components/JsonLd";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { ArticleToc } from "@/components/ArticleToc";
 import { ShareButtons } from "@/components/ShareButtons";
@@ -20,6 +21,7 @@ import { getSiteSettings } from "@/lib/settings";
 import { readingMinutes } from "@/lib/tags";
 import type { TenantPage } from "../../types";
 import { config } from "../config";
+import { articleMetadata, blogPostingJsonLd } from "../lib/seo";
 import { messages } from "../messages";
 
 const m = messages.article;
@@ -120,6 +122,7 @@ async function ArticlePage({ slug }: { slug: string }) {
           </ul>
         </section>
       )}
+      <JsonLd data={blogPostingJsonLd(article, `/articulo/${article.slug}`)} />
     </article>
   );
 }
@@ -132,24 +135,6 @@ export const articlePage: TenantPage<{ slug: string }> = {
       getSiteSettings(),
     ]);
     if (!article) return {};
-
-    return {
-      title: article.title,
-      description: article.excerpt || site.siteDescription,
-      openGraph: {
-        title: article.title,
-        description: article.excerpt || site.siteDescription,
-        type: "article",
-        publishedTime: article.publishedAt?.toISOString(),
-        authors: [site.authorName],
-        images: [
-          {
-            url: `/api/og/${article.slug}`,
-            width: 1200,
-            height: 630,
-          },
-        ],
-      },
-    };
+    return articleMetadata(article, site, `/articulo/${article.slug}`);
   },
 };

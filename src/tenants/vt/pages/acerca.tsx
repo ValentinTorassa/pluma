@@ -3,9 +3,10 @@ import Link from "next/link";
 import { getSiteSettings } from "@/lib/settings";
 import type { TenantPage } from "../../types";
 import yuta from "../assets/yuta.webp";
+import { JsonLd } from "../components/JsonLd";
 import { links } from "../links";
 import { visitorEbookPurchase } from "../lib/ebook-visitor";
-import { alternates } from "../lib/seo";
+import { alternates, profilePageJsonLd } from "../lib/seo";
 import { copy } from "../messages";
 
 const m = copy.about;
@@ -90,6 +91,7 @@ async function AcercaPage() {
           </p>
         </section>
       </div>
+      <JsonLd data={profilePageJsonLd(site)} />
     </div>
   );
 }

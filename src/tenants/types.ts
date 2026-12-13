@@ -16,7 +16,7 @@ export type TenantFeatures = {
   codeHighlight: boolean;
   /** Directivas en el Markdown (`::figure`, `:::aside`, marcas en línea) */
   callouts: boolean;
-  /** /llms.txt, /llms-full.txt y artículos en Markdown; VT opta por esta capa */
+  /** /llms-full.txt y artículos en Markdown; VT opta por esta capa (/llms.txt lo tienen todos) */
   agentAccess: boolean;
   /** /feed.xml */
   rss: boolean;
@@ -88,6 +88,12 @@ export type TenantConfig = {
    * renovarla antes de que venza. `null` = sin archivo.
    */
   security: { contact: string; expires: string; preferredLanguages: string } | null;
+  /**
+   * Línea `Content-Signal` de /robots.txt (https://contentsignals.org): qué puede
+   * hacer un crawler con el contenido (`search=yes, ai-input=yes, ai-train=yes`).
+   * `null` = sin línea.
+   */
+  contentSignal: string | null;
   features: TenantFeatures;
 };
 
@@ -179,6 +185,31 @@ export type TenantModule = {
   pages: TenantPages;
   publishing: TenantPublishing | null;
   agents: TenantAgents;
+  identity: TenantIdentity;
+};
+
+/* ---------- Identidad (JSON-LD) ---------- */
+
+/** Referencia compacta de schema.org: el registro completo vive en la página de su `@id` */
+export type PersonRef = { "@type": "Person"; "@id": string; name: string; url: string };
+export type OrganizationRef = { "@type": "Organization"; "@id": string; name: string; url: string };
+
+/**
+ * `identity.ts` del tenant: quién escribe y quién publica, para los datos
+ * estructurados de las páginas (src/lib/structured-data.ts).
+ */
+export type TenantIdentity = {
+  /**
+   * Quién escribe, cuando su registro completo vive en otro sitio: acá va solo
+   * la referencia. `null` = la persona es la del sitio (`<sitio>/#person`) y su
+   * registro va en /acerca, con el nombre, el rol y la bio de /admin/configuracion.
+   */
+  person: PersonRef | null;
+  /**
+   * Organización que publica el blog: `ref` en los artículos y `record` (el
+   * registro completo) en el home. `null` = publica la misma persona.
+   */
+  organization: { ref: OrganizationRef; record: OrganizationRef & Readonly<Record<string, unknown>> } | null;
 };
 
 /* ---------- Agentes (/llms.txt, /llms-full.txt, /articulo/<slug>.md) ---------- */

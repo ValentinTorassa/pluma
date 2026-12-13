@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import { acercaPage } from "@tenant/pages/acerca";
+import { withOpenGraphUrl } from "@/lib/open-graph";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return acercaPage.metadata({});
+export async function generateMetadata(_props: PageProps<"/acerca">, parent: ResolvingMetadata): Promise<Metadata> {
+  return withOpenGraphUrl(await acercaPage.metadata({}), parent, "/acerca");
 }
 
 export default async function About() {

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { aboutDescription } from "@/lib/seo";
 import { getSiteSettings } from "@/lib/settings";
 import type { TenantPage } from "../../types";
+import { alternates, profilePageJsonLd } from "../lib/seo";
 import { messages } from "../messages";
 
 const m = messages.about;
@@ -56,6 +59,7 @@ async function AboutPage() {
           )}
         </div>
       </div>
+      <JsonLd data={profilePageJsonLd(site)} />
     </div>
   );
 }
@@ -66,7 +70,9 @@ export const acercaPage: TenantPage<Record<string, never>> = {
     const site = await getSiteSettings();
     return {
       title: m.title,
-      description: `${m.descriptionPrefix}${site.authorName}`,
+      // La primera oración de la bio que muestra la página; sin bio queda "Sobre <nombre>"
+      description: aboutDescription(site.authorBio, `${m.descriptionPrefix}${site.authorName}`),
+      alternates: alternates("/acerca"),
     };
   },
 };

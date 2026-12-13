@@ -16,9 +16,7 @@ export const metadata: Metadata = {
     template: `%s · ${config.siteName}`,
   },
   description: config.siteDescription,
-  openGraph: config.features.agentAccess
-    ? siteOpenGraph()
-    : { siteName: config.siteName, locale: config.locale, type: "website" },
+  openGraph: siteOpenGraph(),
   ...(config.features.rss
     ? {
         alternates: {

@@ -1,3 +1,4 @@
+import type { Metadata, ResolvingMetadata } from "next";
 import { config } from "@tenant/config";
 
 /**
@@ -14,4 +15,18 @@ export function ogLocale(locale: string): string {
  */
 export function siteOpenGraph() {
   return { siteName: config.siteName, locale: ogLocale(config.locale), type: "website" as const };
+}
+
+/**
+ * Suma og:url a una página que no arma su propio Open Graph. Como el de una
+ * página reemplaza entero al del layout, se repite la base del sitio y la
+ * imagen de /opengraph-image (que ya resolvió el segmento de arriba).
+ */
+export async function withOpenGraphUrl(
+  metadata: Metadata,
+  parent: ResolvingMetadata,
+  url: string,
+): Promise<Metadata> {
+  const images = (await parent).openGraph?.images;
+  return { ...metadata, openGraph: { ...siteOpenGraph(), images, url, ...metadata.openGraph } };
 }

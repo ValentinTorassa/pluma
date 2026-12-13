@@ -46,6 +46,7 @@ const REQUIRED_FILES = [
   "theme-script.ts",
   "publishing.ts",
   "agents.ts",
+  "identity.ts",
   "pages/home.tsx",
   "pages/article.tsx",
   "pages/series.tsx",
@@ -107,11 +108,8 @@ const FEATURE_ROUTES: Record<string, string[]> = {
   ],
   apuntes: ["(public)/apuntes/page.tsx", "(public)/apuntes/[numero]/page.tsx"],
   book: ["(public)/libro/page.tsx", "api/book-click/route.ts"],
-  agentAccess: [
-    "(public)/articulo/[slug]/md/route.ts",
-    "llms.txt/route.ts",
-    "llms-full.txt/route.ts",
-  ],
+  // /llms.txt es de todos los tenants (src/app/llms.txt/route.ts)
+  agentAccess: ["(public)/articulo/[slug]/md/route.ts", "llms-full.txt/route.ts"],
   rss: ["feed.xml/route.ts"],
   newsletter: ["api/newsletter/route.ts", "api/newsletter/challenge/route.ts"],
   publicApi: ["api/v1/posts/route.ts", "api/v1/posts/[slug]/route.ts", "api/v1/series/route.ts"],
