@@ -357,6 +357,20 @@
   .book-buy { min-width: 0; scroll-margin-top: 24px; }
   .book-buy .bookbuy { height: 100%; box-sizing: border-box; }
 
+  /* librerías que tienen el impreso (/libro): cinco en fila, el logo de cada una con sus colores sobre un recuadro
+     claro (también en el tema oscuro). Logo, nombre y dirección comparten renglones (subgrid): si un nombre ocupa
+     dos, las direcciones siguen alineadas. En pantallas angostas pasa a renglones con una línea entre cada una. */
+  .book-stores { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 12px; }
+  .book-stores li, .book-stores a { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+  .book-stores a { text-decoration: none; color: var(--color-ink); }
+  .book-stores a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+  .book-store-logo { display: flex; align-items: center; justify-content: center; height: 84px; margin-bottom: 10px; padding: 12px 14px; border: 1px solid var(--color-rule); border-radius: 8px; background: var(--store-tile); transition: border-color 0.15s; }
+  .book-store-logo img { display: block; width: auto; height: auto; max-width: min(100%, 104px); max-height: 100%; }
+  .book-stores a:hover .book-store-logo { border-color: var(--store-tile-hover); }
+  .book-store-name { font-size: 14px; font-weight: 500; line-height: 1.3; }
+  .book-store-address { margin-top: 2px; font-size: 13.5px; line-height: 1.4; color: var(--color-ink-3); transition: color 0.15s; }
+  .book-stores a:hover .book-store-address { color: var(--color-ink); }
+
   /* botones de compra del e-book (/libro y la home) */
   .bookbuy { padding: 22px; border: 1px solid var(--color-rule); border-radius: 12px; background: var(--color-surface); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 18px 40px -28px rgb(0 0 0 / 0.35); }
   .bookbuy-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; }
@@ -449,6 +463,14 @@
   }
   @media (max-width: 700px) {
     .facts { grid-template-columns: 1fr; }
+    .book-stores { display: block; }
+    .book-stores li { display: block; border-top: 1px solid var(--color-rule); }
+    .book-stores li:last-child { border-bottom: 1px solid var(--color-rule); }
+    .book-stores a { grid-row: auto; grid-template-rows: auto auto; grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "logo name" "logo address"; column-gap: 16px; align-items: center; padding-block: 12px; }
+    .book-store-logo { grid-area: logo; height: 56px; margin-bottom: 0; padding: 8px 10px; }
+    .book-store-logo img { max-width: 100%; }
+    .book-store-name { grid-area: name; align-self: end; font-size: 16px; font-weight: 400; }
+    .book-store-address { grid-area: address; align-self: start; margin-top: 0; font-size: 14.5px; }
   }
   @media (max-width: 600px) {
     .sernav { grid-template-columns: 1fr; }
@@ -505,12 +527,18 @@
     .bookpromo-line { margin-top: 12px; font-size: 14.5px; }
     .bookbuy-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .bookbuy-opt { padding: 12px 14px 13px; }
+    /* Un botón solo ocupa todo el ancho, como en la compu, y no la mitad */
+    .bookbuy-opt:only-child { grid-column: 1 / -1; }
     .bookbuy-label { font-size: 12.5px; }
     /* El texto de la franja corre seguido: dos renglones en vez de tres */
     .bookbar a { display: block; font-size: 13px; padding: 8px 18px; text-wrap: balance; }
     .bookbar-lead { margin-right: 8px; white-space: nowrap; }
     .bookbar-title { display: none; }
     .ftr { margin-top: 88px; }
+  }
+  @media (max-width: 430px) {
+    /* En un celular, dos botones de compra van uno abajo del otro: lado a lado, «Mercado Pago →» no entra en el suyo */
+    .bookbuy-opts { grid-template-columns: minmax(0, 1fr); }
   }
 }
 

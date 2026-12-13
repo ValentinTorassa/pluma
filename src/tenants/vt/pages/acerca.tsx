@@ -5,7 +5,7 @@ import type { TenantPage } from "../../types";
 import yuta from "../assets/yuta.webp";
 import { JsonLd } from "../components/JsonLd";
 import { links } from "../links";
-import { visitorEbookPurchase } from "../lib/ebook-visitor";
+import { visitorEbookPurchase, visitorPrint } from "../lib/ebook-visitor";
 import { alternates, profilePageJsonLd } from "../lib/seo";
 import { copy } from "../messages";
 
@@ -31,6 +31,13 @@ const PROFILES = [
 async function AcercaPage() {
   const site = await getSiteSettings();
   const bookOnSale = (await visitorEbookPurchase()) !== null;
+  // Con la publicación de Mercado Libre el impreso ya no es solo de Rosario
+  const printNationwide = !bookOnSale && (await visitorPrint()).mercadoLibre !== null;
+  const bookDescription = bookOnSale
+    ? m.bookDescriptionOnSale
+    : printNationwide
+      ? m.bookDescriptionNationwide
+      : m.bookDescription;
 
   return (
     <div className="site">
@@ -61,7 +68,7 @@ async function AcercaPage() {
             </li>
             <li>
               <a href="/libro">{m.bookLink}</a>
-              <span>{bookOnSale ? m.bookDescriptionOnSale : m.bookDescription}</span>
+              <span>{bookDescription}</span>
             </li>
             <li>
               <Link href="/apuntes">{m.newsletterLink}</Link>

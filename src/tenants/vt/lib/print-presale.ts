@@ -11,16 +11,24 @@
  *
  * La preventa cierra sola en `PRESALE_ENDS_AT`. Después, o si se agota antes,
  * se ofrece la venta del impreso al precio de tapa (`printSale`), con su propio
- * link: `BOOK_PRINT_PAYMENT_URL` y `BOOK_PRINT_PRICE`, también en Vercel.
+ * link: `BOOK_PRINT_PAYMENT_URL` y `BOOK_PRINT_PRICE`, también en Vercel. Y, si
+ * está la publicación, por Mercado Libre con envío a todo el país
+ * (`printMercadoLibre`: `BOOK_PRINT_MERCADOLIBRE_URL` y
+ * `BOOK_PRINT_MERCADOLIBRE_PRICE`).
  */
-import { type PaymentOption, ebookPrice, paymentUrl } from "./ebook-purchase";
+import { type PaymentOption, type PaymentProvider, ebookPrice, paymentUrl } from "./ebook-purchase";
 
 export type PrintPresale = PaymentOption;
 
-/** Link de Mercado Pago y precio en pesos, o null si faltan los dos; si alguno no es válido, null y queda en el log */
-function mercadoPagoOption(rawUrl: string | undefined, rawPrice: string | undefined, invalid: string): PrintPresale | null {
+/** Link del proveedor y precio en pesos, o null si faltan los dos; si alguno no es válido, null y queda en el log */
+function printOption(
+  rawUrl: string | undefined,
+  rawPrice: string | undefined,
+  provider: PaymentProvider,
+  invalid: string,
+): PrintPresale | null {
   if (!rawUrl?.trim() && !rawPrice?.trim()) return null;
-  const url = paymentUrl(rawUrl, "mercadopago");
+  const url = paymentUrl(rawUrl, provider);
   const price = ebookPrice(rawPrice);
   if (!url || !price) {
     console.error(`[pluma] libro: ${invalid}`);
@@ -31,9 +39,10 @@ function mercadoPagoOption(rawUrl: string | undefined, rawPrice: string | undefi
 
 /** La preventa configurada, o null si falta alguna variable o no es válida */
 export function printPresale(env: Record<string, string | undefined> = process.env): PrintPresale | null {
-  return mercadoPagoOption(
+  return printOption(
     env.BOOK_PRINT_PRESALE_URL,
     env.BOOK_PRINT_PRESALE_PRICE,
+    "mercadopago",
     "las variables de la preventa del impreso no son válidas; la preventa no se muestra",
   );
 }
@@ -57,10 +66,29 @@ export function presaleOpen(now: number = Date.now()): boolean {
  * del link tampoco puede llevar el título del libro (ver `presale-sold.ts`).
  */
 export function printSale(env: Record<string, string | undefined> = process.env): PrintPresale | null {
-  return mercadoPagoOption(
+  return printOption(
     env.BOOK_PRINT_PAYMENT_URL,
     env.BOOK_PRINT_PRICE,
+    "mercadopago",
     "las variables de la venta del impreso no son válidas; la venta no se muestra",
+  );
+}
+
+/**
+ * El impreso por Mercado Libre, con envío a todo el país: el link de la
+ * publicación y su precio (`BOOK_PRINT_MERCADOLIBRE_URL`,
+ * `BOOK_PRINT_MERCADOLIBRE_PRICE`), en Vercel como los demás. Es el camino de
+ * la mayoría de los ejemplares; la venta por Mercado Pago queda para Rosario.
+ * A diferencia de los links de Mercado Pago, la publicación lleva el título del
+ * libro: el despacho del e-book (VT-Book, `herramientas/despacho.py`) tiene que
+ * dejar pasar las ventas de Mercado Libre.
+ */
+export function printMercadoLibre(env: Record<string, string | undefined> = process.env): PrintPresale | null {
+  return printOption(
+    env.BOOK_PRINT_MERCADOLIBRE_URL,
+    env.BOOK_PRINT_MERCADOLIBRE_PRICE,
+    "mercadolibre",
+    "las variables del impreso en Mercado Libre no son válidas; esa opción no se muestra",
   );
 }
 

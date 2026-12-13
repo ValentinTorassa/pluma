@@ -5,10 +5,11 @@ import ogImage from "../assets/libro/og.png";
 import { BookBuy } from "../components/BookBuy";
 import { BookCover } from "../components/BookCover";
 import { BookPresale, BookPrint } from "../components/BookPresale";
+import { BookStores } from "../components/BookStores";
 import { NewsletterForm } from "../components/NewsletterForm";
 import { config } from "../config";
 import { links } from "../links";
-import { visitorEbookPurchase, visitorPrint } from "../lib/ebook-visitor";
+import { visitorBookstores, visitorEbookPurchase, visitorPrint } from "../lib/ebook-visitor";
 import { alternates } from "../lib/seo";
 import { copy } from "../messages";
 
@@ -16,9 +17,11 @@ const m = copy.book;
 
 /**
  * /libro: el libro, la compra del e-book (si están las variables de
- * `../lib/ebook-purchase.ts`), el impreso para Rosario (la preventa o, cerrada
- * o agotada, la venta al precio de tapa: `../lib/print-presale.ts`) y la lista
- * de espera del e-book (feature `book`).
+ * `../lib/ebook-purchase.ts`), el impreso (la preventa de Rosario o, cerrada o
+ * agotada, la venta al precio de tapa: por Mercado Libre a todo el país y por
+ * Mercado Pago en Rosario, `../lib/print-presale.ts`), las librerías de Rosario
+ * que lo tienen (`../lib/bookstores.ts`) y la lista de espera del e-book
+ * (feature `book`).
  * La página completa, con el índice, vive en valentorassa.com/libro: esta es
  * la versión corta para quien llega desde el blog, con canonical hacia allá.
  */
@@ -26,9 +29,12 @@ async function BookPage() {
   // Del entorno de Vercel, no del repo: sin las variables, la sección no sale.
   // Y según el país: desde Argentina no se ofrece PayPal.
   const ebook = await visitorEbookPurchase();
-  // El impreso: solo Rosario, se ofrece a quien entra desde Argentina. La
-  // preventa hasta que cierra o se agota; después, la venta al precio de tapa.
-  const { presale, sale } = await visitorPrint();
+  // El impreso se ofrece a quien entra desde Argentina. La preventa (solo
+  // Rosario) hasta que cierra o se agota; después, la venta al precio de tapa,
+  // por Mercado Libre si está la publicación y por Mercado Pago en Rosario.
+  const { presale, sale, mercadoLibre } = await visitorPrint();
+  // Las librerías de Rosario, desde que cierra la preventa
+  const stores = await visitorBookstores();
   return (
     <div className="site">
       <div className="col page book">
@@ -40,7 +46,7 @@ async function BookPage() {
           </div>
           <BookCover className="book-cover" sizes="(max-width: 640px) 150px, 200px" alt={m.coverAlt} priority />
           {/* E-book e impreso, uno al lado del otro (en el celular, uno abajo del otro) */}
-          {(ebook || presale || sale) && (
+          {(ebook || presale || sale || mercadoLibre) && (
             <div className="book-buys">
               {ebook && (
                 <section className="book-buy" id="comprar" aria-label={m.buy.title}>
@@ -52,9 +58,9 @@ async function BookPage() {
                   <BookPresale presale={presale} />
                 </section>
               )}
-              {sale && (
+              {(sale || mercadoLibre) && (
                 <section className="book-buy" id="impreso" aria-label={m.print.title}>
-                  <BookPrint sale={sale} />
+                  <BookPrint sale={sale} mercadoLibre={mercadoLibre} />
                 </section>
               )}
             </div>
@@ -77,6 +83,15 @@ async function BookPage() {
             ))}
           </ul>
         </section>
+
+        {stores.length > 0 && (
+          <section className="book-sec" id="librerias" aria-labelledby="book-stores-h">
+            <h2 className="t-h2" id="book-stores-h">
+              {m.stores.title}
+            </h2>
+            <BookStores stores={stores} />
+          </section>
+        )}
 
         {/* Con el e-book a la venta, la lista de espera («te aviso cuando haya precio») ya no va */}
         {config.features.newsletter && !ebook && (

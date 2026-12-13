@@ -17,10 +17,22 @@
  * como sin venta, con la lista de espera. El país sale de `./ebook-visitor.ts`.
  */
 
-/** Hosts aceptados por opción: un link de otro dominio (o mal pegado) no se muestra */
+/**
+ * Hosts aceptados por opción: un link de otro dominio (o mal pegado) no se
+ * muestra. `mercadolibre` es la publicación del impreso (`./print-presale.ts`):
+ * la página del artículo, la del catálogo o el link corto que da «Compartir».
+ */
 export const PAYMENT_HOSTS = {
   mercadopago: ["mpago.la", "mpago.li", "link.mercadopago.com.ar", "mercadopago.com.ar", "www.mercadopago.com.ar"],
   paypal: ["paypal.me", "www.paypal.me", "paypal.com", "www.paypal.com"],
+  mercadolibre: [
+    "articulo.mercadolibre.com.ar",
+    "www.mercadolibre.com.ar",
+    "mercadolibre.com.ar",
+    "mercadolibre.com",
+    "www.mercadolibre.com",
+    "meli.la",
+  ],
 } as const;
 
 export type PaymentProvider = keyof typeof PAYMENT_HOSTS;
