@@ -34,6 +34,8 @@ export const config = {
     expires: "2027-12-01T03:00:00.000Z",
     preferredLanguages: "es, en",
   },
+  // Buscadores y agentes de IA pueden indexar, citar y entrenar con el contenido (Valen, 13/12/2026)
+  contentSignal: "search=yes, ai-input=yes, ai-train=yes",
 
   features: {
     codeHighlight: true,

@@ -1,0 +1,53 @@
+import type { Metadata } from "next";
+import type { Article } from "@/db/schema";
+import { siteUrl } from "@/lib/paths";
+import * as seo from "@/lib/seo";
+import type { SiteSettings } from "@/lib/settings";
+import * as ld from "@/lib/structured-data";
+import { config } from "../config";
+import { identity } from "../identity";
+
+/**
+ * Canonical, Open Graph y JSON-LD de las páginas: el código compartido
+ * (src/lib/seo.ts y src/lib/structured-data.ts) con el config y la identidad
+ * de este tenant. Todo sale de lo que la página ya cargó: ninguna función
+ * consulta la base.
+ */
+
+const site = (): ld.SiteData => ({ base: siteUrl(), name: config.siteName, locale: config.locale, identity });
+
+export const alternates = (path: string) => seo.pageAlternates(config, path);
+
+export function articleMetadata(article: Article, settings: SiteSettings, path: string): Metadata {
+  return seo.articleMetadata(config, {
+    article,
+    authorName: settings.authorName,
+    path,
+    // La bajada o, si el artículo no tiene, la descripción del sitio
+    description: article.excerpt || settings.siteDescription,
+  });
+}
+
+/** Home: WebSite + Blog */
+export function homeJsonLd(settings: SiteSettings) {
+  return ld.homeJsonLd(site(), { authorName: settings.authorName, description: settings.siteDescription });
+}
+
+/** /acerca: ProfilePage con la autora (lo que muestra la página: nombre, rol, bio, foto y LinkedIn) */
+export function profilePageJsonLd(settings: SiteSettings) {
+  return ld.profilePageJsonLd(site(), { path: "/acerca", author: settings });
+}
+
+/**
+ * BlogPosting del artículo. La página del artículo no carga los settings (y no
+ * se suma una consulta para esto): el nombre de la autora sale del config, y
+ * un artículo sin bajada va sin `description`.
+ */
+export function blogPostingJsonLd(article: Article, path: string) {
+  return ld.blogPostingJsonLd(site(), {
+    article,
+    path,
+    authorName: config.author.name,
+    description: article.excerpt,
+  });
+}

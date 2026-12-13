@@ -35,6 +35,7 @@ export const config = {
   blobPrefix: "pluma/",
   sessionCookie: "pluma_session",
   security: null,
+  contentSignal: null,
 
   features: {
     codeHighlight: false,

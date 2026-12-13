@@ -1,43 +1,38 @@
 import type { Metadata } from "next";
 import type { Article, Series } from "@/db/schema";
-import { ogLocale } from "@/lib/open-graph";
+import * as seo from "@/lib/seo";
 import type { SiteSettings } from "@/lib/settings";
+import * as ld from "@/lib/structured-data";
 import { config } from "../config";
-import { organization, personRef, publisherRef } from "../identity";
+import { identity } from "../identity";
 import { plainText } from "./inline";
 
+/**
+ * Canonical, Open Graph y JSON-LD de las páginas: el código compartido
+ * (src/lib/seo.ts y src/lib/structured-data.ts) con el config y la identidad
+ * de este tenant (identity.ts). Las bajadas llevan marcas en línea, así que
+ * pasan por `plainText`.
+ */
+
 export const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+const site = (): ld.SiteData => ({ base: siteUrl(), name: config.siteName, locale: config.locale, identity });
 
 /**
  * `alternates` de una página: canonical + el RSS. Next reemplaza (no mezcla)
  * el `alternates` del layout, así que el RSS se repite acá.
  */
 export function alternates(path: string): Metadata["alternates"] {
-  return {
-    canonical: path,
-    types: { "application/rss+xml": [{ url: "/feed.xml", title: config.siteName }] },
-  };
+  return seo.pageAlternates(config, path);
 }
 
-export function articleMetadata(article: Article, site: SiteSettings, path: string): Metadata {
-  const description = plainText(article.excerpt) || site.siteDescription;
-  return {
-    title: article.title,
-    description,
-    alternates: alternates(path),
-    openGraph: {
-      title: article.title,
-      description,
-      type: "article",
-      siteName: config.siteName,
-      locale: ogLocale(config.locale),
-      url: path,
-      publishedTime: article.publishedAt?.toISOString(),
-      modifiedTime: article.updatedAt.toISOString(),
-      authors: [site.authorName],
-      images: [{ url: `/api/og/${article.slug}`, width: 1200, height: 630 }],
-    },
-  };
+export function articleMetadata(article: Article, settings: SiteSettings, path: string): Metadata {
+  return seo.articleMetadata(config, {
+    article,
+    authorName: settings.authorName,
+    path,
+    description: plainText(article.excerpt) || settings.siteDescription,
+  });
 }
 
 /**
@@ -48,32 +43,28 @@ export function articleMetadata(article: Article, site: SiteSettings, path: stri
  */
 export function blogPostingJsonLd(
   article: Article,
-  site: SiteSettings,
+  settings: SiteSettings,
   path: string,
   series?: Series | null,
 ) {
-  const base = siteUrl();
-  const url = `${base}${path}`;
-  return {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: article.title,
-    description: plainText(article.excerpt) || plainText(site.siteDescription),
-    url,
-    mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    datePublished: (article.publishedAt ?? article.createdAt).toISOString(),
-    dateModified: article.updatedAt.toISOString(),
-    inLanguage: config.locale,
-    image: `${base}/api/og/${article.slug}`,
-    author: personRef,
-    publisher: publisherRef,
-    ...(series
-      ? { isPartOf: { "@type": "CreativeWorkSeries", name: series.title, url: `${base}/serie/${series.slug}` } }
-      : {}),
-  };
+  return ld.blogPostingJsonLd(site(), {
+    article,
+    path,
+    authorName: settings.authorName,
+    description: plainText(article.excerpt) || plainText(settings.siteDescription),
+    series,
+  });
 }
 
-/** JSON-LD de la organización (registro completo): solo en el home */
-export function organizationJsonLd() {
-  return { "@context": "https://schema.org", ...organization };
+/** Home: WebSite + Blog + la organización (registro completo, solo acá) */
+export function homeJsonLd(settings: SiteSettings) {
+  return ld.homeJsonLd(site(), {
+    authorName: settings.authorName,
+    description: plainText(settings.siteDescription),
+  });
+}
+
+/** /acerca: ProfilePage con la persona, como referencia */
+export function profilePageJsonLd(settings: SiteSettings) {
+  return ld.profilePageJsonLd(site(), { path: "/acerca", author: settings });
 }

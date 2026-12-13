@@ -13,7 +13,8 @@ La primera usuaria es **Yanina L. Colombero**, Lic. en Psicología (forense y cr
 - ▲ **Upvotes anónimos** - 1 voto por IP (se guarda solo un hash SHA-256, nunca la IP)
 - 💬 **Comentarios anónimos** con seudónimo, **aprobación previa** desde el panel, rate-limit y filtro anti-links
 - 🏷️ Tags, borradores, paginación, sitemap y Open Graph
-- 🤖 Capa para agentes: `/llms.txt` ([llmstxt.org](https://llmstxt.org)), `/llms-full.txt` y cada artículo en Markdown en `/articulo/<slug>.md`
+- 🔎 Canonical, Open Graph y datos estructurados (JSON-LD) en cada blog: WebSite + Blog en el home, ProfilePage en `/acerca` y BlogPosting en cada artículo
+- 🤖 Capa para agentes: `/llms.txt` ([llmstxt.org](https://llmstxt.org)) en cada blog y, opcionales, `/llms-full.txt` y cada artículo en Markdown en `/articulo/<slug>.md`
 - 🔐 Usuario admin único (credenciales por variables de entorno, sesión JWT)
 - ⚙️ **Varias instancias desde un mismo código**: cada blog es un tenant en `src/tenants/<tenant>/`
 
@@ -106,7 +107,21 @@ con `list: "libro"`, que va a `NEWSLETTER_BOOK_LIST_UUIDS` (sin la variable, el 
 está en el sitemap.
 El retrato no está en `public/`: el avatar es un SVG del tenant (`src/tenants/vt/Avatar.tsx`).
 
-### Capa para agentes (tenant VT Security)
+### SEO y datos estructurados
+
+Todos los tenants salen con canonical, `og:url`, `og:locale` (`es_AR`) y JSON-LD en el home
+(WebSite + Blog), `/acerca` (ProfilePage con la persona) y cada artículo (BlogPosting con autor,
+fechas, imagen, publisher y `mainEntityOfPage`). Quién escribe y quién publica sale de
+`src/tenants/<tenant>/identity.ts`: VT referencia a la persona de valentorassa.com y publica como
+organización; en yanina la persona es la del sitio, con el nombre, el rol y la bio de
+`/admin/configuracion`. La descripción de `/acerca` de yanina es la primera oración de esa bio (hasta
+160 caracteres). Las URLs usan `NEXT_PUBLIC_SITE_URL`. El JSON-LD se arma con lo que cada página ya
+cargó, sin consultas nuevas.
+
+`/robots.txt` lleva la línea `Content-Signal` solo si el tenant la define en `config.contentSignal`
+(VT: `search=yes, ai-input=yes, ai-train=yes`; yanina no la lleva).
+
+### Capa para agentes
 
 Sale de los artículos publicados de la base, igual que el sitio (los borradores no aparecen):
 
@@ -118,7 +133,7 @@ Sale de los artículos publicados de la base, igual que el sitio (los borradores
 
 Las directivas del contenido (`src/lib/content/to-markdown.ts`) pasan a Markdown común: las marcas
 `:key[…]`/`:head[…]` a código, el resto de las marcas a texto, `:::aside` a cita, `:::block` a su
-label en negrita y cada figura a su pie en cursiva. La feature `agentAccess` activa estas rutas en VT; Yanina conserva sus rutas y HTML. Lo propio del tenant está en `agents.ts`.
+label en negrita y cada figura a su pie en cursiva. `/llms.txt` lo tienen todos los tenants (en yanina: los artículos y el link a `/acerca`); la feature `agentAccess` suma `/llms-full.txt` y el Markdown de cada artículo, hoy solo en VT. Lo propio del tenant está en `agents.ts`.
 
 ### Publicación en `vt` (admin y API)
 

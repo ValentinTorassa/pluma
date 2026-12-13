@@ -17,7 +17,7 @@ import { config } from "../config";
 import { isoDate, shortDate } from "../lib/dates";
 import { articleIcon } from "../lib/icons";
 import { inlineCode, plainText } from "../lib/inline";
-import { alternates, organizationJsonLd } from "../lib/seo";
+import { alternates, homeJsonLd } from "../lib/seo";
 import { copy, messages } from "../messages";
 import { ArticleCard } from "../slots/ArticleCard";
 import { HomeHero } from "../slots/HomeHero";
@@ -156,7 +156,7 @@ async function HomePage() {
           </section>
         )}
       </div>
-      <JsonLd data={organizationJsonLd()} />
+      <JsonLd data={homeJsonLd(site)} />
     </div>
   );
 }
