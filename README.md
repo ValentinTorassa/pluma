@@ -115,8 +115,11 @@ fechas, imagen, publisher y `mainEntityOfPage`). Quién escribe y quién publica
 `src/tenants/<tenant>/identity.ts`: VT referencia a la persona de valentorassa.com y publica como
 organización; en yanina la persona es la del sitio, con el nombre, el rol y la bio de
 `/admin/configuracion`. La descripción de `/acerca` de yanina es la primera oración de esa bio (hasta
-160 caracteres). Las URLs usan `NEXT_PUBLIC_SITE_URL`. El JSON-LD se arma con lo que cada página ya
-cargó, sin consultas nuevas.
+160 caracteres). La del home es la descripción corta de esa misma página: tal cual hasta 200
+caracteres; si pasa, su primera oración o, si esa también es larga, hasta los últimos dos puntos (o
+punto y coma) que entran en 160 (`homeDescription`). El párrafo de la home la sigue mostrando
+entera. Las URLs usan `NEXT_PUBLIC_SITE_URL`. El JSON-LD se arma con lo que cada página ya cargó, sin
+consultas nuevas.
 
 `/robots.txt` lleva la línea `Content-Signal` solo si el tenant la define en `config.contentSignal`
 (VT: `search=yes, ai-input=yes, ai-train=yes`; yanina no la lleva).

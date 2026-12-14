@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Article } from "@/db/schema";
-import { aboutDescription, articleMetadata, firstSentence, pageAlternates } from "@/lib/seo";
+import { aboutDescription, articleMetadata, firstSentence, homeDescription, pageAlternates } from "@/lib/seo";
 import { config as vt } from "@/tenants/vt/config";
 import { config as yanina } from "@/tenants/yanina/config";
 
@@ -108,5 +108,36 @@ describe("descripción de /acerca", () => {
     expect(aboutDescription("Soy psicóloga. Atiendo en Rafaela.", "Sobre Yanina L. Colombero")).toBe(
       "Sobre Yanina L. Colombero",
     );
+  });
+});
+
+describe("descripción del home", () => {
+  it("hasta 200 caracteres va tal cual", () => {
+    expect(homeDescription(yanina.siteDescription)).toBe(yanina.siteDescription);
+    const exact = `${"a".repeat(198)}.`;
+    expect(homeDescription(exact)).toBe(exact);
+  });
+
+  it("la de yanina en producción (213) llega hasta sus dos puntos y entra entera en un buscador", () => {
+    const live =
+      "Artículos y análisis sobre psicología jurídica, forense y criminología, junto con reflexiones surgidas de la práctica profesional y la vida cotidiana: vínculos, angustia, deseo y otros aspectos de la subjetividad.";
+    const description = homeDescription(live);
+    expect(description).toBe(
+      "Artículos y análisis sobre psicología jurídica, forense y criminología, junto con reflexiones surgidas de la práctica profesional y la vida cotidiana.",
+    );
+    expect(description.length).toBeGreaterThanOrEqual(70);
+    expect(description.length).toBeLessThanOrEqual(160);
+  });
+
+  it("con varias oraciones queda la primera", () => {
+    const first = "Artículos sobre psicología jurídica y forense, escritos desde la práctica pericial en Santa Fe.";
+    expect(homeDescription(`${first} ${"Otra oración más larga. ".repeat(6)}`)).toBe(first);
+  });
+
+  it("sin dos puntos que dejen 70 caracteres, corta en una palabra con puntos suspensivos", () => {
+    const long = `Psicología: ${"palabra ".repeat(30).trim()}.`;
+    const description = homeDescription(long);
+    expect(description.endsWith("…")).toBe(true);
+    expect(description.length).toBeLessThanOrEqual(160);
   });
 });
