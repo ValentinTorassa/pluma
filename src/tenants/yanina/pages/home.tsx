@@ -8,7 +8,7 @@ import {
 import { getSiteSettings } from "@/lib/settings";
 import type { SearchParams, TenantPage } from "../../types";
 import { config } from "../config";
-import { alternates, homeJsonLd } from "../lib/seo";
+import { alternates, homeJsonLd, verification } from "../lib/seo";
 import { messages } from "../messages";
 import { ArticleCard } from "../slots/ArticleCard";
 import { HomeHero } from "../slots/HomeHero";
@@ -108,6 +108,7 @@ export const homePage: TenantPage<{ searchParams: SearchParams }> = {
       },
       description: site.siteDescription,
       alternates: alternates(canonicalPath(searchParams)),
+      verification,
     };
   },
 };
