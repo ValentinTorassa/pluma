@@ -50,6 +50,7 @@ export const config = {
     readingTools: true,
     views: false,
     comandleStats: false,
+    cyberMonstersStats: false,
     cspReports: false,
     previewBotHome: false,
     securityTxt: false,

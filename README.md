@@ -356,6 +356,37 @@ Playwright contra https://yaninacolombero.com es la evidencia para bloquear.
   responde 204 y suma `sala` (`start`/`finish`, sin código) en el día y la hora, pero la sala no
   cuenta (queda en el log) y `GET ?sala=` responde 503. Comprobar con
   `turso db shell pluma-vt "SELECT day, room, key, count FROM comandle_rooms ORDER BY day DESC, room, key LIMIT 20"`.
+- `0013_cybermonsters_daily` agrega las visitas de Cyber Monsters. Aplicar solo en VT, después de
+  revisar el SQL y desplegar Pluma: `turso db shell pluma-vt < drizzle/0013_cybermonsters_daily.sql`.
+  Es una tabla nueva (`CREATE TABLE IF NOT EXISTS`) y no toca las otras. Hasta aplicarla, cada
+  visita responde 204, no cuenta y queda en el log.
+
+### Visitas de Cyber Monsters
+
+`POST /api/cybermonsters` existe solo con la feature `cyberMonstersStats` (VT). El sitio
+estático `https://cybermonsters.vtsecurity.com.ar` (GitHub Pages; otro `Origin` es 403) manda
+**un pedido por página abierta**, `{page, ref, from, visitor}` como `text/plain`, con
+`credentials: "omit"`, `mode: "cors"` y `keepalive: true`, como comandle. Uno por página y no uno
+por contador, para que cada visita sea una sola función de Vercel. Body de 512 bytes como máximo.
+
+Cada campo suma 1 en `cybermonsters_daily` (día de Argentina, evento, clave), en un solo batch:
+
+- `open`: la página, `/` (la semana más nueva), `/weeks/` o `/AAAA-wNN/`. Otra ruta es 400.
+- `ref` y `from`: el `?ref=` del link y el host del referrer, con las reglas de comandle
+  (`directo`, `ninguno`, `otro`; el sitio manda `interno` cuando se pasa de una semana a otra).
+- `visitor`: solo en la primera página del día en ese navegador, `nuevo` si el navegador no tenía
+  ninguna visita anotada y `vuelve` si sí. El navegador guarda solo el día de su última visita
+  contada (localStorage) y no lo manda.
+
+Lo que se lee: `open` son páginas abiertas; `nuevo` + `vuelve` de un día son los navegadores
+distintos de ese día; `nuevo` sumado en todos los días, los navegadores distintos desde que se
+cuenta. Son navegadores, no personas: la misma persona en el celular y en la laptop cuenta dos
+veces, una ventana privada cuenta como nueva cada vez y Safari borra lo guardado tras 7 días sin
+volver, así que `nuevo` es un techo. El sitio no cuenta con Global Privacy Control ni en
+navegadores automatizados o crawlers. No se guarda IP, hash de IP, user agent ni identificador, y
+un `Origin` falsificado puede inflar los números.
+
+`turso db shell pluma-vt "SELECT event, key, sum(count) FROM cybermonsters_daily GROUP BY event, key ORDER BY event, 3 DESC"`
 
 ### Clics de la muestra del libro
 

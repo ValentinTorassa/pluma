@@ -115,6 +115,7 @@ const FEATURE_ROUTES: Record<string, string[]> = {
   publicApi: ["api/v1/posts/route.ts", "api/v1/posts/[slug]/route.ts", "api/v1/series/route.ts"],
   views: ["api/view/route.ts"],
   comandleStats: ["api/comandle/route.ts"],
+  cyberMonstersStats: ["api/cybermonsters/route.ts"],
   cspReports: ["api/csp-report/route.ts", "admin/(panel)/csp/page.tsx"],
   previewBotHome: ["api/preview-head/route.ts"],
   securityTxt: [".well-known/security.txt/route.ts"],

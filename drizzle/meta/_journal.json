@@ -92,6 +92,13 @@
       "when": 1793417112606,
       "tag": "0012_comandle_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1797260493177,
+      "tag": "0013_cybermonsters_daily",
+      "breakpoints": true
     }
   ]
 }
