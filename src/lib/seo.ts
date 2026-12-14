@@ -98,3 +98,27 @@ export function aboutDescription(text: string, fallback: string): string {
   const sentence = firstSentence(text);
   return sentence.length > fallback.length ? sentence : fallback;
 }
+
+/** Lo más largo que conviene darle a un buscador: más allá, la corta o pone otra */
+const DESCRIPTION_LIMIT = 200;
+
+/** Lo mínimo para que una descripción diga de qué es el sitio */
+const DESCRIPTION_MIN = 70;
+
+/**
+ * Descripción del home para buscadores, redes y JSON-LD, a partir del texto que
+ * la home muestra entero. Hasta `DESCRIPTION_LIMIT` caracteres va tal cual. Si
+ * pasa, queda la primera oración; si esa también pasa de `DESCRIPTION_MAX`,
+ * llega hasta los últimos dos puntos o punto y coma que entran y se cierra con
+ * punto ("…y la vida cotidiana: vínculos, angustia…" → "…y la vida cotidiana.").
+ * Si ese corte deja menos de 70 caracteres, se corta en una palabra, con "…".
+ */
+export function homeDescription(text: string): string {
+  if (text.length <= DESCRIPTION_LIMIT) return text;
+  const sentence = firstSentence(text, Number.POSITIVE_INFINITY);
+  if (sentence.length <= DESCRIPTION_MAX) return sentence;
+  const head = sentence.slice(0, DESCRIPTION_MAX);
+  const clause = Math.max(head.lastIndexOf(": "), head.lastIndexOf("; "));
+  if (clause + 1 >= DESCRIPTION_MIN) return `${sentence.slice(0, clause)}.`;
+  return firstSentence(text);
+}

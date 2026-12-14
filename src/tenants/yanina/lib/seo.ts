@@ -37,9 +37,18 @@ export function articleMetadata(article: Article, settings: SiteSettings, path: 
   });
 }
 
+/**
+ * Descripción del home para buscadores, redes y el JSON-LD: la de
+ * /admin/configuracion, que la home muestra entera, acortada si pasa de 200
+ * caracteres (ver `homeDescription` en src/lib/seo.ts).
+ */
+export function homeDescription(settings: SiteSettings): string {
+  return seo.homeDescription(settings.siteDescription);
+}
+
 /** Home: WebSite + Blog */
 export function homeJsonLd(settings: SiteSettings) {
-  return ld.homeJsonLd(site(), { authorName: settings.authorName, description: settings.siteDescription });
+  return ld.homeJsonLd(site(), { authorName: settings.authorName, description: homeDescription(settings) });
 }
 
 /** /acerca: ProfilePage con la autora (lo que muestra la página: nombre, rol, bio, foto y LinkedIn) */
