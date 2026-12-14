@@ -36,6 +36,8 @@ export type TenantFeatures = {
   views: boolean;
   /** Contador agregado del juego comandle (POST /api/comandle + tablas comandle_daily, comandle_hourly y comandle_rooms) */
   comandleStats: boolean;
+  /** Visitas de Cyber Monsters, otro origen (POST /api/cybermonsters + tabla cybermonsters_daily) */
+  cyberMonstersStats: boolean;
   /**
    * La CSP reporta sus violaciones a POST /api/csp-report (tabla csp_reports,
    * migración 0008) y el admin las lista en /admin/csp

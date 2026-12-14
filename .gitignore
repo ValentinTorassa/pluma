@@ -71,6 +71,7 @@ next-env.d.ts
 /src/app/api/v1/
 /src/app/api/view/
 /src/app/api/comandle/
+/src/app/api/cybermonsters/
 /src/app/api/book-click/
 /src/app/api/csp-report/
 /src/app/api/preview-head/

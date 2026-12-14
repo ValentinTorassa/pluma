@@ -325,6 +325,26 @@ export const comandleRooms = sqliteTable(
 );
 
 /**
+ * Visitas de Cyber Monsters (cybermonsters.vtsecurity.com.ar) por día (feature
+ * `cyberMonstersStats`, `src/lib/cybermonsters-event.ts`, migración 0013). Un
+ * contador por evento y clave, como `comandle_daily`: ni IP, ni hash de IP, ni
+ * user agent, ni ningún identificador.
+ */
+export const cyberMonstersDaily = sqliteTable(
+  "cybermonsters_daily",
+  {
+    /** YYYY-MM-DD en la zona horaria del sitio */
+    day: text("day").notNull(),
+    /** open | ref | from | visitor */
+    event: text("event").notNull(),
+    /** La ruta abierta, el `?ref=`, el host del referrer o `nuevo`/`vuelve` */
+    key: text("key").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.event, t.key] })],
+);
+
+/**
  * Violaciones de la CSP que mandan los navegadores (feature `cspReports`,
  * `src/lib/csp-report.ts`). Agregadas: una fila por directiva, origen o
  * esquema bloqueado, ruta del documento y modo (`report`/`enforce`), con

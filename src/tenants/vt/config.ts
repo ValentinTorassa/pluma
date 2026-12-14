@@ -54,6 +54,8 @@ export const config = {
     views: true,
     // Contador agregado de comandle.valentorassa.com (POST /api/comandle, sin IP ni identificadores)
     comandleStats: true,
+    // Visitas de cybermonsters.vtsecurity.com.ar (POST /api/cybermonsters, sin IP ni identificadores)
+    cyberMonstersStats: true,
     // Violaciones de la CSP agregadas en csp_reports, para pasar a bloquear (/admin/csp)
     cspReports: true,
     // Meta pide la home cada ~3 minutos: le llega el <head>, sin render (src/lib/preview-head.ts)
