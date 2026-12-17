@@ -10,6 +10,7 @@ import { NewsletterForm } from "../components/NewsletterForm";
 import { config } from "../config";
 import { links } from "../links";
 import { visitorBookstores, visitorEbookPurchase, visitorPrint } from "../lib/ebook-visitor";
+import { saveBookOrder } from "../lib/save-book-order";
 import { alternates } from "../lib/seo";
 import { copy } from "../messages";
 
@@ -50,7 +51,7 @@ async function BookPage() {
             <div className="book-buys">
               {ebook && (
                 <section className="book-buy" id="comprar" aria-label={m.buy.title}>
-                  <BookBuy purchase={ebook} />
+                  <BookBuy purchase={ebook} saveAction={saveBookOrder} />
                 </section>
               )}
               {presale && (

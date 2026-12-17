@@ -9,8 +9,8 @@
  *   comisión de PayPal, quede el neto buscado (ver `grossForNet`).
  *
  * Cada opción sale solo si sus dos variables son válidas; sin ninguna, la
- * sección no aparece. Después del pago, Valen manda el EPUB por mail: el
- * archivo no está en el sitio.
+ * sección no aparece. El sitio guarda la dedicatoria y el mail de entrega antes de
+ * ofrecer el enlace. Valen confirma el pago y manda el EPUB aparte.
  *
  * A quien entra desde Argentina no se le ofrece PayPal (`forCountry`): ve solo
  * Mercado Pago, y si esa opción no está configurada, el sitio se le muestra

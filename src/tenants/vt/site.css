@@ -376,6 +376,28 @@
   .bookbuy-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; }
   .bookbuy-title { margin: 0; font-family: var(--font-serif); font-size: 24px; font-weight: 500; color: var(--color-ink); }
   .bookbuy-format { margin: 0; font-size: 14px; color: var(--color-ink-3); }
+  .bookorder { display: grid; gap: 16px; margin-top: 16px; font: 15px/1.45 var(--font-ui); color: var(--color-ink-2); }
+  .bookorder p, .bookorder h3 { margin: 0; }
+  .bookorder h3 { font-size: 18px; color: var(--color-ink); }
+  .bookorder-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(232px, 100%), 1fr)); gap: 16px; }
+  .bookorder label { display: grid; align-content: start; gap: 6px; font-weight: 550; color: var(--color-ink); }
+  .bookorder label span { font-size: 14px; font-weight: 400; color: var(--color-ink-3); }
+  .bookorder input { width: 100%; min-width: 0; padding: 11px 12px; background: var(--color-bg); border: 1px solid var(--color-rule-2); border-radius: 7px; font-size: 16px; font-weight: 400; }
+  .bookorder input:focus-visible, .bookorder :is(a, button):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .bookorder [aria-invalid="true"] { border-color: var(--color-key); }
+  .bookorder [role="alert"] { color: var(--color-key); }
+  .bookorder-pay { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; width: 100%; padding: 14px 18px; border-radius: 9px; background: var(--color-ink); color: var(--color-bg); font-weight: 500; text-decoration: none; cursor: pointer; }
+  .bookorder-pay:disabled { opacity: .7; cursor: progress; }
+  .bookorder-pay strong { font-variant-numeric: tabular-nums; }
+  .bookorder dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 18px; margin: 0; }
+  .bookorder dd { margin: 0; font-weight: 600; color: var(--color-ink); overflow-wrap: anywhere; }
+  .bookorder-code { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; padding: 14px; background: var(--color-sunk); border-radius: 8px; }
+  .bookorder-code strong { font: 600 16px var(--font-detail); color: var(--color-ink); user-select: all; }
+  .bookorder button.textlink { cursor: pointer; justify-self: start; }
+  @media (max-width: 520px) {
+    .bookorder dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .bookorder dd + dt { margin-top: 8px; }
+  }
   .bookbuy-delivery { display: grid; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.5; color: var(--color-ink-2); }
   .bookbuy-delivery strong { color: var(--color-ink); }
   .bookbuy-opts { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }

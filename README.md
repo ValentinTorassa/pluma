@@ -107,6 +107,18 @@ con `list: "libro"`, que va a `NEWSLETTER_BOOK_LIST_UUIDS` (sin la variable, el 
 está en el sitemap.
 El retrato no está en `public/`: el avatar es un SVG del tenant (`src/tenants/vt/Avatar.tsx`).
 
+### Pedidos del e-book de VT
+
+En `/libro#comprar`, el comprador indica cómo debe aparecer el nombre en el EPUB y a qué
+mail enviarlo. Si paga desde una cuenta a otro nombre, puede indicar el titular. Revisa los
+datos y recibe un código antes de ir a pagar. Puede pegarlo en la nota de PayPal.
+El servidor comprueba el país y el precio al guardar. Los datos no viajan en el enlace de pago.
+
+En `/admin/libro`, verificá el cobro en el medio de pago y cotejá el código. Si falta, pedí el
+comprobante y revisá la operación con el comprador. Cada corrección genera un código nuevo.
+Descargá solo la ficha confirmada. Borrá la ficha y la descarga tras verificar la entrega.
+Cada pedido nuevo elimina de la base las solicitudes de más de 30 días.
+
 ### SEO y datos estructurados
 
 Todos los tenants salen con canonical, `og:url`, `og:locale` (`es_AR`) y JSON-LD en el home
@@ -363,6 +375,11 @@ Playwright contra https://yaninacolombero.com es la evidencia para bloquear.
   revisar el SQL y desplegar Pluma: `turso db shell pluma-vt < drizzle/0013_cybermonsters_daily.sql`.
   Es una tabla nueva (`CREATE TABLE IF NOT EXISTS`) y no toca las otras. Hasta aplicarla, cada
   visita responde 204, no cuenta y queda en el log.
+
+- `0014_book_orders` agrega la tabla de pedidos del e-book con su índice de fecha.
+  Antes de publicar el formulario, activar la revisión de entregas en el despacho y aplicar
+  una vez el SQL revisado de `drizzle/0014_book_orders.sql` solo en VT. Sin esa tabla o sin
+  `IP_SALT` el formulario no permite avanzar al pago.
 
 ### Visitas de Cyber Monsters
 

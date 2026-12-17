@@ -235,7 +235,8 @@ describe("BookPromoCard (la tarjeta de la home)", () => {
     expect(markup).toContain("EPUB sin DRM");
     const [buy, ...others] = buttons(markup);
     expect(others).toHaveLength(0);
-    expect(buy).toContain(`href="${PAYPAL}"`);
+    expect(buy).toContain('href="/libro#comprar"');
+    expect(markup).not.toContain(PAYPAL);
     expect(buy).toContain("USD 5,61");
   });
 
@@ -246,6 +247,8 @@ describe("BookPromoCard (la tarjeta de la home)", () => {
     expect(list).toHaveLength(2);
     expect(list[0]).toContain('<span class="bookpromo-label">E-book</span>');
     expect(list[0]).toContain("$ 8.500");
+    expect(list[0]).toContain('href="/libro#comprar"');
+    expect(markup).not.toContain(MP_EBOOK);
     expect(list[1]).toContain('<span class="bookpromo-label">Impreso</span>');
     expect(list[1]).toContain("$ 30.000");
   });

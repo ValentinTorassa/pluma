@@ -114,6 +114,7 @@ export const messages = {
       viewSite: "Ver sitio ↗",
       logout: "Salir",
     },
+    bookOrders: null as Messages["admin"]["bookOrders"],
     confirmCancel: "Cancelar",
     articles: {
       title: "Artículos",

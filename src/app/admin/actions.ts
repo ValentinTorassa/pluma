@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
-import { articles, comments, series, settings, type NewArticle } from "@/db/schema";
+import { articles, bookOrders, comments, series, settings, type NewArticle } from "@/db/schema";
 import {
   checkCredentials,
   createSession,
@@ -395,4 +395,12 @@ export async function saveSettings(
 
   revalidatePath("/", "layout");
   return { saved: true };
+}
+
+export async function deleteBookOrder(form: FormData) {
+  await requireAuth();
+  const code = form.get("code");
+  if (!config.features.book || typeof code !== "string" || !/^VT-[A-F0-9]{12}$/.test(code)) return;
+  await db.delete(bookOrders).where(eq(bookOrders.code, code));
+  revalidatePath("/admin/libro");
 }

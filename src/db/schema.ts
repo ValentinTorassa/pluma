@@ -372,3 +372,18 @@ export const cspReports = sqliteTable(
     index("csp_reports_last_seen_idx").on(t.lastSeen),
   ],
 );
+
+/** Datos de entrega ingresados antes del pago. Nunca acreditan una compra. */
+export const bookOrders = sqliteTable(
+  "book_orders",
+  {
+    code: text("code").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    payer: text("payer"),
+    currency: text("currency", { enum: ["ars", "usd"] }).notNull(),
+    cents: integer("cents").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("book_orders_created_idx").on(t.createdAt)],
+);

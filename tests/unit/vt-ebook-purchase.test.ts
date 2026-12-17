@@ -159,15 +159,23 @@ describe("formatPrices", () => {
 });
 
 describe("BookBuy", () => {
-  const html = (purchase: EbookPurchase) => renderToStaticMarkup(createElement(BookBuy, { purchase }));
+  const html = (purchase: EbookPurchase) => renderToStaticMarkup(createElement(BookBuy, { purchase, saveAction: async () => null }));
   const ars = { url: MP, price: 8500 };
   const usd = { url: PP, price: 5.61 };
 
-  it("la nota nombra solo los medios que se muestran", () => {
-    expect(html({ ars: null, usd })).toContain("al mail de tu cuenta de PayPal, en menos");
+  it("pide nombre y mail antes de entregar un link de pago", () => {
+    const markup = html({ ars, usd });
+    expect(markup).toMatch(/<input[^>]+required[^>]+name="name"/);
+    expect(markup).toMatch(/<input[^>]+type="email"[^>]+name="email"/);
+    expect(markup).toContain('name="payer"');
+    expect(markup).not.toContain(PP);
+    expect(markup).not.toContain(MP);
+    expect(markup).toContain("Mercado Pago");
+    expect(markup).toContain("PayPal");
+  });
+
+  it("solo ofrece los medios habilitados", () => {
     expect(html({ ars: null, usd })).not.toContain("Mercado Pago");
-    expect(html({ ars, usd: null })).toContain("al mail de tu cuenta de Mercado Pago, en menos");
     expect(html({ ars, usd: null })).not.toContain("PayPal");
-    expect(html({ ars, usd })).toContain("al mail de tu cuenta de Mercado Pago o PayPal, en menos");
   });
 });

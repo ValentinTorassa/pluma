@@ -408,6 +408,12 @@ export type Messages = {
       submit: string;
     };
     nav: { articles: string; comments: string; settings: string; viewSite: string; logout: string };
+    bookOrders: {
+      paypal: string; mercadoPago: string;
+      nav: string; title: string; intro: string; empty: string; unavailable: string;
+      payer: string; recipient: string; email: string; download: string; remove: string; confirm: string;
+      older: string; newer: string;
+    } | null;
     confirmCancel: string;
     articles: {
       title: string;

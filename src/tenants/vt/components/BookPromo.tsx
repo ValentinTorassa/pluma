@@ -29,10 +29,10 @@ function buyOptions(purchase: EbookPurchase | null, print: PrintPresale | null, 
   const options: Option[] = [];
   if (purchase?.ars && prices.ars) {
     const label = print ? m.promo.ebookLabel : m.buy.arsLabel;
-    options.push({ key: "ars", url: purchase.ars.url, label, price: prices.ars, provider: m.buy.arsProvider });
+    options.push({ key: "ars", url: "/libro#comprar", label, price: prices.ars, provider: m.buy.arsProvider });
   }
   if (purchase?.usd && prices.usd) {
-    options.push({ key: "usd", url: purchase.usd.url, label: m.buy.usdLabel, price: prices.usd, provider: m.buy.usdProvider });
+    options.push({ key: "usd", url: "/libro#comprar", label: m.buy.usdLabel, price: prices.usd, provider: m.buy.usdProvider });
   }
   if (print) {
     const price = formatPresalePrice(print.price);

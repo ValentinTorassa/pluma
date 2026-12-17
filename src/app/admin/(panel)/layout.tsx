@@ -51,8 +51,10 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         {publishing.messages.nav.series}
       </Link>
     ) : null;
-  // Violaciones de la CSP (feature `cspReports`). Entra en la misma <nav> larga
-  // que series: un tenant sin ninguna de las dos (yanina) sigue con la corta.
+  const ordersLink = config.features.book && a.bookOrders ? (
+    <Link href="/admin/libro" className="text-muted transition-colors hover:text-ink">{a.bookOrders.nav}</Link>
+  ) : null;
+  // La navegación corta de Yanina se mantiene cuando las tres secciones están desactivadas.
   const cspLink = config.features.cspReports ? (
     <Link href="/admin/csp" className="text-muted transition-colors hover:text-ink">
       {a.csp.nav}
@@ -70,12 +72,13 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
               </span>
               {`${a.brand} `}<span className="text-sm font-normal text-muted">{a.brandSuffix}</span>
             </Link>
-            {seriesLink || cspLink ? (
+            {seriesLink || cspLink || ordersLink ? (
               <nav className="flex items-center gap-4 text-sm">
                 {articlesLink}
                 {seriesLink}
                 {commentsLink}
                 {settingsLink}
+                {ordersLink}
                 {cspLink}
               </nav>
             ) : (
