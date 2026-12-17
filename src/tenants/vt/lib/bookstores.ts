@@ -1,5 +1,6 @@
 /**
- * Las librerías de Rosario que tienen el libro impreso, en /libro (VT). Son las
+ * Las librerías de Rosario que tienen el libro impreso, en /libro (VT), en el
+ * orden que pidió Valen: Homo Sapiens primera y Paradoxa en el medio. Son las
  * mismas, en el mismo orden, que muestra valentorassa.com/libro (`bookstores`
  * en `src/libroContent.ts` de ValenTorassa-Web): al sumar o sacar una, cambiar
  * las dos listas. El logo de cada una está en `../assets/librerias/` y lo
@@ -10,15 +11,15 @@
  */
 import { presaleOpen } from "./print-presale";
 
-export type BookstoreId = "buchin" | "homo-sapiens" | "libreria-municipal" | "mandrake" | "paradoxa";
+export type BookstoreId = "buchin" | "fantasia" | "homo-sapiens" | "libreria-municipal" | "paradoxa";
 export type Bookstore = { id: BookstoreId; name: string; address: string };
 
 export const BOOKSTORES: readonly Bookstore[] = [
-  { id: "buchin", name: "Buchín Libros", address: "Entre Ríos 735" },
   { id: "homo-sapiens", name: "Homo Sapiens", address: "Sarmiento 829" },
-  { id: "libreria-municipal", name: "Librería Municipal", address: "Pte. Roca 731" },
-  { id: "mandrake", name: "Mandrake Libros", address: "Rioja 1869" },
+  { id: "buchin", name: "Buchín Libros", address: "Entre Ríos 735" },
   { id: "paradoxa", name: "Paradoxa Libros", address: "Mendoza 923" },
+  { id: "fantasia", name: "Fantasía Libros", address: "Mendoza 1127" },
+  { id: "libreria-municipal", name: "Librería Municipal", address: "Pte. Roca 731" },
 ];
 
 /** La búsqueda de la librería en Google Maps: nombre, dirección y ciudad */

@@ -1,7 +1,7 @@
 import buchin from "../assets/librerias/buchin.svg";
+import fantasia from "../assets/librerias/fantasia.png";
 import homoSapiens from "../assets/librerias/homo-sapiens.png";
 import libreriaMunicipal from "../assets/librerias/libreria-municipal.png";
-import mandrake from "../assets/librerias/mandrake.png";
 import paradoxa from "../assets/librerias/paradoxa.png";
 import { type Bookstore, type BookstoreId, bookstoreMapHref } from "../lib/bookstores";
 import { copy } from "../messages";
@@ -11,9 +11,9 @@ type Logo = { src: string; width: number; height: number };
 /** El logo de cada librería, con sus colores (los archivos, en `../assets/librerias/`) */
 const LOGOS: Record<BookstoreId, Logo> = {
   buchin,
+  fantasia,
   "homo-sapiens": homoSapiens,
   "libreria-municipal": libreriaMunicipal,
-  mandrake,
   paradoxa,
 };
 

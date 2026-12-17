@@ -11,9 +11,9 @@ vi.mock("next/headers", () => ({
 }));
 // Next importa cada logo como { src, width, height }; Vitest, como una ruta
 vi.mock("@/tenants/vt/assets/librerias/buchin.svg", () => ({ default: { src: "/logos/buchin.svg", width: 464, height: 232 } }));
+vi.mock("@/tenants/vt/assets/librerias/fantasia.png", () => ({ default: { src: "/logos/fantasia.png", width: 933, height: 258 } }));
 vi.mock("@/tenants/vt/assets/librerias/homo-sapiens.png", () => ({ default: { src: "/logos/homo-sapiens.png", width: 471, height: 232 } }));
 vi.mock("@/tenants/vt/assets/librerias/libreria-municipal.png", () => ({ default: { src: "/logos/libreria-municipal.png", width: 647, height: 294 } }));
-vi.mock("@/tenants/vt/assets/librerias/mandrake.png", () => ({ default: { src: "/logos/mandrake.png", width: 335, height: 318 } }));
 vi.mock("@/tenants/vt/assets/librerias/paradoxa.png", () => ({ default: { src: "/logos/paradoxa.png", width: 488, height: 173 } }));
 
 import { BookStores } from "@/tenants/vt/components/BookStores";
@@ -29,20 +29,20 @@ afterEach(() => {
 });
 
 describe("las librerías de Rosario", () => {
-  it("son cinco, en el orden de valentorassa.com/libro, cada una con su dirección", () => {
+  it("son cinco, en el orden que pidió Valen y el de valentorassa.com/libro, cada una con su dirección", () => {
     expect(BOOKSTORES.map((b) => `${b.name}, ${b.address}`)).toEqual([
-      "Buchín Libros, Entre Ríos 735",
       "Homo Sapiens, Sarmiento 829",
-      "Librería Municipal, Pte. Roca 731",
-      "Mandrake Libros, Rioja 1869",
+      "Buchín Libros, Entre Ríos 735",
       "Paradoxa Libros, Mendoza 923",
+      "Fantasía Libros, Mendoza 1127",
+      "Librería Municipal, Pte. Roca 731",
     ]);
     expect(new Set(BOOKSTORES.map((b) => b.id)).size).toBe(BOOKSTORES.length);
   });
 
   it("el mapa busca el nombre, la dirección y la ciudad", () => {
     expect(bookstoreMapHref(BOOKSTORES[0])).toBe(
-      "https://www.google.com/maps/search/?api=1&query=Buch%C3%ADn%20Libros%2C%20Entre%20R%C3%ADos%20735%2C%20Rosario",
+      "https://www.google.com/maps/search/?api=1&query=Homo%20Sapiens%2C%20Sarmiento%20829%2C%20Rosario",
     );
   });
 });
@@ -87,11 +87,11 @@ describe("BookStores (la sección de /libro)", () => {
   });
 
   it("cada una con su logo, con sus medidas y sin texto alternativo (el nombre va al lado)", () => {
-    expect(items[0]).toContain('<img src="/logos/buchin.svg" width="464" height="232" alt="" loading="lazy"');
-    expect(items[1]).toContain('src="/logos/homo-sapiens.png"');
-    expect(items[2]).toContain('src="/logos/libreria-municipal.png"');
-    expect(items[3]).toContain('src="/logos/mandrake.png"');
-    expect(items[4]).toContain('src="/logos/paradoxa.png"');
+    expect(items[0]).toContain('src="/logos/homo-sapiens.png"');
+    expect(items[1]).toContain('<img src="/logos/buchin.svg" width="464" height="232" alt="" loading="lazy"');
+    expect(items[2]).toContain('src="/logos/paradoxa.png"');
+    expect(items[3]).toContain('src="/logos/fantasia.png"');
+    expect(items[4]).toContain('src="/logos/libreria-municipal.png"');
     expect(html.match(/<img /g)).toHaveLength(5);
   });
 
