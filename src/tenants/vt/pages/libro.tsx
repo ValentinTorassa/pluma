@@ -4,7 +4,7 @@ import type { TenantPage } from "../../types";
 import ogImage from "../assets/libro/og.png";
 import { BookBuy } from "../components/BookBuy";
 import { BookCover } from "../components/BookCover";
-import { BookPresale, BookPrint } from "../components/BookPresale";
+import { BookPresale, BookPrint, BookPrintSoldOut } from "../components/BookPresale";
 import { BookStores } from "../components/BookStores";
 import { NewsletterForm } from "../components/NewsletterForm";
 import { config } from "../config";
@@ -20,7 +20,8 @@ const m = copy.book;
  * /libro: el libro, la compra del e-book (si están las variables de
  * `../lib/ebook-purchase.ts`), el impreso (la preventa de Rosario o, cerrada o
  * agotada, la venta al precio de tapa: por Mercado Libre a todo el país y por
- * Mercado Pago en Rosario, `../lib/print-presale.ts`), las librerías de Rosario
+ * Mercado Pago en Rosario, `../lib/print-presale.ts`; agotada la tirada, el
+ * aviso sin botones), las librerías de Rosario
  * que lo tienen (`../lib/bookstores.ts`) y la lista de espera del e-book
  * (feature `book`).
  * La página completa, con el índice, vive en valentorassa.com/libro: esta es
@@ -33,7 +34,8 @@ async function BookPage() {
   // El impreso se ofrece a quien entra desde Argentina. La preventa (solo
   // Rosario) hasta que cierra o se agota; después, la venta al precio de tapa,
   // por Mercado Libre si está la publicación y por Mercado Pago en Rosario.
-  const { presale, sale, mercadoLibre } = await visitorPrint();
+  // Agotada la tirada, el aviso en lugar de la venta.
+  const { presale, sale, mercadoLibre, soldOut } = await visitorPrint();
   // Las librerías de Rosario, desde que cierra la preventa
   const stores = await visitorBookstores();
   return (
@@ -47,7 +49,7 @@ async function BookPage() {
           </div>
           <BookCover className="book-cover" sizes="(max-width: 640px) 150px, 200px" alt={m.coverAlt} priority />
           {/* E-book e impreso, uno al lado del otro (en el celular, uno abajo del otro) */}
-          {(ebook || presale || sale || mercadoLibre) && (
+          {(ebook || presale || sale || mercadoLibre || soldOut) && (
             <div className="book-buys">
               {ebook && (
                 <section className="book-buy" id="comprar" aria-label={m.buy.title}>
@@ -62,6 +64,11 @@ async function BookPage() {
               {(sale || mercadoLibre) && (
                 <section className="book-buy" id="impreso" aria-label={m.print.title}>
                   <BookPrint sale={sale} mercadoLibre={mercadoLibre} />
+                </section>
+              )}
+              {soldOut && (
+                <section className="book-buy" id="impreso" aria-label={m.print.title}>
+                  <BookPrintSoldOut />
                 </section>
               )}
             </div>

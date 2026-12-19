@@ -401,6 +401,8 @@ export const copy = {
     bookDescription: "El libro ya salió: el impreso en Rosario y el e-book en febrero.",
     /** Con el impreso en Mercado Libre (ver ./lib/print-presale.ts) */
     bookDescriptionNationwide: "El libro ya salió: el impreso con envío a todo el país y el e-book en febrero.",
+    /** Con la tirada del impreso agotada (ver ./lib/print-presale.ts) */
+    bookDescriptionSoldOut: "El libro ya salió: se agotó la primera tirada del impreso y la segunda llega antes de febrero.",
     /** Con la compra del e-book activa (ver ./lib/ebook-purchase.ts) */
     bookDescriptionOnSale: "El libro ya salió: qué tiene y cómo comprar el e-book.",
     newsletterLink: "Apuntes",
@@ -598,6 +600,9 @@ export const copy = {
       noteMercadoLibre: "Lo comprás en Mercado Libre y te llega a tu casa.",
       noteBoth:
         "Por Mercado Libre te llega a tu casa. En Rosario también lo podés pagar por Mercado Pago, y te escribo al mail de tu cuenta para coordinar la entrega.",
+      /** Con la tirada agotada (ver ../lib/print-presale.ts): en /libro, en lugar de los botones */
+      soldOut: "Primera tirada agotada",
+      nextRun: "La segunda tirada llega antes de febrero.",
     },
     /** Las librerías que tienen el impreso, en /libro desde que cierra la preventa (ver ../lib/bookstores.ts) */
     stores: {

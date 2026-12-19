@@ -105,6 +105,23 @@ export function BookPrint({
 }
 
 /**
+ * El impreso en /libro con la tirada agotada (`printSoldOut`): en lugar de
+ * los botones, el aviso y cuándo llega la próxima. Sin precio ni link.
+ */
+export function BookPrintSoldOut() {
+  const p = copy.book.print;
+  return (
+    <div className="bookbuy">
+      <div className="bookbuy-head">
+        <p className="bookbuy-title">{p.soldOut}</p>
+        <p className="bookbuy-format">{p.title}</p>
+      </div>
+      <p className="bookbuy-note">{p.nextRun}</p>
+    </div>
+  );
+}
+
+/**
  * La preventa del libro impreso en /libro: un solo botón a Mercado Pago, con
  * el aviso de que es solo para Rosario y cómo se entrega. No dice cuántos
  * quedan; agotado el cupo, queda el aviso sin el botón. Usa los mismos

@@ -14,7 +14,8 @@
  * link: `BOOK_PRINT_PAYMENT_URL` y `BOOK_PRINT_PRICE`, también en Vercel. Y, si
  * está la publicación, por Mercado Libre con envío a todo el país
  * (`printMercadoLibre`: `BOOK_PRINT_MERCADOLIBRE_URL` y
- * `BOOK_PRINT_MERCADOLIBRE_PRICE`).
+ * `BOOK_PRINT_MERCADOLIBRE_PRICE`). Agotada la tirada (`printSoldOut`), no se
+ * ofrece ninguna aunque estén las variables.
  */
 import { type PaymentOption, type PaymentProvider, ebookPrice, paymentUrl } from "./ebook-purchase";
 
@@ -57,6 +58,21 @@ export const PRESALE_ENDS_AT = Date.parse("2026-12-16T00:00:00-03:00");
 
 export function presaleOpen(now: number = Date.now()): boolean {
   return now < PRESALE_ENDS_AT;
+}
+
+/**
+ * La primera tirada (200 ejemplares) se agotó el 19/12/2026 a las 16:39, hora
+ * de Argentina: la publicación de Mercado Libre vendió el último y quedó sin
+ * stock. Desde ahí no se ofrece el impreso por ningún camino, aunque estén sus
+ * variables: `/libro` muestra el aviso en `#impreso` (la segunda tirada llega
+ * antes de febrero; Valen, 19/12) y la franja, la tarjeta de la home y la del
+ * final de los artículos quedan como sin impreso. Con la segunda tirada a la
+ * venta, esto se reemplaza por su oferta.
+ */
+export const PRINT_SOLD_OUT_AT = Date.parse("2026-12-19T16:39:00-03:00");
+
+export function printSoldOut(now: number = Date.now()): boolean {
+  return now >= PRINT_SOLD_OUT_AT;
 }
 
 /**
