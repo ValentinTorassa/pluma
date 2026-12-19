@@ -70,7 +70,7 @@ export async function run({ argv = [], env = {}, fetch = globalThis.fetch, log =
 
   const list = (await api("GET", "/api/lists?per_page=all")).results.find((l) => l.uuid === uuid);
   if (!list) {
-    log(`No hay en listmonk una lista con el UUID ${uuid}.`);
+    log("No hay en listmonk una lista con el UUID de NEWSLETTER_PRINT_LIST_UUIDS.");
     return 1;
   }
   const confirmed = list.subscriber_statuses?.confirmed;
