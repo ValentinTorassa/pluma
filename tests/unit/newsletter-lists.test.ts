@@ -10,6 +10,11 @@ describe("lista de una alta", () => {
     expect(newsletterList("libro")).toBe("libro");
   });
 
+  it("impreso es la lista de espera de la segunda tirada, aparte de la del e-book", () => {
+    expect(newsletterList("impreso")).toBe("impreso");
+    expect(newsletterList("Impreso")).toBeNull();
+  });
+
   it("cualquier otra cosa no es una lista (la ruta responde 400)", () => {
     for (const raw of ["Libro", "otra", "toString", "__proto__", 1, true, ["libro"], { list: "libro" }]) {
       expect(newsletterList(raw)).toBeNull();
@@ -22,12 +27,21 @@ describe("UUIDs de cada lista", () => {
     NEWSLETTER_SUBSCRIBE_URL: "https://news.example/api/public/subscription",
     NEWSLETTER_LIST_UUIDS: "uuid-apuntes",
     NEWSLETTER_BOOK_LIST_UUIDS: " uuid-libro-a , uuid-libro-b ,",
+    NEWSLETTER_PRINT_LIST_UUIDS: "uuid-impreso",
   };
 
   it("cada lista lee su variable, separada por comas y sin vacíos", () => {
     expect(listUuids("apuntes", env)).toEqual(["uuid-apuntes"]);
     expect(listUuids("libro", env)).toEqual(["uuid-libro-a", "uuid-libro-b"]);
     expect(listUuids("libro", {})).toEqual([]);
+    expect(listUuids("impreso", env)).toEqual(["uuid-impreso"]);
+    expect(listUuids("impreso", { NEWSLETTER_BOOK_LIST_UUIDS: "uuid-libro" })).toEqual([]);
+  });
+
+  it("la lista del impreso, como la del libro, necesita el endpoint y su lista", () => {
+    expect(listEnabled("impreso", env)).toBe(true);
+    expect(listEnabled("impreso", { ...env, NEWSLETTER_PRINT_LIST_UUIDS: "" })).toBe(false);
+    expect(listEnabled("impreso", { ...env, NEWSLETTER_SUBSCRIBE_URL: "" })).toBe(false);
   });
 
   it("Apuntes solo necesita el endpoint; el libro además su lista", () => {

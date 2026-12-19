@@ -103,8 +103,10 @@ series (`/series`, `/serie/[slug]`), archivo de Apuntes (`/apuntes`, `/apuntes/[
 formulario de newsletter (`NEWSLETTER_SUBSCRIBE_URL`; sin la variable se muestra deshabilitado) y
 la página del libro (`/libro`, feature `book`) con su lista de espera: el mismo `/api/newsletter`
 con `list: "libro"`, que va a `NEWSLETTER_BOOK_LIST_UUIDS` (sin la variable, el formulario de
-`/libro` se muestra deshabilitado). Su canonical es https://valentorassa.com/libro, por eso no
-está en el sitemap.
+`/libro` se muestra deshabilitado). Con la tirada del impreso agotada, `/libro#segunda-tirada`
+tiene además la lista de espera de la segunda tirada: `list: "impreso"`, que va a
+`NEWSLETTER_PRINT_LIST_UUIDS` (sin la variable, el aviso sale sin formulario). Su canonical es
+https://valentorassa.com/libro, por eso no está en el sitemap.
 El retrato no está en `public/`: el avatar es un SVG del tenant (`src/tenants/vt/Avatar.tsx`).
 
 ### Pedidos del e-book de VT

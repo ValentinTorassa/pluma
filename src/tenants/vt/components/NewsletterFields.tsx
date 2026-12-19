@@ -17,7 +17,7 @@ export function NewsletterFields({
 }: {
   id: string;
   enabled: boolean;
-  /** Sin lista es Apuntes; "libro" anota en la lista de espera del libro */
+  /** Sin lista es Apuntes; "libro" anota en la lista de espera del e-book e "impreso" en la de la segunda tirada */
   list?: NewsletterList;
   submitLabel?: string;
   disabledNote?: string;
