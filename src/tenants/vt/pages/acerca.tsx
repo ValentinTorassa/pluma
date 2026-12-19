@@ -31,13 +31,15 @@ const PROFILES = [
 async function AcercaPage() {
   const site = await getSiteSettings();
   const bookOnSale = (await visitorEbookPurchase()) !== null;
-  // Con la publicación de Mercado Libre el impreso ya no es solo de Rosario
-  const printNationwide = !bookOnSale && (await visitorPrint()).mercadoLibre !== null;
+  // Con la publicación de Mercado Libre el impreso ya no es solo de Rosario; agotada la tirada, lo dice
+  const print = bookOnSale ? null : await visitorPrint();
   const bookDescription = bookOnSale
     ? m.bookDescriptionOnSale
-    : printNationwide
-      ? m.bookDescriptionNationwide
-      : m.bookDescription;
+    : print?.soldOut
+      ? m.bookDescriptionSoldOut
+      : print?.mercadoLibre
+        ? m.bookDescriptionNationwide
+        : m.bookDescription;
 
   return (
     <div className="site">

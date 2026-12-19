@@ -12,6 +12,7 @@ import {
   printMercadoLibre,
   printPresale,
   printSale,
+  printSoldOut,
 } from "./print-presale";
 
 export type VisitorPresale = PrintPresale & PresaleAvailability;
@@ -19,12 +20,14 @@ export type VisitorPresale = PrintPresale & PresaleAvailability;
 /**
  * Lo que se le ofrece del impreso a un visitante: la preventa, o la venta
  * (`sale`, por Mercado Pago y solo Rosario; `mercadoLibre`, con envío a todo
- * el país). Nunca la preventa junto con la venta.
+ * el país). Nunca la preventa junto con la venta. `soldOut`: la tirada está
+ * agotada (`printSoldOut`) y no se ofrece nada; `/libro` muestra el aviso.
  */
 export type VisitorPrint = {
   presale: VisitorPresale | null;
   sale: PrintPresale | null;
   mercadoLibre: PrintPresale | null;
+  soldOut: boolean;
 };
 
 /**
@@ -68,15 +71,22 @@ export async function visitorPrintPresale(now: number = Date.now()): Promise<Vis
  * preventa mientras está abierta y con cupo; si no, la venta, por Mercado
  * Libre con envío a todo el país y por Mercado Pago para Rosario (cada una si
  * está configurada). Agotada la preventa y sin ninguna venta configurada,
- * queda la preventa, que muestra el aviso de agotada.
+ * queda la preventa, que muestra el aviso de agotada. Agotada la tirada
+ * (`printSoldOut`), ninguna venta: solo el aviso, a quien lo vería desde
+ * Argentina (como `presaleForCountry`).
  */
 export async function visitorPrint(now: number = Date.now()): Promise<VisitorPrint> {
   const presale = await visitorPrintPresale(now);
-  if (presale && presale.left > 0) return { presale, sale: null, mercadoLibre: null };
+  if (presale && presale.left > 0) return { presale, sale: null, mercadoLibre: null, soldOut: false };
   const country = await visitorCountry();
+  if (printSoldOut(now)) {
+    return { presale: null, sale: null, mercadoLibre: null, soldOut: country === null || country === "AR" };
+  }
   const sale = presaleForCountry(printSale(), country);
   const mercadoLibre = presaleForCountry(printMercadoLibre(), country);
-  return sale || mercadoLibre ? { presale: null, sale, mercadoLibre } : { presale, sale: null, mercadoLibre: null };
+  return sale || mercadoLibre
+    ? { presale: null, sale, mercadoLibre, soldOut: false }
+    : { presale, sale: null, mercadoLibre: null, soldOut: false };
 }
 
 /** Las librerías de Rosario que ve este visitante (ver `bookstoresFor`); vacío si no van */
