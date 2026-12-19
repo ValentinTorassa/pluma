@@ -1,6 +1,7 @@
 import { config } from "../config";
 import type { PresaleAvailability, PrintPresale } from "../lib/print-presale";
 import { copy } from "../messages";
+import { NewsletterFields } from "./NewsletterFields";
 
 const m = copy.book.presale;
 
@@ -106,17 +107,27 @@ export function BookPrint({
 
 /**
  * El impreso en /libro con la tirada agotada (`printSoldOut`): en lugar de
- * los botones, el aviso y cuándo llega la próxima. Sin precio ni link.
+ * los botones, el aviso y cuándo llega la próxima. Sin precio ni link. Con
+ * `waitlist` (la lista `impreso` configurada, ver `listEnabled`), abajo el
+ * formulario para anotarse y recibir un solo mail cuando llegue; sin ella, el
+ * aviso solo, sin un formulario deshabilitado. `#segunda-tirada` es el ancla
+ * a la que llevan los links de afuera (valentorassa.com/libro).
  */
-export function BookPrintSoldOut() {
+export function BookPrintSoldOut({ waitlist = false }: { waitlist?: boolean }) {
   const p = copy.book.print;
   return (
-    <div className="bookbuy">
+    <div className="bookbuy" id="segunda-tirada">
       <div className="bookbuy-head">
         <p className="bookbuy-title">{p.soldOut}</p>
         <p className="bookbuy-format">{p.title}</p>
       </div>
       <p className="bookbuy-note">{p.nextRun}</p>
+      {waitlist && (
+        <div className="nl bookbuy-wait">
+          <p>{p.waitlistLead}</p>
+          <NewsletterFields id="nl-impreso" enabled list="impreso" submitLabel={p.waitlistSubmit} />
+        </div>
+      )}
     </div>
   );
 }

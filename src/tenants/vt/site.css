@@ -352,6 +352,10 @@
   .book-wait .nl { margin-top: 12px; padding-top: 0; border-top: 0; }
   .book-wait .nl > p { flex-basis: 100%; }
   .book-wait .nl form { max-width: 480px; }
+  /* la lista de espera de la segunda tirada, dentro del aviso de agotado (BookPrintSoldOut) */
+  .bookbuy-wait.nl { margin-top: 16px; padding-top: 16px; }
+  .bookbuy-wait.nl > p { flex-basis: 100%; font-size: 15px; }
+  #segunda-tirada { scroll-margin-top: 24px; }
   .book-more { margin: 48px 0 0; font-size: 15.5px; }
   .book-buys { grid-column: 1 / -1; margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
   .book-buy { min-width: 0; scroll-margin-top: 24px; }

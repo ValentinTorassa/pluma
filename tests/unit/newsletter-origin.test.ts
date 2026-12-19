@@ -49,6 +49,14 @@ describe("origen de un alta", () => {
     expect(signupForm("nl-libro", "apuntes")).toBe("otro");
     expect(signupForm("nl-libro")).toBe("otro");
   });
+
+  it("toda alta a la lista de la segunda tirada cuenta como impreso, nunca como libro", () => {
+    expect(signupForm("nl-impreso", "impreso")).toBe("impreso");
+    expect(signupForm("nl-libro", "impreso")).toBe("impreso");
+    expect(signupForm(undefined, "impreso")).toBe("impreso");
+    expect(signupForm("nl-impreso", "libro")).toBe("libro");
+    expect(signupForm("nl-impreso")).toBe("otro");
+  });
 });
 
 describe("newsletter_signups", () => {

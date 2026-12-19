@@ -603,6 +603,9 @@ export const copy = {
       /** Con la tirada agotada (ver ../lib/print-presale.ts): en /libro, en lugar de los botones */
       soldOut: "Primera tirada agotada",
       nextRun: "La segunda tirada llega antes de febrero.",
+      /** La lista de espera de la segunda tirada, en el mismo recuadro (lista `impreso` de listmonk) */
+      waitlistLead: "Anotate y te aviso una sola vez, cuando llegue. Vas a recibir un mail para confirmar.",
+      waitlistSubmit: "Anotarme",
     },
     /** Las librerías que tienen el impreso, en /libro desde que cierra la preventa (ver ../lib/bookstores.ts) */
     stores: {

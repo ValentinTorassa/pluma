@@ -61,6 +61,7 @@ const ENV = {
   NEWSLETTER_SUBSCRIBE_URL: ENDPOINT,
   NEWSLETTER_LIST_UUIDS: "uuid-apuntes",
   NEWSLETTER_BOOK_LIST_UUIDS: "uuid-libro",
+  NEWSLETTER_PRINT_LIST_UUIDS: "uuid-impreso",
 };
 
 const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(
@@ -183,6 +184,38 @@ describe("POST /api/newsletter", () => {
     expect(status).toBe(503);
     expect(data).toEqual({ ok: false, message: messages.api.newsletterUnavailable });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("list: impreso va a la lista de la segunda tirada, no a la del e-book, y cuenta como formulario impreso", async () => {
+    const { status, data } = await post({
+      email: "Gala@Example.com ",
+      altcha: await altcha(),
+      list: "impreso",
+      form: "nl-impreso",
+      ref: "web-libro",
+    });
+    expect(status).toBe(200);
+    expect(data).toEqual({ ok: true, message: messages.api.newsletterBookThanks });
+    expect(sentToListmonk()).toEqual({ email: "gala@example.com", list_uuids: ["uuid-impreso"] });
+    expect(await signups()).toEqual([{ ref: "web-libro", form: "impreso", count: 1 }]);
+  });
+
+  it("impreso sin NEWSLETTER_PRINT_LIST_UUIDS: 503, no llama a listmonk y no cae en la lista del e-book", async () => {
+    vi.stubEnv("NEWSLETTER_PRINT_LIST_UUIDS", "");
+    const { status, data } = await post({ email: "hugo@example.com", altcha: await altcha(), list: "impreso" });
+    expect(status).toBe(503);
+    expect(data).toEqual({ ok: false, message: messages.api.newsletterUnavailable });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(rejections()).toEqual([{ reason: "lista-sin-configurar", status: 503, form: "impreso" }]);
+  });
+
+  it("el impreso también exige la prueba de trabajo, y una solución sirve una sola vez", async () => {
+    const { status } = await post({ email: "ivo@example.com", list: "impreso" });
+    expect(status).toBe(400);
+    const solved = await altcha();
+    expect((await post({ email: "ivo@example.com", altcha: solved, list: "impreso" })).status).toBe(200);
+    expect((await post({ email: "ivo@example.com", altcha: solved, list: "impreso" })).status).toBe(400);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("una lista desconocida es un pedido inválido y no cae en Apuntes", async () => {

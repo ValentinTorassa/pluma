@@ -252,9 +252,23 @@ describe("visitorPrint: la preventa o la venta, nunca las dos", () => {
 describe("BookPrintSoldOut (el impreso agotado en /libro)", () => {
   it("dice que se agotó la primera tirada y cuándo llega la segunda, sin precio ni link", () => {
     const html = flat(createElement(BookPrintSoldOut));
+    expect(html).toContain('id="segunda-tirada"');
     expect(html).toContain('<p class="bookbuy-title">Primera tirada agotada</p>');
     expect(html).toContain('<p class="bookbuy-format">El libro impreso</p>');
     expect(html).toContain("La segunda tirada llega antes de febrero.");
+    expect(html).not.toContain("<a");
+    expect(html).not.toMatch(/\$|Mercado|!/);
+    // Sin la lista configurada, el aviso solo: ningún formulario deshabilitado
+    expect(html).not.toContain("<form");
+  });
+
+  it("con la lista de la segunda tirada, el formulario para anotarse con el mail, sin precio ni link", () => {
+    const html = flat(createElement(BookPrintSoldOut, { waitlist: true }));
+    expect(html).toContain("Anotate y te aviso una sola vez, cuando llegue. Vas a recibir un mail para confirmar.");
+    expect(html).toMatch(/<form class="nl-form"/);
+    expect(html).toMatch(/<input class="input" id="nl-impreso" type="email"[^>]* required=""[^>]* name="email"\/>/);
+    expect(html).toMatch(/<button class="btn" type="submit">Anotarme<\/button>/);
+    expect(html).not.toMatch(/disabled/);
     expect(html).not.toContain("<a");
     expect(html).not.toMatch(/\$|Mercado|!/);
   });

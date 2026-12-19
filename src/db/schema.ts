@@ -213,7 +213,7 @@ export const newsletterSignups = sqliteTable(
     day: text("day").notNull(),
     /** El `?ref=` del link (`directo` sin ref, `otro` si no es un ref válido) */
     ref: text("ref").notNull(),
-    /** apuntes | articulo | home | libro | otro (libro = lista de espera del libro) */
+    /** apuntes | articulo | home | libro | impreso | otro (libro = lista de espera del e-book; impreso = la de la segunda tirada) */
     form: text("form").notNull(),
     count: integer("count").notNull().default(0),
   },

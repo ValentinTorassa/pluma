@@ -60,9 +60,11 @@ async function reject(
  * muestra deshabilitado.
  *
  * `list` elige la lista (src/lib/newsletter-lists.ts): sin campo o "apuntes" es
- * Apuntes (NEWSLETTER_LIST_UUIDS); "libro" es la lista de espera del libro
- * (NEWSLETTER_BOOK_LIST_UUIDS, 503 si está vacía); otro valor, 400. Las dos
- * pasan por la misma prueba de trabajo y el mismo rate limit por IP.
+ * Apuntes (NEWSLETTER_LIST_UUIDS); "libro" es la lista de espera del e-book
+ * (NEWSLETTER_BOOK_LIST_UUIDS) e "impreso" la de la segunda tirada del impreso
+ * (NEWSLETTER_PRINT_LIST_UUIDS), cada una 503 si su variable está vacía; otro
+ * valor, 400. Todas pasan por la misma prueba de trabajo y el mismo rate limit
+ * por IP.
  *
  * Si listmonk la acepta, suma 1 al contador del día para el `ref` del link y el
  * formulario (`newsletter_signups`, sin mail ni IP): así se sabe qué trae altas.
@@ -89,10 +91,10 @@ export async function POST(request: NextRequest) {
   if (!list) return reject("lista-invalida", 400, m.invalidRequest);
   // En qué formulario fue, para los dos contadores y para el log de rechazos
   const form = signupForm(body.form, list);
-  // Apuntes conserva su comportamiento (sin UUIDs manda la lista vacía); el
-  // libro sin su lista configurada no tiene adónde ir.
+  // Apuntes conserva su comportamiento (sin UUIDs manda la lista vacía); una
+  // lista de espera sin su lista configurada no tiene adónde ir.
   const uuids = listUuids(list);
-  if (list === "libro" && uuids.length === 0) {
+  if (list !== "apuntes" && uuids.length === 0) {
     return reject("lista-sin-configurar", 503, m.newsletterUnavailable, form);
   }
 
@@ -142,6 +144,7 @@ export async function POST(request: NextRequest) {
   }
   return Response.json({
     ok: true,
-    message: list === "libro" ? m.newsletterBookThanks : m.newsletterThanks,
+    // Las listas de espera son de doble opt-in en listmonk: llega un mail para confirmar
+    message: list === "apuntes" ? m.newsletterThanks : m.newsletterBookThanks,
   });
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listEnabled } from "@/lib/newsletter-lists";
 import { ogLocale } from "@/lib/open-graph";
 import type { TenantPage } from "../../types";
 import ogImage from "../assets/libro/og.png";
@@ -68,7 +69,8 @@ async function BookPage() {
               )}
               {soldOut && (
                 <section className="book-buy" id="impreso" aria-label={m.print.title}>
-                  <BookPrintSoldOut />
+                  {/* Con la lista de la segunda tirada configurada, el formulario para anotarse */}
+                  <BookPrintSoldOut waitlist={config.features.newsletter && listEnabled("impreso")} />
                 </section>
               )}
             </div>
