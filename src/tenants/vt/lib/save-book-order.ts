@@ -7,11 +7,9 @@ import { bookOrders } from "@/db/schema";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { getClientIpHash } from "@/lib/utils";
 import { config } from "../config";
-import { parseDelivery, type OrderState } from "./book-order";
+import { ORDER_RETENTION_MS, parseDelivery, type OrderState } from "./book-order";
 import { formatPrices } from "./ebook-purchase";
 import { visitorEbookPurchase } from "./ebook-visitor";
-
-const RETENTION = 30 * 24 * 60 * 60 * 1000;
 
 /** Solo guarda la solicitud. El pago se verifica aparte, antes de entregar el EPUB. */
 export async function saveBookOrder(_previous: OrderState, form: FormData): Promise<OrderState> {
@@ -34,7 +32,7 @@ export async function saveBookOrder(_previous: OrderState, form: FormData): Prom
   const createdAt = new Date();
   try {
     await db.batch([
-      db.delete(bookOrders).where(lt(bookOrders.createdAt, new Date(createdAt.getTime() - RETENTION))),
+      db.delete(bookOrders).where(lt(bookOrders.createdAt, new Date(createdAt.getTime() - ORDER_RETENTION_MS))),
       db.insert(bookOrders).values({
         ...parsed.delivery, code, createdAt, currency, cents: Math.round(option.price * 100),
       }),

@@ -559,8 +559,14 @@ export const copy = {
       copy: "Copiar código",
       copied: "Copiado",
       copyManually: "Seleccioná el código y copialo.",
-      referenceHint: "Si PayPal te deja agregar una nota, pegá este código para que pueda identificar tu pago.",
+      /** Con PayPal: antes del código, lo que hay que hacer con él */
+      referenceHint: "Pegá este código en la nota del pago de PayPal. Así sé que el pago es tuyo.",
+      /** Con PayPal, debajo del botón de pago: el botón deja el código en el portapapeles */
+      unpasted: "El botón copia el código. Si no llegás a pegarlo, pagá igual y escribime con el código y el comprobante.",
       keepCode: "Guardá el código. Si necesitás ayuda con la entrega, escribime con el código y el comprobante.",
+      /** El código del último pedido hecho en este navegador, al volver a la página */
+      savedOrder: "Tu último pedido",
+      savedHint: "Si ya pagaste y el código no fue en la nota, escribime con este código y el comprobante.",
       contact: "Contactar a Valentín",
       save: "Revisar pedido",
       saving: "Guardando…",

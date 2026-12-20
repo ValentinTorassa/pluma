@@ -113,7 +113,9 @@ El retrato no está en `public/`: el avatar es un SVG del tenant (`src/tenants/v
 
 En `/libro#comprar`, el comprador indica cómo debe aparecer el nombre en el EPUB y a qué
 mail enviarlo. Si paga desde una cuenta a otro nombre, puede indicar el titular. Revisa los
-datos y recibe un código antes de ir a pagar. Puede pegarlo en la nota de PayPal.
+datos y recibe un código antes de ir a pagar. Con PayPal, la página le pide pegarlo en la nota
+del pago y el botón de pago lo deja copiado. El navegador guarda solo el código por 30 días
+(`vt:book-order` en localStorage) y la página lo vuelve a mostrar si el comprador regresa.
 El servidor comprueba el país y el precio al guardar. Los datos no viajan en el enlace de pago.
 
 En `/admin/libro`, verificá el cobro en el medio de pago y cotejá el código. Si falta, pedí el

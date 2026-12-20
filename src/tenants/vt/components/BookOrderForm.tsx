@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { EMAIL_LIMIT, NAME_LIMIT, type OrderState } from "../lib/book-order";
+import { type RefObject, useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { config } from "../config";
+import { EMAIL_LIMIT, NAME_LIMIT, type OrderState, rememberOrder, rememberedOrder } from "../lib/book-order";
 import type { saveBookOrder } from "../lib/save-book-order";
 import { links } from "../links";
 import { copy } from "../messages";
@@ -10,7 +11,58 @@ const m = copy.book.buy;
 type Option = { key: "ars" | "usd"; amount: number; price: string };
 const providers = { ars: m.arsProvider, usd: m.usdProvider };
 
-function Reference({ code }: { code: string }) {
+/*
+ * El pago se hace en otro sitio y la página se pierde de vista. El código del
+ * último pedido queda en este navegador para mostrarlo a la vuelta.
+ */
+const ORDER_KEY = `${config.storagePrefix}:book-order`;
+const listeners = new Set<() => void>();
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+function savedOrder(): string | null {
+  try {
+    return rememberedOrder(localStorage.getItem(ORDER_KEY), Date.now());
+  } catch {
+    return null;
+  }
+}
+function saveOrder(code: string) {
+  try {
+    localStorage.setItem(ORDER_KEY, rememberOrder(code, Date.now()));
+  } catch {
+    /* sin localStorage: el código queda solo en pantalla */
+  }
+  listeners.forEach((listener) => listener());
+}
+
+/**
+ * Al salir a pagar, el código va en el portapapeles. Se copia en el mismo clic,
+ * sin esperar: el navegador se va enseguida y `clipboard.writeText` no llega a
+ * terminar. El enlace no se toca; si la copia falla, el pago sigue igual.
+ */
+function copyOnTheWay(shown: HTMLElement | null, code: string) {
+  try {
+    const selection = window.getSelection();
+    if (shown && selection) {
+      const range = document.createRange();
+      range.selectNodeContents(shown);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      if (document.execCommand("copy")) return;
+    }
+  } catch {
+    /* queda el intento de abajo */
+  }
+  void navigator.clipboard?.writeText(code).catch(() => {});
+}
+
+function Reference({ label: title, code, shown }: { label: string; code: string; shown?: RefObject<HTMLElement | null> }) {
   const [label, setLabel] = useState(m.copy);
   async function copyCode() {
     try {
@@ -22,8 +74,8 @@ function Reference({ code }: { code: string }) {
   }
   return (
     <div className="bookorder-code">
-      <span>{m.reference}</span>
-      <strong>{code}</strong>
+      <span>{title}</span>
+      <strong ref={shown}>{code}</strong>
       <button type="button" className="textlink" aria-live="polite" onClick={copyCode}>{label}</button>
     </div>
   );
@@ -33,30 +85,45 @@ export function BookOrderForm({ options, saveAction }: { options: Option[]; save
   const [state, action, pending] = useActionState<OrderState, FormData>(saveAction, null);
   const [fields, setFields] = useState({ name: "", email: "", payer: "" });
   const [editing, setEditing] = useState(false);
+  const saved = useSyncExternalStore(subscribe, savedOrder, () => null);
+  const shown = useRef<HTMLElement>(null);
+  const code = state && "code" in state ? state.code : null;
+  useEffect(() => {
+    if (code) saveOrder(code);
+  }, [code]);
   const contact = <a className="textlink" href={`${links.portfolio}#contact`}>{m.contact}</a>;
   if (!pending && !editing && state && "delivery" in state) {
+    const order = state;
+    const paypal = order.currency === "usd";
     return (
       <div className="bookorder" role="status">
         <h3>{m.review}</h3>
         <p>{m.check}</p>
         <dl>
-          <dt>{m.name}</dt><dd>{state.delivery.name}</dd>
-          <dt>{m.email}</dt><dd>{state.delivery.email}</dd>
-          {state.delivery.payer && <><dt>{m.payer}</dt><dd>{state.delivery.payer}</dd></>}
+          <dt>{m.name}</dt><dd>{order.delivery.name}</dd>
+          <dt>{m.email}</dt><dd>{order.delivery.email}</dd>
+          {order.delivery.payer && <><dt>{m.payer}</dt><dd>{order.delivery.payer}</dd></>}
         </dl>
         <button type="button" className="textlink" onClick={() => setEditing(true)}>{m.edit}</button>
-        <Reference code={state.code} />
-        {state.currency === "usd" && <p>{m.referenceHint}</p>}
-        <a className="bookorder-pay" href={state.url} rel="noopener noreferrer">
-          {m.pay(providers[state.currency])}<strong>{state.price} →</strong>
+        {paypal && <p>{m.referenceHint}</p>}
+        <Reference label={m.reference} code={order.code} shown={shown} />
+        <a className="bookorder-pay" href={order.url} rel="noopener noreferrer"
+          onClick={paypal ? () => copyOnTheWay(shown.current, order.code) : undefined}>
+          {m.pay(providers[order.currency])}<strong>{order.price} →</strong>
         </a>
-        <p>{m.keepCode} {contact}</p>
+        <p>{paypal ? m.unpasted : m.keepCode} {contact}</p>
       </div>
     );
   }
   const invalid = state && "error" in state ? state.error : null;
   return (
     <form className="bookorder" action={action} onSubmit={() => setEditing(false)}>
+      {saved && !code && (
+        <>
+          <Reference label={m.savedOrder} code={saved} />
+          <p>{m.savedHint} {contact}</p>
+        </>
+      )}
       <p>{m.delivery}</p>
       <div className="bookorder-fields">
         <label>
