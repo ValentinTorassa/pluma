@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/db";
 import { bookOrders, rateLimits } from "@/db/schema";
 import { getClientIpHash } from "@/lib/utils";
+import { ORDER_RETENTION_MS, rememberOrder, rememberedOrder } from "@/tenants/vt/lib/book-order";
 import { visitorEbookPurchase } from "@/tenants/vt/lib/ebook-visitor";
 import { saveBookOrder } from "@/tenants/vt/lib/save-book-order";
 
@@ -81,5 +82,28 @@ describe("Datos de entrega del e-book", () => {
     expect(log).toHaveBeenCalledOnce();
     expect(JSON.stringify(log.mock.calls)).not.toContain("M+libro");
     expect(await db.select().from(bookOrders)).toHaveLength(0);
+  });
+});
+
+describe("El código del pedido en el navegador", () => {
+  const code = "VT-0123456789AB";
+  const at = Date.UTC(2026, 11, 20);
+
+  it("guarda el código y la fecha, sin datos del comprador", () => {
+    expect(JSON.parse(rememberOrder(code, at))).toEqual({ code, at });
+    expect(rememberedOrder(rememberOrder(code, at), at)).toBe(code);
+    expect(rememberedOrder(rememberOrder(code, at), at + ORDER_RETENTION_MS - 1)).toBe(code);
+  });
+
+  it("lo olvida cuando la base ya borró la solicitud", () => {
+    expect(rememberedOrder(rememberOrder(code, at), at + ORDER_RETENTION_MS)).toBeNull();
+  });
+
+  it.each([
+    null, "", "VT-0123456789AB", "null", "[]", "{}", '{"code":"VT-0123456789AB"}',
+    '{"code":"VT-0123456789ab","at":1}', '{"code":"<b>VT-0123456789AB</b>","at":1}',
+    '{"code":"VT-0123456789AB","at":"1"}', JSON.stringify({ code, at: at + 1 }),
+  ])("ignora lo que no es un pedido guardado: %s", (raw) => {
+    expect(rememberedOrder(raw, at)).toBeNull();
   });
 });
