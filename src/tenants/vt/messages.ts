@@ -389,7 +389,8 @@ export const copy = {
     title: "Sobre mí",
     metaDescription: "Quién escribe VT Security, y dónde encontrarme.",
     paragraphs: [
-      "Vivo en Rosario. Soy Cybersecurity Engineer y Software Architect en Teramot: trabajo con backend en Go, seguridad en AWS y controles SOC 2 e ISO/IEC 27001. Antes fui analista de seguridad y ayudante de cátedra de Arquitectura de Computadoras II.",
+      "Vivo en Rosario. En diciembre de 2026 me recibí de ingeniero en Sistemas Informáticos en la Universidad Abierta Interamericana, donde también fui ayudante de cátedra de Arquitectura de Computadoras II.",
+      "Antes trabajé como analista de seguridad. Hoy soy Cybersecurity Engineer y Software Architect en Teramot. Trabajo con backend en Go, seguridad en AWS y controles SOC 2 e ISO/IEC 27001.",
       "Hago videos en YouTube, en español. Este blog es donde escribo el mecanismo: por qué una key sigue viva después de que borraste el archivo, o qué mira el sistema cuando pedís un permiso.",
       "Escribo sobre lo que voy aprendiendo, no sobre lo que ya domino. Cuando algo lo probé, lo digo. Cuando no lo probé, también.",
       "Si encontrás un error, escribime por donde te quede más cómodo. Lo corrijo con una nota al pie que dice qué estaba mal.",
