@@ -4,6 +4,8 @@ import { db } from "@/db";
 import { articles, comments, upvotes, type Comment } from "@/db/schema";
 import { config } from "@tenant/config";
 import { groupByMonth, yearMonthInTimeZone } from "./archive";
+import { includesFolded } from "./fold";
+import { hasTag } from "./tag-filter";
 import { parseTags } from "./tags";
 
 export { parseTags };
@@ -14,9 +16,7 @@ export async function getPublishedArticles(page = 1, tag?: string) {
   const limit = config.pageSize;
   const offset = (page - 1) * limit;
   const published = eq(articles.status, "published");
-  const where = tag
-    ? and(published, sql`${articles.tags} like ${`%"${tag.replace(/[^a-z0-9-]/gi, "")}"%`}`)
-    : published;
+  const where = tag ? and(published, hasTag(tag)) : published;
 
   const [rows, [{ total }]] = await Promise.all([
     db
@@ -92,7 +92,7 @@ export async function getPublishedByMonth(year: number, month: number) {
 }
 
 export async function searchPublished(query: string) {
-  const q = query.trim().toLowerCase();
+  const q = query.trim();
   if (q.length < 2) return [];
   const rows = await db
     .select()
@@ -101,8 +101,7 @@ export async function searchPublished(query: string) {
     .orderBy(desc(articles.publishedAt));
   return rows.filter((a) => {
     const tags = parseTags(a).join(" ");
-    const hay = `${a.title} ${a.excerpt} ${a.content} ${tags}`.toLowerCase();
-    return hay.includes(q);
+    return includesFolded(`${a.title} ${a.excerpt} ${a.content} ${tags}`, q);
   });
 }
 

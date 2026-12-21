@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MIN_QUERY, fold, searchArticles, searchWords } from "@/tenants/vt/lib/search";
+import { MIN_QUERY, searchArticles, searchWords } from "@/tenants/vt/lib/search";
 
 type Row = { slug: string; title: string; excerpt: string; content: string; tags: string };
 
@@ -20,12 +20,6 @@ const ROWS = [
 ];
 
 const slugs = (q: string) => searchArticles(ROWS, q).map((r) => r.slug);
-
-describe("fold", () => {
-  it("saca tildes, diéresis y eñes, y pasa a minúsculas", () => {
-    expect(fold("Contraseña Pingüino ÁRBOL")).toBe("contrasena pinguino arbol");
-  });
-});
 
 describe("searchWords", () => {
   it("separa por espacios y descarta los vacíos", () => {
