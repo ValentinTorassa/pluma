@@ -21,7 +21,7 @@
     "@libsql/client": "^0.17.4",
     "@tailwindcss/typography": "^0.5.20",
     "@vercel/analytics": "^2.0.1",
-    "@vercel/blob": "^2.8.0",
+    "@vercel/blob": "^3.0.1",
     "drizzle-orm": "^0.45.2",
     "hast-util-to-jsx-runtime": "^2.3.6",
     "jose": "^6.2.10",
@@ -58,9 +58,6 @@
     "vitest": "^4.1.12"
   },
   "overrides": {
-    "@vercel/cli-config": {
-      "zod": "4.6.7"
-    },
     "postcss-selector-parser": "7.1.6",
     "@esbuild-kit/core-utils": {
       "esbuild": "0.28.2"
