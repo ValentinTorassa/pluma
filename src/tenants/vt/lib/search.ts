@@ -1,13 +1,9 @@
 import type { Article } from "@/db/schema";
+import { fold } from "@/lib/fold";
 import { parseTags } from "@/lib/tags";
 
 /** Con menos letras que esto no se busca: casi todo lo contendría */
 export const MIN_QUERY = 2;
-
-/** Minúsculas y sin tildes ni diéresis: «contrasena» encuentra «contraseña», y al revés */
-export function fold(text: string): string {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-}
 
 /** La búsqueda como la compara `searchArticles`: sin tildes, en minúsculas y con un espacio entre palabras */
 export function searchWords(query: string): string[] {
