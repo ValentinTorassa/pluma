@@ -3,6 +3,7 @@ import { listEnabled } from "@/lib/newsletter-lists";
 import { ogLocale } from "@/lib/open-graph";
 import type { TenantPage } from "../../types";
 import ogImage from "../assets/libro/og.png";
+import { BookAmazon } from "../components/BookAmazon";
 import { BookBuy } from "../components/BookBuy";
 import { BookCover } from "../components/BookCover";
 import { BookPresale, BookPrint, BookPrintSoldOut } from "../components/BookPresale";
@@ -10,7 +11,7 @@ import { BookStores } from "../components/BookStores";
 import { NewsletterForm } from "../components/NewsletterForm";
 import { config } from "../config";
 import { links } from "../links";
-import { visitorBookstores, visitorEbookPurchase, visitorPrint } from "../lib/ebook-visitor";
+import { visitorBookstores, visitorEbookPurchase, visitorPrint, visitorPrintAmazon } from "../lib/ebook-visitor";
 import { saveBookOrder } from "../lib/save-book-order";
 import { alternates } from "../lib/seo";
 import { copy } from "../messages";
@@ -22,7 +23,8 @@ const m = copy.book;
  * `../lib/ebook-purchase.ts`), el impreso (la preventa de Rosario o, cerrada o
  * agotada, la venta al precio de tapa: por Mercado Libre a todo el país y por
  * Mercado Pago en Rosario, `../lib/print-presale.ts`; agotada la tirada, el
- * aviso sin botones), las librerías de Rosario
+ * aviso sin botones; desde fuera de la Argentina, Amazon,
+ * `../lib/print-amazon.ts`), las librerías de Rosario
  * que lo tienen (`../lib/bookstores.ts`) y la lista de espera del e-book
  * (feature `book`).
  * La página completa, con el índice, vive en valentorassa.com/libro: esta es
@@ -37,6 +39,8 @@ async function BookPage() {
   // por Mercado Libre si está la publicación y por Mercado Pago en Rosario.
   // Agotada la tirada, el aviso en lugar de la venta.
   const { presale, sale, mercadoLibre, soldOut } = await visitorPrint();
+  // Desde fuera de la Argentina, el impreso es el de Amazon
+  const amazon = await visitorPrintAmazon();
   // Las librerías de Rosario, desde que cierra la preventa
   const stores = await visitorBookstores();
   return (
@@ -50,7 +54,7 @@ async function BookPage() {
           </div>
           <BookCover className="book-cover" sizes="(max-width: 640px) 150px, 200px" alt={m.coverAlt} priority />
           {/* E-book e impreso, uno al lado del otro (en el celular, uno abajo del otro) */}
-          {(ebook || presale || sale || mercadoLibre || soldOut) && (
+          {(ebook || presale || sale || mercadoLibre || soldOut || amazon) && (
             <div className="book-buys">
               {ebook && (
                 <section className="book-buy" id="comprar" aria-label={m.buy.title}>
@@ -71,6 +75,11 @@ async function BookPage() {
                 <section className="book-buy" id="impreso" aria-label={m.print.title}>
                   {/* Con la lista de la segunda tirada configurada, el formulario para anotarse */}
                   <BookPrintSoldOut waitlist={config.features.newsletter && listEnabled("impreso")} />
+                </section>
+              )}
+              {amazon && (
+                <section className="book-buy" id="impreso" aria-label={m.print.title}>
+                  <BookAmazon option={amazon} />
                 </section>
               )}
             </div>
