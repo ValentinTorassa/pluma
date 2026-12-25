@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { config } from "@tenant/config";
 import { messages } from "@tenant/messages";
-import type { Comment } from "@/db/schema";
+import type { PublicComment } from "@/db/schema";
 import { CommentForm } from "./CommentForm";
 
 const m = messages.comments;
@@ -21,8 +21,8 @@ function CommentItem({
   articleId,
   isReply,
 }: {
-  comment: Comment;
-  all: Comment[];
+  comment: PublicComment;
+  all: PublicComment[];
   articleId: string;
   isReply: boolean;
 }) {
@@ -82,7 +82,7 @@ export function CommentList({
   comments,
   articleId,
 }: {
-  comments: Comment[];
+  comments: PublicComment[];
   articleId: string;
 }) {
   if (comments.length === 0) {
