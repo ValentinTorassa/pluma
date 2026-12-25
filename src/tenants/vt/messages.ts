@@ -613,6 +613,11 @@ export const copy = {
       /** La lista de espera de la segunda tirada, en el mismo recuadro (lista `impreso` de listmonk) */
       waitlistLead: "Anotate y te aviso una sola vez, cuando llegue. Vas a recibir un mail para confirmar.",
       waitlistSubmit: "Anotarme",
+      /** En Amazon, para quien entra desde fuera de la Argentina (ver ../lib/print-amazon.ts) */
+      amazonFormat: "Lo imprime y lo manda Amazon",
+      amazonLabel: "Tapa blanda",
+      amazonNoteSpain: "Lo comprás en Amazon.es y te llega a tu casa.",
+      amazonNote: "Antes de pagar, Amazon te muestra si lo envía a tu dirección y cuánto cuesta.",
     },
     /** Las librerías que tienen el impreso, en /libro desde que cierra la preventa (ver ../lib/bookstores.ts) */
     stores: {

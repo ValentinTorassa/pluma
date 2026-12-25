@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { type Bookstore, bookstoresFor } from "./bookstores";
 import { type EbookPurchase, countryCode, ebookPurchase, forCountry } from "./ebook-purchase";
 import { presaleSold } from "./presale-sold";
+import { type AmazonOption, amazonForCountry } from "./print-amazon";
 import {
   type PresaleAvailability,
   type PrintPresale,
@@ -87,6 +88,11 @@ export async function visitorPrint(now: number = Date.now()): Promise<VisitorPri
   return sale || mercadoLibre
     ? { presale: null, sale, mercadoLibre, soldOut: false }
     : { presale, sale: null, mercadoLibre: null, soldOut: false };
+}
+
+/** El impreso en Amazon para este visitante, solo desde fuera de la Argentina (ver `amazonForCountry`) */
+export async function visitorPrintAmazon(): Promise<AmazonOption | null> {
+  return amazonForCountry(await visitorCountry());
 }
 
 /** Las librerías de Rosario que ve este visitante (ver `bookstoresFor`); vacío si no van */
