@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { Comment } from "@/db/schema";
+import type { PublicComment } from "@/db/schema";
 import { relativeTime } from "@/lib/format";
 import { messages } from "../messages";
 
@@ -95,8 +95,8 @@ function CommentItem({
   articleId,
   nested,
 }: {
-  comment: Comment;
-  all: Comment[];
+  comment: PublicComment;
+  all: PublicComment[];
   articleId: string;
   nested: boolean;
 }) {
@@ -124,7 +124,7 @@ function CommentItem({
 }
 
 /** Comentarios moderados (solo llegan los aprobados) y formulario */
-export function Comments({ articleId, comments }: { articleId: string; comments: Comment[] }) {
+export function Comments({ articleId, comments }: { articleId: string; comments: PublicComment[] }) {
   const top = comments.filter((c) => !c.parentId);
 
   return (

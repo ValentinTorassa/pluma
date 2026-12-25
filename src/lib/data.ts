@@ -1,7 +1,7 @@
 import "server-only";
 import { and, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { articles, comments, upvotes, type Comment } from "@/db/schema";
+import { articles, comments, upvotes, type Comment, type PublicComment } from "@/db/schema";
 import { config } from "@tenant/config";
 import { groupByMonth, yearMonthInTimeZone } from "./archive";
 import { includesFolded } from "./fold";
@@ -151,9 +151,20 @@ export async function hasUpvoted(articleId: string, ipHash: string) {
 
 /* ---------- Comentarios ---------- */
 
-export async function getApprovedComments(articleId: string) {
+/**
+ * Comentarios aprobados para la página del artículo. Las listas son client
+ * components: cada columna que se trae acá va en la respuesta de la página, así
+ * que solo se piden las que esas listas usan.
+ */
+export async function getApprovedComments(articleId: string): Promise<PublicComment[]> {
   return db
-    .select()
+    .select({
+      id: comments.id,
+      parentId: comments.parentId,
+      username: comments.username,
+      content: comments.content,
+      createdAt: comments.createdAt,
+    })
     .from(comments)
     .where(and(eq(comments.articleId, articleId), eq(comments.status, "approved")))
     .orderBy(comments.createdAt);
