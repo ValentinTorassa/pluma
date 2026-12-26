@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { listEnabled } from "@/lib/newsletter-lists";
 import { ogLocale } from "@/lib/open-graph";
 import type { TenantPage } from "../../types";
-import ogImage from "../assets/libro/og.png";
+import ogImage from "../assets/libro/og.jpg";
 import { BookAmazon } from "../components/BookAmazon";
 import { BookBuy } from "../components/BookBuy";
 import { BookCover } from "../components/BookCover";
