@@ -5,6 +5,7 @@ import { config } from "@tenant/config";
 import { publishing } from "@tenant/publishing";
 import { deleteSeries } from "@/app/admin/actions";
 import { ConfirmButton } from "@/components/ConfirmButton";
+import { requireAuth } from "@/lib/auth";
 import { getSeriesAdminList } from "@/lib/series";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 /** /admin/series - series del blog (feature `series`). Solo se borran las que no tienen artículos. */
 export default async function AdminSeriesPage() {
   if (!config.features.series || !publishing) notFound();
+  await requireAuth();
   const m = publishing.messages.series;
   const rows = await getSeriesAdminList();
 

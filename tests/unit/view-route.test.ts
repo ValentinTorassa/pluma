@@ -70,7 +70,7 @@ function sessionToken({ audience = "vt", secret = SECRET } = {}) {
     .setAudience(audience)
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(new TextEncoder().encode(secret));
+    .sign(new TextEncoder().encode(`${secret}:${process.env.ADMIN_PASSWORD ?? ""}`));
 }
 
 function post(body: unknown) {

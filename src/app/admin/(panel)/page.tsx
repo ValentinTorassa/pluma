@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { config } from "@tenant/config";
 import { messages } from "@tenant/messages";
 import { ConfirmButton } from "@/components/ConfirmButton";
+import { requireAuth } from "@/lib/auth";
 import { getAllArticles, parseTags } from "@/lib/data";
 import { deleteArticle, toggleArticleStatus } from "../actions";
 
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminDashboard() {
+  await requireAuth();
   const rows = await getAllArticles();
 
   return (

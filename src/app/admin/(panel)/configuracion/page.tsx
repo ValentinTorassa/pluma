@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { messages } from "@tenant/messages";
+import { requireAuth } from "@/lib/auth";
 import { getSiteSettings } from "@/lib/settings";
 import { SettingsForm } from "./SettingsForm";
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function SettingsPage() {
+  await requireAuth();
   const settings = await getSiteSettings();
 
   return (

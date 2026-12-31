@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, comments, upvotes, type Comment, type PublicComment } from "@/db/schema";
 import { config } from "@tenant/config";
@@ -206,15 +206,5 @@ export async function getPendingCommentCount() {
     .select({ total: count() })
     .from(comments)
     .where(eq(comments.status, "pending"));
-  return total;
-}
-
-/** Cantidad de comentarios recientes desde una IP (para rate limiting) */
-export async function countRecentCommentsFromIp(ipHash: string, withinMinutes: number) {
-  const since = new Date(Date.now() - withinMinutes * 60 * 1000);
-  const [{ total }] = await db
-    .select({ total: count() })
-    .from(comments)
-    .where(and(eq(comments.ipHash, ipHash), sql`${comments.createdAt} > ${since.getTime()}`));
   return total;
 }

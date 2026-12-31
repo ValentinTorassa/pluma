@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { config } from "@tenant/config";
 import { messages } from "@tenant/messages";
+import { requireAuth } from "@/lib/auth";
 import { getPendingComments } from "@/lib/data";
 import { moderateComment } from "../../actions";
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CommentsPage() {
+  await requireAuth();
   const pending = await getPendingComments();
 
   return (

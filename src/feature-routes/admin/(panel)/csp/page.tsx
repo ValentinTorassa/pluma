@@ -4,6 +4,7 @@ import { config } from "@tenant/config";
 import { messages } from "@tenant/messages";
 import { clearCspReports } from "@/app/admin/actions";
 import { ConfirmButton } from "@/components/ConfirmButton";
+import { requireAuth } from "@/lib/auth";
 import { cspHeaderName } from "@/lib/csp";
 import { MAX_CSP_ROWS } from "@/lib/csp-report";
 import { getCspReports } from "@/lib/csp-reports";
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
  */
 export default async function AdminCspPage() {
   if (!config.features.cspReports) notFound();
+  await requireAuth();
   const rows = await getCspReports();
   const enforcing = cspHeaderName() === "Content-Security-Policy";
   const date = new Intl.DateTimeFormat(config.locale, {

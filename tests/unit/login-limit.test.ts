@@ -35,8 +35,9 @@ vi.mock("@/lib/utils", async (original) => ({
 
 const { login } = await import("@/app/admin/actions");
 
-function form(password: string) {
+function form(password: string, next?: string) {
   const data = new FormData();
+  if (next !== undefined) data.set("next", next);
   data.set("username", "autora");
   data.set("password", password);
   return data;
@@ -64,4 +65,22 @@ it("entrar bien borra los intentos anteriores", async () => {
   await expect(login(undefined, form("la-buena"))).rejects.toThrow("redirect:/admin");
   for (let i = 0; i < 4; i++) await login(undefined, form("mala"));
   await expect(login(undefined, form("la-buena"))).rejects.toThrow("redirect:/admin");
+});
+
+it("después de ingresar solo se va a rutas del panel", async () => {
+  const destinations: [string, string][] = [
+    ["/admin/comentarios", "/admin/comentarios"],
+    ["/admin/libro?page=2", "/admin/libro?page=2"],
+    ["/admin/..//otro.example/x", "/admin"],
+    ["/admin/../\\otro.example/x", "/admin"],
+    ["/admin/%2e%2e//otro.example", "/admin"],
+    ["/admin/../libro", "/admin"],
+    ["/administrar", "/admin"],
+    ["//otro.example/admin", "/admin"],
+    ["https://otro.example/admin", "/admin"],
+    ["http://[", "/admin"],
+  ];
+  for (const [next, to] of destinations) {
+    await expect(login(undefined, form("la-buena", next)), next).rejects.toThrow(new Error(`redirect:${to}`));
+  }
 });

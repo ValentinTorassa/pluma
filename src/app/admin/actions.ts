@@ -10,11 +10,11 @@ import {
   checkCredentials,
   createSession,
   destroySession,
-  isAuthenticated,
+  requireAuth,
 } from "@/lib/auth";
 import { deleteCspReports } from "@/lib/csp-reports";
 import { notifyIndexNow } from "@/lib/indexnow";
-import { articlePath } from "@/lib/paths";
+import { articlePath, panelPath } from "@/lib/paths";
 import { LIMITS, autoExcerpt, parseIntField, parseSeriesInput } from "@/lib/post-input";
 import { RULES, consumeRateLimit, resetRateLimit } from "@/lib/rate-limit";
 import { getClientIpHash, newId, slugify } from "@/lib/utils";
@@ -50,7 +50,7 @@ export async function login(
 
   if (limitKey) await resetRateLimit(db, limitKey);
   await createSession(username);
-  redirect(next.startsWith("/admin") ? next : "/admin");
+  redirect(panelPath(next));
 }
 
 export async function logout() {
@@ -59,12 +59,6 @@ export async function logout() {
 }
 
 /* ---------- Artículos ---------- */
-
-async function requireAuth() {
-  if (!(await isAuthenticated())) {
-    redirect("/admin/login");
-  }
-}
 
 async function uniqueSlug(base: string, excludeId?: string): Promise<string> {
   const root = base || "articulo";

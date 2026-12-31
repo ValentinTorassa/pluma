@@ -98,8 +98,8 @@ function rscPayload(html) {
 }
 
 /**
- * Panel admin: con PARITY_AUTH_SECRET (el AUTH_SECRET de los dos servidores)
- * se firma una sesión y se comparan también las páginas del panel. Verifica de
+ * Panel admin: con PARITY_AUTH_SECRET (el AUTH_SECRET de los dos servidores; su
+ * ADMIN_PASSWORD es `a` o PARITY_ADMIN_PASSWORD) se firma una sesión y se comparan también las páginas del panel. Verifica de
  * paso que la cookie (`pluma_session`) y el JWT (iss/aud) sigan siendo válidos.
  */
 const ADMIN_PAGES = ["/admin", "/admin/comentarios", "/admin/configuracion", "/admin/articulos/nuevo", "/admin/articulos/a1"];
@@ -112,7 +112,7 @@ if (process.env.PARITY_AUTH_SECRET) {
     .setAudience(process.env.PARITY_TENANT ?? "yanina")
     .setIssuedAt()
     .setExpirationTime("1h")
-    .sign(new TextEncoder().encode(process.env.PARITY_AUTH_SECRET));
+    .sign(new TextEncoder().encode(`${process.env.PARITY_AUTH_SECRET}:${process.env.PARITY_ADMIN_PASSWORD ?? "a"}`));
   cookie = `${process.env.PARITY_COOKIE ?? "pluma_session"}=${token}`;
   PAGES.push(...ADMIN_PAGES);
 }

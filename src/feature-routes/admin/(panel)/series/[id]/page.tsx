@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { config } from "@tenant/config";
 import { publishing } from "@tenant/publishing";
 import { SeriesForm } from "@/components/admin/SeriesForm";
+import { requireAuth } from "@/lib/auth";
 import { getSeriesById } from "@/lib/series";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ type Props = { params: Promise<{ id: string }> };
 /** /admin/series/[id] (feature `series`) */
 export default async function EditSeriesPage(props: Props) {
   if (!config.features.series || !publishing) notFound();
+  await requireAuth();
   const { id } = await props.params;
   const series = await getSeriesById(id);
   if (!series) notFound();

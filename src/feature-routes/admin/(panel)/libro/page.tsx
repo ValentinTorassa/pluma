@@ -1,13 +1,13 @@
 import { desc } from "drizzle-orm";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { config } from "@tenant/config";
 import { messages } from "@tenant/messages";
 import { deleteBookOrder } from "@/app/admin/actions";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { db } from "@/db";
 import { bookOrders } from "@/db/schema";
-import { isAuthenticated } from "@/lib/auth";
+import { requireAuth } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false, follow: false } };
@@ -18,7 +18,7 @@ export default async function BookOrdersPage({ searchParams }: {
 }) {
   const m = messages.admin.bookOrders;
   if (!config.features.book || !m) notFound();
-  if (!(await isAuthenticated())) redirect("/admin/login");
+  await requireAuth();
   const requested = Number((await searchParams).page);
   const page = Number.isSafeInteger(requested) && requested > 0 && requested < 100000 ? requested : 1;
   const rows = await db.select().from(bookOrders).orderBy(desc(bookOrders.createdAt), desc(bookOrders.code))

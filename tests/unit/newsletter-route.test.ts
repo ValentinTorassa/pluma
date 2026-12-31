@@ -46,7 +46,7 @@ vi.mock("@/db", async () => {
 
 const { POST } = await import("@/feature-routes/api/newsletter/route");
 const { db } = await import("@/db");
-const { newsletterRejections, newsletterSignups } = await import("@/db/schema");
+const { newsletterRejections, newsletterSignups, rateLimits } = await import("@/db/schema");
 const { createChallenge } = await import("@/lib/altcha");
 const { solveChallenge } = await import("@/lib/altcha-solve");
 const { messages } = await import("@tenant/messages");
@@ -57,6 +57,7 @@ const COOKIE = "pluma_vt_session";
 const SECRET = "secreto-de-prueba-de-al-menos-32-bytes";
 const ENV = {
   AUTH_SECRET: SECRET,
+  ADMIN_PASSWORD: "clave-del-panel",
   ALTCHA_HMAC_KEY: KEY,
   NEWSLETTER_SUBSCRIBE_URL: ENDPOINT,
   NEWSLETTER_LIST_UUIDS: "uuid-apuntes",
@@ -96,7 +97,7 @@ function sessionToken({ audience = "vt", secret = SECRET } = {}) {
     .setAudience(audience)
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(new TextEncoder().encode(secret));
+    .sign(new TextEncoder().encode(`${secret}:${ENV.ADMIN_PASSWORD}`));
 }
 
 /** Los motivos de rechazo que quedaron en el log, en orden */
@@ -216,6 +217,19 @@ describe("POST /api/newsletter", () => {
     expect((await post({ email: "ivo@example.com", altcha: solved, list: "impreso" })).status).toBe(200);
     expect((await post({ email: "ivo@example.com", altcha: solved, list: "impreso" })).status).toBe(400);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("a una misma casilla le llegan cinco altas por día, aunque cambie la IP", async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 7; i++) {
+      const email = i % 2 ? "nora@example.com" : `Nora+${i}@example.com`;
+      statuses.push((await post({ email, altcha: await altcha(), list: "libro" })).status);
+    }
+    expect(statuses).toEqual([200, 200, 200, 200, 200, 429, 429]);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+    expect((await post({ email: "otra@example.com", altcha: await altcha(), list: "libro" })).status).toBe(200);
+    // La base no guarda el mail
+    expect(JSON.stringify(await db.select().from(rateLimits))).not.toContain("example.com");
   });
 
   it("una lista desconocida es un pedido inválido y no cae en Apuntes", async () => {

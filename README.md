@@ -36,7 +36,7 @@ Variables de entorno (ver `.env.example`):
 | Variable | Descripción |
 |---|---|
 | `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` | Base de datos ([turso.tech](https://turso.tech), tier gratis) |
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Credenciales del panel `/admin` |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Credenciales del panel `/admin`. Cambiar la contraseña cierra las sesiones abiertas |
 | `AUTH_SECRET` / `IP_SALT` | `openssl rand -base64 32` |
 | `BLOB_READ_WRITE_TOKEN` | Se completa con `vercel env pull` tras linkear Blob |
 | `NEXT_PUBLIC_SITE_URL` | URL pública (SEO, sitemap) |

@@ -19,10 +19,15 @@ function getAudience() {
 
 export { COOKIE_NAME as SESSION_COOKIE };
 
+/**
+ * Clave que firma las sesiones. Lleva la contraseña vigente: al cambiar
+ * ADMIN_PASSWORD se cierran las sesiones abiertas. (tests/parity/html-diff.mjs
+ * la arma igual: si cambia acá, allá también.)
+ */
 function getSecret() {
   const secret = process.env.AUTH_SECRET;
   if (!secret) throw new Error("Falta AUTH_SECRET en las variables de entorno");
-  return new TextEncoder().encode(secret);
+  return new TextEncoder().encode(`${secret}:${process.env.ADMIN_PASSWORD ?? ""}`);
 }
 
 export async function createSession(username: string) {
@@ -65,6 +70,17 @@ export async function verifySessionToken(
 export async function isAuthenticated(): Promise<boolean> {
   const store = await cookies();
   return verifySessionToken(store.get(COOKIE_NAME)?.value);
+}
+
+/**
+ * Para cada página del panel y cada action. El layout no alcanza: el navegador
+ * puede pedir una página sola, sin volver a renderizar su layout.
+ */
+export async function requireAuth() {
+  if (await isAuthenticated()) return;
+  // Se carga acá: importado arriba, este módulo no abre fuera de Next (npm run test:admin)
+  const { redirect } = await import("next/navigation");
+  redirect("/admin/login");
 }
 
 export async function destroySession() {

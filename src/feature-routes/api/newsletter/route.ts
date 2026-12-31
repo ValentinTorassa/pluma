@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { notFound } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { config } from "@tenant/config";
@@ -17,6 +18,9 @@ const m = messages.api;
 
 /** Intentos de suscripción por IP */
 const RULE = { limit: 5, windowMs: 60 * 60 * 1000 } satisfies RateLimitRule;
+
+/** Altas de un mismo mail, desde cualquier IP: cada una puede mandarle un mail de confirmación */
+const PER_EMAIL = { limit: 5, windowMs: 24 * 60 * 60 * 1000 } satisfies RateLimitRule;
 
 /** Una solución ALTCHA sirve una sola vez mientras su challenge siga vigente */
 const ALTCHA_ONCE = { limit: 1, windowMs: ALTCHA_TTL_MS } satisfies RateLimitRule;
@@ -63,8 +67,8 @@ async function reject(
  * Apuntes (NEWSLETTER_LIST_UUIDS); "libro" es la lista de espera del e-book
  * (NEWSLETTER_BOOK_LIST_UUIDS) e "impreso" la de la segunda tirada del impreso
  * (NEWSLETTER_PRINT_LIST_UUIDS), cada una 503 si su variable está vacía; otro
- * valor, 400. Todas pasan por la misma prueba de trabajo y el mismo rate limit
- * por IP.
+ * valor, 400. Todas pasan por la misma prueba de trabajo y los mismos rate
+ * limits: por IP y por casilla de destino.
  *
  * Si listmonk la acepta, suma 1 al contador del día para el `ref` del link y el
  * formulario (`newsletter_signups`, sin mail ni IP): así se sabe qué trae altas.
@@ -117,6 +121,12 @@ export async function POST(request: NextRequest) {
   }
   const { allowed: fresh } = await consumeRateLimit(db, `altcha:${payload.signature}`, ALTCHA_ONCE);
   if (!fresh) return reject("captcha-repetido", 400, m.newsletterFailed, form);
+
+  // Se guarda un HMAC, nunca el mail; `ana+algo@` llega a la misma casilla que `ana@`
+  const mailbox = createHmac("sha256", key).update(email.replace(/\+[^@]*@/, "@")).digest("hex");
+  if (!(await consumeRateLimit(db, `newsletter-mail:${mailbox}`, PER_EMAIL)).allowed) {
+    return reject("rate-limit", 429, m.newsletterTooMany, form);
+  }
 
   let res: Response;
   try {
