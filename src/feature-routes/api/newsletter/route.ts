@@ -132,7 +132,12 @@ export async function POST(request: NextRequest) {
   try {
     res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      // La clave le dice a Cloudflare que el alta viene del sitio: la regla de
+      // news.* corta las que llegan sin ella, que se saltean captcha y tope.
+      headers: {
+        "Content-Type": "application/json",
+        ...(process.env.NEWSLETTER_SUBSCRIBE_KEY && { "X-Newsletter-Key": process.env.NEWSLETTER_SUBSCRIBE_KEY }),
+      },
       body: JSON.stringify({ email, list_uuids: uuids }),
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
