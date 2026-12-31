@@ -1,7 +1,6 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { config } from "@tenant/config";
 import { safeEqual } from "./utils";
 
@@ -78,7 +77,10 @@ export async function isAuthenticated(): Promise<boolean> {
  * puede pedir una página sola, sin volver a renderizar su layout.
  */
 export async function requireAuth() {
-  if (!(await isAuthenticated())) redirect("/admin/login");
+  if (await isAuthenticated()) return;
+  // Se carga acá: importado arriba, este módulo no abre fuera de Next (npm run test:admin)
+  const { redirect } = await import("next/navigation");
+  redirect("/admin/login");
 }
 
 export async function destroySession() {
