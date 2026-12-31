@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomUUID, timingSafeEqual } from "crypto";
 import { headers } from "next/headers";
+import { connectionIp } from "./ip";
 
 /** Obtiene la IP del visitante desde los headers (Vercel setea x-forwarded-for) */
 export async function getClientIp(): Promise<string> {
@@ -22,7 +23,7 @@ export async function getClientIpHash(): Promise<string | null> {
     console.error("[pluma] Falta IP_SALT: votos, comentarios y rate limiting deshabilitados");
     return null;
   }
-  const ip = await getClientIp();
+  const ip = connectionIp(await getClientIp());
   return createHash("sha256").update(`${salt}:${ip}`).digest("hex");
 }
 
