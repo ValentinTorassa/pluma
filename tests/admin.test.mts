@@ -28,7 +28,7 @@ beforeEach(async () => {
  ]);
 });
 async function signed(payload: Record<string,unknown> = {sub:'test-admin',role:'admin'}, expiration: string|number = '1h', secret=process.env.AUTH_SECRET!) {
- return new SignJWT(payload).setProtectedHeader({alg:'HS256'}).setIssuer('pluma').setAudience('yanina').setIssuedAt().setExpirationTime(expiration).sign(new TextEncoder().encode(secret));
+ return new SignJWT(payload).setProtectedHeader({alg:'HS256'}).setIssuer('pluma').setAudience('yanina').setIssuedAt().setExpirationTime(expiration).sign(new TextEncoder().encode(`${secret}:${process.env.ADMIN_PASSWORD}`));
 }
 test('configured credentials match exactly, including Unicode and length differences', () => {
  assert.equal(checkCredentials('test-admin','synthetic-password'),true);
@@ -45,6 +45,12 @@ test('missing and malformed sessions rejected', async () => {
 test('expired and wrong-key sessions rejected', async () => {
  assert.equal(await verifySessionToken(await signed(undefined,1)),false);
  assert.equal(await verifySessionToken(await signed(undefined,'1h','unrelated-synthetic-secret')),false);
+});
+test('changing the password closes the open sessions', async () => {
+ const token=await signed(), old=process.env.ADMIN_PASSWORD;
+ assert.equal(await verifySessionToken(token),true);
+ process.env.ADMIN_PASSWORD='another-synthetic-password';
+ try { assert.equal(await verifySessionToken(token),false); } finally { process.env.ADMIN_PASSWORD=old; }
 });
 test('session must carry an admin role and a subject', async () => {
  for(const payload of [{sub:'test-admin',role:'reader'},{role:'admin'},{sub:'',role:'admin'}]) assert.equal(await verifySessionToken(await signed(payload)),false);
@@ -78,7 +84,7 @@ test('new comments default to pending',async()=>{
 });
 
 test('sessions issued for another tenant are rejected',async()=>{
- const token=await new SignJWT({sub:'test-admin',role:'admin'}).setProtectedHeader({alg:'HS256'}).setIssuer('pluma').setAudience('vt').setIssuedAt().setExpirationTime('1h').sign(new TextEncoder().encode(process.env.AUTH_SECRET!));
+ const token=await new SignJWT({sub:'test-admin',role:'admin'}).setProtectedHeader({alg:'HS256'}).setIssuer('pluma').setAudience('vt').setIssuedAt().setExpirationTime('1h').sign(new TextEncoder().encode(`${process.env.AUTH_SECRET}:${process.env.ADMIN_PASSWORD}`));
  assert.equal(await verifySessionToken(token),false);
 });
 

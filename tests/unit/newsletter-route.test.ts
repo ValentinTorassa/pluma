@@ -57,6 +57,7 @@ const COOKIE = "pluma_vt_session";
 const SECRET = "secreto-de-prueba-de-al-menos-32-bytes";
 const ENV = {
   AUTH_SECRET: SECRET,
+  ADMIN_PASSWORD: "clave-del-panel",
   ALTCHA_HMAC_KEY: KEY,
   NEWSLETTER_SUBSCRIBE_URL: ENDPOINT,
   NEWSLETTER_LIST_UUIDS: "uuid-apuntes",
@@ -96,7 +97,7 @@ function sessionToken({ audience = "vt", secret = SECRET } = {}) {
     .setAudience(audience)
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(new TextEncoder().encode(secret));
+    .sign(new TextEncoder().encode(`${secret}:${ENV.ADMIN_PASSWORD}`));
 }
 
 /** Los motivos de rechazo que quedaron en el log, en orden */

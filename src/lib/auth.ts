@@ -19,10 +19,15 @@ function getAudience() {
 
 export { COOKIE_NAME as SESSION_COOKIE };
 
+/**
+ * Clave que firma las sesiones. Lleva la contraseña vigente: al cambiar
+ * ADMIN_PASSWORD se cierran las sesiones abiertas. (tests/parity/html-diff.mjs
+ * la arma igual: si cambia acá, allá también.)
+ */
 function getSecret() {
   const secret = process.env.AUTH_SECRET;
   if (!secret) throw new Error("Falta AUTH_SECRET en las variables de entorno");
-  return new TextEncoder().encode(secret);
+  return new TextEncoder().encode(`${secret}:${process.env.ADMIN_PASSWORD ?? ""}`);
 }
 
 export async function createSession(username: string) {
