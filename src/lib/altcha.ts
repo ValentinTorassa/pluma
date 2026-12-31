@@ -38,6 +38,13 @@ export type AltchaPayload = {
   signature: string;
 };
 
+/**
+ * La forma exacta del salt. Termina en `&` porque el hash es de `salt + número`
+ * pegados: sin un separador, los mismos dígitos se pueden repartir de otra
+ * manera entre el vencimiento y el número.
+ */
+const SALT = /^[0-9a-f]{24}\?expires=(\d{10})&$/;
+
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 const hmac = (key: string, s: string) => createHmac("sha256", key).update(s).digest("hex");
 
@@ -54,7 +61,7 @@ export function createChallenge(
   maxnumber = ALTCHA_MAX_NUMBER,
 ): AltchaChallenge {
   const expires = Math.floor((now + ALTCHA_TTL_MS) / 1000);
-  const salt = `${randomBytes(12).toString("hex")}?expires=${expires}`;
+  const salt = `${randomBytes(12).toString("hex")}?expires=${expires}&`;
   const challenge = sha256(salt + randomInt(0, maxnumber + 1));
   return { algorithm: ALTCHA_ALGORITHM, challenge, maxnumber, salt, signature: hmac(key, challenge) };
 }
@@ -91,7 +98,7 @@ export function decodePayload(raw: unknown): AltchaPayload | null {
 export function verifySolution(payload: AltchaPayload, key: string, now = Date.now()): boolean {
   if (payload.algorithm !== ALTCHA_ALGORITHM) return false;
   if (payload.number < 0 || payload.number > ALTCHA_MAX_NUMBER) return false;
-  const expires = Number(new URLSearchParams(payload.salt.split("?")[1] ?? "").get("expires"));
+  const expires = Number(SALT.exec(payload.salt)?.[1]);
   if (!Number.isFinite(expires) || expires * 1000 <= now) return false;
   if (!safeHexEqual(sha256(payload.salt + payload.number), payload.challenge)) return false;
   return safeHexEqual(hmac(key, payload.challenge), payload.signature);

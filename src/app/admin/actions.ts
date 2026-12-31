@@ -16,7 +16,7 @@ import { deleteCspReports } from "@/lib/csp-reports";
 import { notifyIndexNow } from "@/lib/indexnow";
 import { articlePath } from "@/lib/paths";
 import { LIMITS, autoExcerpt, parseIntField, parseSeriesInput } from "@/lib/post-input";
-import { RULES, consumeRateLimit, isRateLimited, resetRateLimit } from "@/lib/rate-limit";
+import { RULES, consumeRateLimit, resetRateLimit } from "@/lib/rate-limit";
 import { getClientIpHash, newId, slugify } from "@/lib/utils";
 import { config } from "@tenant/config";
 import { messages } from "@tenant/messages";
@@ -41,14 +41,12 @@ export async function login(
   // a la autora afuera.
   const ipHash = await getClientIpHash();
   const limitKey = ipHash ? `login:${ipHash}` : null;
-  if (limitKey && (await isRateLimited(db, limitKey, RULES.login))) {
+  // Se anota antes de mirar la contraseña: varios intentos a la vez cuentan todos.
+  if (limitKey && !(await consumeRateLimit(db, limitKey, RULES.login)).allowed) {
     return { error: e.tooManyLogins };
   }
 
-  if (!checkCredentials(username, password)) {
-    if (limitKey) await consumeRateLimit(db, limitKey, RULES.login);
-    return { error: e.badCredentials };
-  }
+  if (!checkCredentials(username, password)) return { error: e.badCredentials };
 
   if (limitKey) await resetRateLimit(db, limitKey);
   await createSession(username);

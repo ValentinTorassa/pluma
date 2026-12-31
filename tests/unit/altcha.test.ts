@@ -47,6 +47,25 @@ describe("altcha", () => {
     expect(verifySolution({ ...payload, salt }, KEY)).toBe(false);
   });
 
+  it("los dígitos del vencimiento y del número no se pueden repartir de otra manera", async () => {
+    const now = Date.now();
+    // con un número de varios dígitos, para que haya algo que mover
+    let payload: AltchaPayload;
+    do payload = (await solved(now)).payload;
+    while (payload.number < 10);
+    const digits = String(payload.number);
+    const later = now + 2 * ALTCHA_TTL_MS;
+    for (const salt of [
+      payload.salt + digits[0],
+      payload.salt.replace(/&$/, "") + digits[0],
+      `${payload.salt}expires=${digits[0]}`,
+    ]) {
+      const moved = { ...payload, salt, number: Number(digits.slice(1)) };
+      expect(verifySolution(moved, KEY, now)).toBe(false);
+      expect(verifySolution(moved, KEY, later)).toBe(false);
+    }
+  });
+
   it("vence a los diez minutos", async () => {
     const now = 1_700_000_000_000;
     const { payload } = await solved(now);
