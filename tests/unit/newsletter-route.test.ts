@@ -156,6 +156,17 @@ describe("POST /api/newsletter", () => {
     expect(sentToListmonk()).toEqual({ email: "ana@example.com", list_uuids: ["uuid-apuntes"] });
   });
 
+  it("con NEWSLETTER_SUBSCRIBE_KEY, el alta lleva la clave; sin ella, no", async () => {
+    await post({ email: "sin@example.com", altcha: await altcha() });
+    expect(fetchMock.mock.calls[0]![1]?.headers).toEqual({ "Content-Type": "application/json" });
+    vi.stubEnv("NEWSLETTER_SUBSCRIBE_KEY", "clave-de-prueba");
+    await post({ email: "con@example.com", altcha: await altcha() });
+    expect(fetchMock.mock.calls[1]![1]?.headers).toEqual({
+      "Content-Type": "application/json",
+      "X-Newsletter-Key": "clave-de-prueba",
+    });
+  });
+
   it("list: apuntes es lo mismo que no mandarla", async () => {
     const { status } = await post({ email: "beto@example.com", altcha: await altcha(), list: "apuntes" });
     expect(status).toBe(200);
