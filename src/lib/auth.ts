@@ -1,6 +1,7 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { config } from "@tenant/config";
 import { safeEqual } from "./utils";
 
@@ -70,6 +71,14 @@ export async function verifySessionToken(
 export async function isAuthenticated(): Promise<boolean> {
   const store = await cookies();
   return verifySessionToken(store.get(COOKIE_NAME)?.value);
+}
+
+/**
+ * Para cada página del panel y cada action. El layout no alcanza: el navegador
+ * puede pedir una página sola, sin volver a renderizar su layout.
+ */
+export async function requireAuth() {
+  if (!(await isAuthenticated())) redirect("/admin/login");
 }
 
 export async function destroySession() {

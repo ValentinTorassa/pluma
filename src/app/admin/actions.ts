@@ -10,7 +10,7 @@ import {
   checkCredentials,
   createSession,
   destroySession,
-  isAuthenticated,
+  requireAuth,
 } from "@/lib/auth";
 import { deleteCspReports } from "@/lib/csp-reports";
 import { notifyIndexNow } from "@/lib/indexnow";
@@ -59,12 +59,6 @@ export async function logout() {
 }
 
 /* ---------- Artículos ---------- */
-
-async function requireAuth() {
-  if (!(await isAuthenticated())) {
-    redirect("/admin/login");
-  }
-}
 
 async function uniqueSlug(base: string, excludeId?: string): Promise<string> {
   const root = base || "articulo";
