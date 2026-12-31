@@ -3,12 +3,11 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, comments } from "@/db/schema";
 import { isValidParent } from "@/lib/comment-parent";
-import { countRecentCommentsFromIp } from "@/lib/data";
+import { RULES, consumeRateLimit } from "@/lib/rate-limit";
 import { getClientIpHash, newId } from "@/lib/utils";
 import { config } from "@tenant/config";
 import { messages } from "@tenant/messages";
 
-const RATE_LIMIT_MINUTES = 2;
 const m = messages.api;
 
 /** POST /api/comentarios - crea un comentario anónimo (queda pendiente de aprobación) */
@@ -76,9 +75,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Rate limit: 1 comentario cada RATE_LIMIT_MINUTES por IP
-  const recent = await countRecentCommentsFromIp(ipHash, RATE_LIMIT_MINUTES);
-  if (recent > 0) {
+  // Se anota antes de guardar: varios a la vez cuentan todos
+  const { allowed } = await consumeRateLimit(db, `comment:${ipHash}`, RULES.comment);
+  if (!allowed) {
     return Response.json(
       { ok: false, message: m.commentTooSoon },
       { status: 429 },
